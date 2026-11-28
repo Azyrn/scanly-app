@@ -123,16 +123,24 @@ internal object ExactLines {
         return !backwards || glyph.rtl || line.hasRtl
     }
 
-    fun segments(line: Line): List<Segment> {
+    /**
+     * [pairBrackets]: brackets read as pairs, as pdfium flips them beside right-to-left text. Off, they stay
+     * as drawn: "2021), la résilience (Krumhansl" closes one parenthesis and opens the next.
+     */
+    fun segments(line: Line, pairBrackets: Boolean = true, inferWordGaps: Boolean = false): List<Segment> {
         if (line.hasRtl) return ExactBidiSegments.segments(line)
         val spaced = spacedGlyphs(line)
         val visual = line.glyphs.sortedBy { (it.u0 + it.u1) / 2 }
-        // Brackets read as drawn: a pair's opener on the left (pdfium flips them beside right-to-left text).
-        val fixed = ExactBidi.canonicalBrackets(IntArray(visual.size) { visual[it].code })
-        visual.forEachIndexed { i, g -> if (fixed[i] != g.code) g.text = String(Character.toChars(fixed[i])) }
+        if (pairBrackets) {
+            // Brackets read as drawn: a pair's opener on the left (pdfium flips them beside right-to-left text).
+            val fixed = ExactBidi.canonicalBrackets(IntArray(visual.size) { visual[it].code })
+            visual.forEachIndexed { i, g -> if (fixed[i] != g.code) g.text = String(Character.toChars(fixed[i])) }
+        }
         // Size and baseline are each segment's own: a column gap can separate a small caption from
         // a large heading that pdfium reported on the same line.
-        return groups(visual, spaced, ExactGlyphs.dominantSize(visual)).map { group ->
+        val lineSize = ExactGlyphs.dominantSize(visual)
+        val impliedSpace = if (inferWordGaps) wordGap(visual, spaced, lineSize) else IMPLIED_SPACE
+        return groups(visual, spaced, lineSize, impliedSpace).map { group ->
             val glyphsInGroup = group.map { it.first }
             val size = ExactGlyphs.dominantSize(glyphsInGroup)
             val v = glyphsInGroup.filter { it.style.sizePt == size }.map { it.v }.average().toFloat()
@@ -155,8 +163,22 @@ internal object ExactLines {
         return spaced
     }
 
+    private fun wordGap(visual: List<Glyph>, spaced: Set<Glyph>, size: Float): Float {
+        if (size <= 0f || spaced.size < 2) return IMPLIED_SPACE
+        val gaps = visual.asSequence().zipWithNext().mapNotNull { (a, b) ->
+            if (b in spaced && a.style == b.style) (b.u0 - a.u1) / size else null
+        }.sorted().toList()
+        if (gaps.size < 2) return IMPLIED_SPACE
+        return (gaps[gaps.size / 2] * WORD_GAP_FRACTION).coerceIn(MIN_WORD_GAP_EM, IMPLIED_SPACE)
+    }
+
     /** [visual] cut at wide gaps; each glyph paired with whether a space comes before it. */
-    private fun groups(visual: List<Glyph>, spaced: Set<Glyph>, lineSize: Float): List<List<Pair<Glyph, Boolean>>> {
+    private fun groups(
+        visual: List<Glyph>,
+        spaced: Set<Glyph>,
+        lineSize: Float,
+        impliedSpace: Float
+    ): List<List<Pair<Glyph, Boolean>>> {
         val groups = ArrayList<MutableList<Pair<Glyph, Boolean>>>()
         var current = ArrayList<Pair<Glyph, Boolean>>()
         var previous: Glyph? = null
@@ -170,19 +192,12 @@ internal object ExactLines {
                 groups += current
                 current = ArrayList()
             }
-            current += glyph to (prior != null && !split && spaced(markedSpace, gap, size))
+            current += glyph to (current.isNotEmpty() && (markedSpace || gap > size * impliedSpace))
             previous = glyph
         }
         if (current.isNotEmpty()) groups += current
         return groups
     }
-
-    /** A space the PDF drew, or a gap wide enough to be one. */
-    private fun spaced(
-        markedSpace: Boolean,
-        gap: Float,
-        size: Float
-    ): Boolean = markedSpace || gap > size * IMPLIED_SPACE
 
     private fun segment(group: List<Pair<Glyph, Boolean>>, lineV: Float, lineSize: Float, angle: Int): Segment {
         // Tokens in visual order: a new token at every space and every style change. A superscript splits
@@ -202,5 +217,7 @@ internal object ExactLines {
     private const val BACKWARDS = 0.6f
     private const val GAP_WITH_SPACE = 2.0f
     private const val GAP_WITHOUT_SPACE = 0.8f
+    private const val WORD_GAP_FRACTION = 0.8f
+    private const val MIN_WORD_GAP_EM = 0.08f
     private const val IMPLIED_SPACE = 0.15f
 }

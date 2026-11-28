@@ -142,3 +142,21 @@ class PdfStructure(val types: Array<String>, val parents: IntArray, private val 
 class PdfPageTags(val structure: PdfStructure, val nodes: IntArray) {
     fun node(mcid: Int): Int = if (mcid in nodes.indices) nodes[mcid] else -1
 }
+
+/**
+ * A link annotation's hot area in PDF user space (origin bottom-left), and where it goes: a web
+ * address ([uri]) or a page of the same document ([page], 0-based, with [destY] the destination's
+ * height in user space when the PDF names one, NaN otherwise).
+ */
+class PdfiumLink(
+    val left: Float,
+    val bottom: Float,
+    val right: Float,
+    val top: Float,
+    val uri: String?,
+    val page: Int = -1,
+    val destY: Float = Float.NaN
+)
+
+/** One bookmark of the document outline: [level] 1 is the top, [page] 0-based (-1 when it goes nowhere). */
+class PdfiumBookmark(val level: Int, val title: String, val page: Int, val destY: Float = Float.NaN)

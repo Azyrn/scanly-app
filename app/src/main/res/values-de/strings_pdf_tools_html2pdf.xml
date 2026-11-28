@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PDF tools: HTML to PDF. -->
+<resources>
+    <string name="pdf_tool_html_to_pdf">HTML in PDF</string>
+    <string name="pdf_tool_html_to_pdf_body">Wandelt auf dem Handy, ohne Internet. Online-Bilder und -Schriften fehlen.</string>
+    <string name="pdf_tool_html_to_pdf_choose">Seite, .zip oder .mhtml wählen</string>
+    <string name="pdf_tool_html_to_pdf_paste_label">HTML einfügen</string>
+    <string name="pdf_tool_html_to_pdf_paste_instead">HTML einfügen</string>
+    <string name="pdf_tool_html_to_pdf_page_size">Format</string>
+    <string name="pdf_tool_html_to_pdf_size_a4">A4</string>
+    <string name="pdf_tool_html_to_pdf_size_letter">Letter</string>
+    <string name="pdf_tool_html_to_pdf_size_legal">Legal</string>
+    <string name="pdf_tool_html_to_pdf_orientation">Ausrichtung</string>
+    <string name="pdf_tool_html_to_pdf_portrait">Hoch</string>
+    <string name="pdf_tool_html_to_pdf_landscape">Quer</string>
+    <string name="pdf_tool_html_to_pdf_margins">Ränder</string>
+    <string name="pdf_tool_html_to_pdf_margin_none">Ohne</string>
+    <string name="pdf_tool_html_to_pdf_margin_small">Klein</string>
+    <string name="pdf_tool_html_to_pdf_margin_normal">Normal</string>
+    <string name="pdf_tool_html_to_pdf_layout">Layout</string>
+    <string name="pdf_tool_html_to_pdf_paged">Seiten</string>
+    <string name="pdf_tool_html_to_pdf_one_page">Eine lange Seite</string>
+    <string name="pdf_tool_html_to_pdf_backgrounds">Hintergrundfarben und -bilder</string>
+    <string name="pdf_tool_html_to_pdf_backgrounds_body">Behält Schattierung und Hintergrundbilder.</string>
+    <string name="pdf_tool_html_to_pdf_action">In PDF wandeln</string>
+    <plurals name="pdf_tool_html_to_pdf_note_blocked">
+        <item quantity="one">%d Online-Element fehlt: Umwandlung bleibt auf dem Handy.</item>
+        <item quantity="other">%d Online-Elemente fehlen: Umwandlung bleibt auf dem Handy.</item>
+    </plurals>
+    <plurals name="pdf_tool_html_to_pdf_note_missing">
+        <item quantity="one">%d verlinkte Datei fehlt. Wähle dafür eine .zip der Seite und ihrer Dateien.</item>
+        <item quantity="other">%d verlinkte Dateien fehlen. Wähle dafür eine .zip der Seite und ihrer Dateien.</item>
+    </plurals>
+    <plurals name="pdf_tool_html_to_pdf_note_missing_archive">
+        <item quantity="one">%d verlinkte Datei fehlte im Archiv.</item>
+        <item quantity="other">%d verlinkte Dateien fehlten im Archiv.</item>
+    </plurals>
+    <string name="pdf_tool_html_to_pdf_note_slow">Einiges lud noch und kann fehlen.</string>
+    <string name="pdf_tool_html_to_pdf_note_too_long">Zu lang für eine Seite, daher auf Seiten verteilt.</string>
+</resources>

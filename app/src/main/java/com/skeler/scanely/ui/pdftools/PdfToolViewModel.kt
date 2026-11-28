@@ -155,10 +155,10 @@ class PdfToolViewModel @Inject constructor(
     fun onPicked(uris: List<Uri>) {
         savedState[KEY_AWAITING_PICK] = false
         val spec = spec ?: return
-        val append = appending && _uiState.value.inputCount > 0
+        val append = appending && _uiState.value.inputCount > 0 && spec.input.multiple
         appending = false
         if (uris.isEmpty()) {
-            _uiState.update { it.afterEmptyPick() }
+            _uiState.update { it.afterEmptyPick(spec) }
             return
         }
         if (!append) {
@@ -189,9 +189,11 @@ class PdfToolViewModel @Inject constructor(
         if (spec?.input?.multiple == true) passwordAnswer?.complete(null) else pickAnother()
     }
 
+    /** Multi-file tools add to their inputs; a tool that can run without a file picks its first one. */
     fun addFiles() {
         val stage = _uiState.value.stage
-        if (spec?.input?.multiple != true || stage != ToolStage.Options) return
+        val spec = spec ?: return
+        if (!(spec.input.multiple || spec.minInputs == 0) || stage != ToolStage.Options) return
         appending = true
         savedState[KEY_AWAITING_PICK] = false
         _uiState.update { it.copy(launchPicker = true) }
@@ -212,9 +214,10 @@ class PdfToolViewModel @Inject constructor(
     fun run(options: Any) {
         val spec = spec ?: return
         val state = _uiState.value
-        val dir = run ?: return
         if (state.stage is ToolStage.Running || state.stage is ToolStage.Importing) return
         if (state.inputCount < spec.minInputs) return
+        // A tool that needs no file (pasted text) may run before anything was imported.
+        val dir = runDir()
         _uiState.update {
             it.copy(stage = ToolStage.Running(null), savedUris = emptyList(), isSaving = false)
         }
@@ -238,7 +241,7 @@ class PdfToolViewModel @Inject constructor(
         val stage = _uiState.value.stage
         if (stage !is ToolStage.Importing && stage !is ToolStage.Running) return
         abandonJob()
-        if (_uiState.value.inputCount > 0) {
+        if (_uiState.value.inputCount > 0 || spec?.minInputs == 0) {
             _uiState.update { it.copy(stage = ToolStage.Options, message = R.string.pdf_tool_cancelled) }
         } else {
             // Nothing was opened yet, so there is nothing to go back to on this screen.
@@ -274,7 +277,7 @@ class PdfToolViewModel @Inject constructor(
         val state = _uiState.value
         if (state.stage !is ToolStage.Error) return
         when {
-            state.inputCount == 0 -> pickAnother()
+            state.inputCount == 0 && spec?.minInputs != 0 -> pickAnother()
             // A tool with no options has no options screen to return to; it simply runs again.
             spec?.runsImmediately == true -> {
                 _uiState.update { it.copy(stage = ToolStage.Options) }
@@ -425,9 +428,12 @@ class PdfToolViewModel @Inject constructor(
     }
 }
 
-/** A pick that came back empty: back to the options, or out when there is nothing to go back to. */
-private fun PdfToolUiState.afterEmptyPick(): PdfToolUiState =
-    if (inputCount == 0) copy(exit = true) else copy(stage = ToolStage.Options)
+/**
+ * A pick that came back empty: back to the options, or out when there is nothing to go back to —
+ * unless the tool can run without a file, whose options then offer the other way in.
+ */
+private fun PdfToolUiState.afterEmptyPick(spec: ToolSpec): PdfToolUiState =
+    if (inputCount == 0 && spec.minInputs > 0) copy(exit = true) else copy(stage = ToolStage.Options)
 
 private fun PdfToolUiState.withoutInputs(): PdfToolUiState =
     copy(documents = emptyList(), files = emptyList(), savedUris = emptyList())

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PDF tools: HTML to PDF. -->
+<resources>
+    <string name="pdf_tool_html_to_pdf">HTMLをPDFに</string>
+    <string name="pdf_tool_html_to_pdf_body">端末上でオフライン変換。オンラインの画像とフォントは省きます。</string>
+    <string name="pdf_tool_html_to_pdf_choose">ページ・.zip・.mhtml を選択</string>
+    <string name="pdf_tool_html_to_pdf_paste_label">HTMLを貼り付け</string>
+    <string name="pdf_tool_html_to_pdf_paste_instead">HTMLを貼り付ける</string>
+    <string name="pdf_tool_html_to_pdf_page_size">用紙サイズ</string>
+    <string name="pdf_tool_html_to_pdf_size_a4">A4</string>
+    <string name="pdf_tool_html_to_pdf_size_letter">レター</string>
+    <string name="pdf_tool_html_to_pdf_size_legal">Legal</string>
+    <string name="pdf_tool_html_to_pdf_orientation">向き</string>
+    <string name="pdf_tool_html_to_pdf_portrait">縦</string>
+    <string name="pdf_tool_html_to_pdf_landscape">横</string>
+    <string name="pdf_tool_html_to_pdf_margins">余白</string>
+    <string name="pdf_tool_html_to_pdf_margin_none">なし</string>
+    <string name="pdf_tool_html_to_pdf_margin_small">小</string>
+    <string name="pdf_tool_html_to_pdf_margin_normal">標準</string>
+    <string name="pdf_tool_html_to_pdf_layout">配置</string>
+    <string name="pdf_tool_html_to_pdf_paged">ページ</string>
+    <string name="pdf_tool_html_to_pdf_one_page">1枚の長いページ</string>
+    <string name="pdf_tool_html_to_pdf_backgrounds">背景の色と画像</string>
+    <string name="pdf_tool_html_to_pdf_backgrounds_body">背景の色や画像を残します。</string>
+    <string name="pdf_tool_html_to_pdf_action">PDFに変換</string>
+    <plurals name="pdf_tool_html_to_pdf_note_blocked">
+        <item quantity="other">オンラインの %d 項目を省きました（変換は端末内）。</item>
+    </plurals>
+    <plurals name="pdf_tool_html_to_pdf_note_missing">
+        <item quantity="other">リンク先 %d ファイルがありません。ページの .zip を選んでください。</item>
+    </plurals>
+    <plurals name="pdf_tool_html_to_pdf_note_missing_archive">
+        <item quantity="other">アーカイブにリンク先 %d ファイルがありません。</item>
+    </plurals>
+    <string name="pdf_tool_html_to_pdf_note_slow">読み込み中の部分が欠けている可能性があります。</string>
+    <string name="pdf_tool_html_to_pdf_note_too_long">1ページに収まらないため分割しました。</string>
+</resources>

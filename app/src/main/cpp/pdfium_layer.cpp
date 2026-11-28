@@ -949,3 +949,193 @@ Java_com_skeler_scanely_core_pdfeditor_engine_PdfiumLayer_nativeImageBitmap(
     a.ClosePage(page);
     return result;
 }
+
+namespace {
+
+typedef void* Link;
+typedef void* Action;
+typedef void* Dest;
+typedef void* Bookmark;
+
+// Bounds a crafted file can't push past, as in scripts/fidelity/hostdump.py (MAX_LINKS, MAX_OUTLINE*).
+constexpr int kMaxLinks = 2000;
+constexpr unsigned long kMaxUriBytes = 8192;
+constexpr int kMaxOutline = 10000;
+constexpr int kMaxOutlineDepth = 16;
+constexpr unsigned long kActionGoto = 1;
+constexpr unsigned long kActionUri = 3;
+
+// Links and the outline, bound apart: a pdfium without them converts as before, with no links.
+struct LinkApi {
+    int (*LinkEnumerate)(Page, int*, Link*);
+    int (*LinkGetAnnotRect)(Link, RectF*);
+    Action (*LinkGetAction)(Link);
+    Dest (*LinkGetDest)(Doc, Link);
+    unsigned long (*ActionGetType)(Action);
+    Dest (*ActionGetDest)(Doc, Action);
+    unsigned long (*ActionGetURIPath)(Doc, Action, void*, unsigned long);
+    int (*DestGetDestPageIndex)(Doc, Dest);
+    int (*DestGetLocationInPage)(Dest, int*, int*, int*, float*, float*, float*);
+    Bookmark (*BookmarkGetFirstChild)(Doc, Bookmark);
+    Bookmark (*BookmarkGetNextSibling)(Doc, Bookmark);
+    unsigned long (*BookmarkGetTitle)(Bookmark, void*, unsigned long);
+    Dest (*BookmarkGetDest)(Doc, Bookmark);
+    Action (*BookmarkGetAction)(Bookmark);
+    bool ready = false;
+};
+
+LinkApi& linkApi() {
+    static LinkApi instance = [] {
+        LinkApi l{};
+        void* lib = dlopen("libpdfium.so", RTLD_NOW | RTLD_NOLOAD);
+        if (!lib) return l;
+        bool ok = true;
+        ok &= bind(lib, "FPDFLink_Enumerate", l.LinkEnumerate);
+        ok &= bind(lib, "FPDFLink_GetAnnotRect", l.LinkGetAnnotRect);
+        ok &= bind(lib, "FPDFLink_GetAction", l.LinkGetAction);
+        ok &= bind(lib, "FPDFLink_GetDest", l.LinkGetDest);
+        ok &= bind(lib, "FPDFAction_GetType", l.ActionGetType);
+        ok &= bind(lib, "FPDFAction_GetDest", l.ActionGetDest);
+        ok &= bind(lib, "FPDFAction_GetURIPath", l.ActionGetURIPath);
+        ok &= bind(lib, "FPDFDest_GetDestPageIndex", l.DestGetDestPageIndex);
+        ok &= bind(lib, "FPDFDest_GetLocationInPage", l.DestGetLocationInPage);
+        ok &= bind(lib, "FPDFBookmark_GetFirstChild", l.BookmarkGetFirstChild);
+        ok &= bind(lib, "FPDFBookmark_GetNextSibling", l.BookmarkGetNextSibling);
+        ok &= bind(lib, "FPDFBookmark_GetTitle", l.BookmarkGetTitle);
+        ok &= bind(lib, "FPDFBookmark_GetDest", l.BookmarkGetDest);
+        ok &= bind(lib, "FPDFBookmark_GetAction", l.BookmarkGetAction);
+        l.ready = ok;
+        return l;
+    }();
+    return instance;
+}
+
+/** A destination's page (0-based, -1 for none) and height in user space (NaN when it names none). */
+void destination(LinkApi& l, Doc doc, Dest dest, float& page, float& y) {
+    page = -1.0f;
+    y = NAN;
+    if (!dest) return;
+    page = static_cast<float>(l.DestGetDestPageIndex(doc, dest));
+    int hasX = 0, hasY = 0, hasZoom = 0;
+    float x = 0, dy = 0, zoom = 0;
+    if (l.DestGetLocationInPage(dest, &hasX, &hasY, &hasZoom, &x, &dy, &zoom) && hasY) y = dy;
+}
+
+/** A URI action's address, 7-bit ASCII per the PDF spec; anything else becomes '?'. Empty for no URI. */
+std::u16string uriOf(LinkApi& l, Doc doc, Action action) {
+    if (!action || l.ActionGetType(action) != kActionUri) return u"";
+    unsigned long n = l.ActionGetURIPath(doc, action, nullptr, 0);
+    if (n == 0 || n > kMaxUriBytes) return u"";
+    std::string buf(n, '\0');
+    l.ActionGetURIPath(doc, action, buf.data(), n);
+    buf.resize(strnlen(buf.c_str(), n));
+    std::u16string out;
+    for (char c : buf) {
+        auto u = static_cast<unsigned char>(c);
+        out.push_back(u < 0x20 || u > 0x7E ? u'?' : static_cast<char16_t>(u));
+    }
+    return out;
+}
+
+/** {float[] records, String[] strings} for Kotlin; null when the VM is out of memory. */
+jobjectArray recordsAndStrings(JNIEnv* env, const std::vector<float>& records, const std::vector<std::u16string>& items) {
+    jclass stringClass = env->FindClass("java/lang/String");
+    jobjectArray strings = env->NewObjectArray(static_cast<jsize>(items.size()), stringClass, nullptr);
+    if (!strings) return nullptr;
+    for (size_t i = 0; i < items.size(); ++i) {
+        jstring s = env->NewString(reinterpret_cast<const jchar*>(items[i].data()), static_cast<jsize>(items[i].size()));
+        if (!s) return nullptr;
+        env->SetObjectArrayElement(strings, static_cast<jsize>(i), s);
+        env->DeleteLocalRef(s);
+    }
+    jfloatArray data = env->NewFloatArray(static_cast<jsize>(records.size()));
+    if (!data) return nullptr;
+    env->SetFloatArrayRegion(data, 0, static_cast<jsize>(records.size()), records.data());
+    jobjectArray result = env->NewObjectArray(2, env->FindClass("java/lang/Object"), nullptr);
+    if (!result) return nullptr;
+    env->SetObjectArrayElement(result, 0, data);
+    env->SetObjectArrayElement(result, 1, strings);
+    return result;
+}
+
+}  // namespace
+
+/**
+ * The page's link annotations: {float[] records, String[] uris}, or null when the page can't be loaded
+ * or pdfium lacks the calls. Each record (six floats): left, bottom, right, top of the hot area (user
+ * space), destination page (0-based, -1 for a web link) and the destination's height (NaN when it
+ * names none); uris[i] is record i's web address, empty for a link inside the document.
+ */
+extern "C" JNIEXPORT jobjectArray JNICALL
+Java_com_skeler_scanely_core_pdfeditor_engine_PdfiumLayer_nativePageLinks(
+        JNIEnv* env, jclass, jlong docHandle, jint index) {
+    Api& a = api();
+    LinkApi& l = linkApi();
+    Doc doc = reinterpret_cast<Doc>(docHandle);
+    if (!a.ready || !l.ready || !doc) return nullptr;
+    Page page = a.LoadPage(doc, index);
+    if (!page) return nullptr;
+    std::vector<float> records;
+    std::vector<std::u16string> uris;
+    int pos = 0;
+    Link link = nullptr;
+    while (static_cast<int>(uris.size()) < kMaxLinks && l.LinkEnumerate(page, &pos, &link)) {
+        RectF r{};
+        if (!l.LinkGetAnnotRect(link, &r)) continue;
+        Action action = l.LinkGetAction(link);
+        std::u16string uri = uriOf(l, doc, action);
+        Dest dest = l.LinkGetDest(doc, link);
+        if (!dest && action && l.ActionGetType(action) == kActionGoto) dest = l.ActionGetDest(doc, action);
+        float target = -1.0f, y = NAN;
+        destination(l, doc, dest, target, y);
+        if (uri.empty() && target < 0) continue;
+        records.insert(records.end(), {std::min(r.left, r.right), std::min(r.bottom, r.top), std::max(r.left, r.right),
+                                       std::max(r.bottom, r.top), target, y});
+        uris.push_back(std::move(uri));
+    }
+    a.ClosePage(page);
+    return recordsAndStrings(env, records, uris);
+}
+
+/**
+ * The document outline, depth first: {float[] records, String[] titles}, or null without the calls.
+ * Each record: level (1 = top), destination page (0-based, -1 for none), destination height (NaN when
+ * it names none). Bounded in count and depth: a crafted outline can loop.
+ */
+extern "C" JNIEXPORT jobjectArray JNICALL
+Java_com_skeler_scanely_core_pdfeditor_engine_PdfiumLayer_nativeOutline(JNIEnv* env, jclass, jlong docHandle) {
+    Api& a = api();
+    LinkApi& l = linkApi();
+    Doc doc = reinterpret_cast<Doc>(docHandle);
+    if (!a.ready || !l.ready || !doc) return nullptr;
+    std::vector<float> records;
+    std::vector<std::u16string> titles;
+    std::vector<std::pair<Bookmark, int>> stack{{l.BookmarkGetFirstChild(doc, nullptr), 1}};
+    int visited = 0;
+    while (!stack.empty() && visited++ < kMaxOutline) {
+        auto [bookmark, level] = stack.back();
+        stack.pop_back();
+        if (!bookmark || level > kMaxOutlineDepth) continue;
+        stack.emplace_back(l.BookmarkGetNextSibling(doc, bookmark), level);
+        stack.emplace_back(l.BookmarkGetFirstChild(doc, bookmark), level + 1);
+        // UTF-16LE with a terminating NUL, length in bytes.
+        unsigned long bytes = l.BookmarkGetTitle(bookmark, nullptr, 0);
+        std::u16string title;
+        if (bytes > 2 && bytes <= kMaxUriBytes) {
+            title.resize(bytes / 2);
+            l.BookmarkGetTitle(bookmark, title.data(), bytes);
+            title.resize(bytes / 2 - 1);
+        }
+        if (title.empty()) continue;
+        Dest dest = l.BookmarkGetDest(doc, bookmark);
+        if (!dest) {
+            Action action = l.BookmarkGetAction(bookmark);
+            if (action && l.ActionGetType(action) == kActionGoto) dest = l.ActionGetDest(doc, action);
+        }
+        float page = -1.0f, y = NAN;
+        destination(l, doc, dest, page, y);
+        records.insert(records.end(), {static_cast<float>(level), page, y});
+        titles.push_back(std::move(title));
+    }
+    return recordsAndStrings(env, records, titles);
+}

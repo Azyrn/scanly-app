@@ -17,7 +17,8 @@ enum class ToolSection { ORGANIZE, CONVERT, EDIT, IMAGE }
 enum class PdfTool(
     val section: ToolSection,
     val feature: PdfFeature?,
-    val opensEditor: Boolean = false
+    val opensEditor: Boolean = false,
+    private val beta: Boolean = false
 ) {
     MERGE(ToolSection.ORGANIZE, PdfFeature.MERGE),
     SPLIT(ToolSection.ORGANIZE, null),
@@ -34,7 +35,9 @@ enum class PdfTool(
     EXCEL_TO_PDF(ToolSection.CONVERT, PdfFeature.OFFICE_CONVERSION),
     PDF_TO_JPG(ToolSection.CONVERT, null),
     IMAGE_TO_PDF(ToolSection.CONVERT, null),
+    HTML_TO_PDF(ToolSection.CONVERT, null, beta = true),
     EXTRACT_TEXT(ToolSection.CONVERT, null),
+    PDF_TO_MARKDOWN(ToolSection.CONVERT, null, beta = true),
 
     EDIT(ToolSection.EDIT, null, opensEditor = true),
     SIGN(ToolSection.EDIT, PdfFeature.SIGNATURE, opensEditor = true),
@@ -50,6 +53,9 @@ enum class PdfTool(
 
     val requiresPro: Boolean get() = feature?.requiresPro == true
 
-    /** The Office conversions: shown with a Beta mark, since layout fidelity still improves with each update. */
-    val isBeta: Boolean get() = feature == PdfFeature.OFFICE_CONVERSION
+    /**
+     * The Office conversions and the newer converters: shown with a Beta mark, since layout fidelity
+     * still improves with each update.
+     */
+    val isBeta: Boolean get() = feature == PdfFeature.OFFICE_CONVERSION || beta
 }

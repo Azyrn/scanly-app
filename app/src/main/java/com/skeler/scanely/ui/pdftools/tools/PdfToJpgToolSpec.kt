@@ -22,6 +22,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -144,6 +145,7 @@ private fun ChoiceRow(title: String, body: String, selected: Boolean, onSelect: 
         border = BorderStroke(BORDER_WIDTH, if (selected) colors.primary else colors.outlineVariant),
         modifier = Modifier
             .fillMaxWidth()
+            .clip(CARD_SHAPE)
             .selectable(selected = selected, onClick = onSelect, role = Role.RadioButton)
     ) {
         Row(

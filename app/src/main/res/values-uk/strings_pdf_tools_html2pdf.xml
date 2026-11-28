@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PDF tools: HTML to PDF. -->
+<resources>
+    <string name="pdf_tool_html_to_pdf">HTML у PDF</string>
+    <string name="pdf_tool_html_to_pdf_body">Конвертує на телефоні без інтернету. Онлайн-зображення й шрифти не беруться.</string>
+    <string name="pdf_tool_html_to_pdf_choose">Сторінка, .zip або .mhtml</string>
+    <string name="pdf_tool_html_to_pdf_paste_label">Вставте HTML</string>
+    <string name="pdf_tool_html_to_pdf_paste_instead">Вставити HTML</string>
+    <string name="pdf_tool_html_to_pdf_page_size">Розмір</string>
+    <string name="pdf_tool_html_to_pdf_size_a4">A4</string>
+    <string name="pdf_tool_html_to_pdf_size_letter">Letter</string>
+    <string name="pdf_tool_html_to_pdf_size_legal">Legal</string>
+    <string name="pdf_tool_html_to_pdf_orientation">Орієнтація</string>
+    <string name="pdf_tool_html_to_pdf_portrait">Портрет</string>
+    <string name="pdf_tool_html_to_pdf_landscape">Альбомна</string>
+    <string name="pdf_tool_html_to_pdf_margins">Поля</string>
+    <string name="pdf_tool_html_to_pdf_margin_none">Немає</string>
+    <string name="pdf_tool_html_to_pdf_margin_small">Малі</string>
+    <string name="pdf_tool_html_to_pdf_margin_normal">Звичайні</string>
+    <string name="pdf_tool_html_to_pdf_layout">Макет</string>
+    <string name="pdf_tool_html_to_pdf_paged">Аркуші</string>
+    <string name="pdf_tool_html_to_pdf_one_page">Одна довга</string>
+    <string name="pdf_tool_html_to_pdf_backgrounds">Кольори й зображення тла</string>
+    <string name="pdf_tool_html_to_pdf_backgrounds_body">Зберігає заливку й фонові зображення.</string>
+    <string name="pdf_tool_html_to_pdf_action">У PDF</string>
+    <plurals name="pdf_tool_html_to_pdf_note_blocked">
+        <item quantity="one">Пропущено %d онлайн-об\'єкт: усе лишається на телефоні.</item>
+        <item quantity="few">Пропущено %d онлайн-об\'єкти: усе лишається на телефоні.</item>
+        <item quantity="many">Пропущено %d онлайн-об\'єктів: усе лишається на телефоні.</item>
+        <item quantity="other">Пропущено %d онлайн-об\'єкта: усе лишається на телефоні.</item>
+    </plurals>
+    <plurals name="pdf_tool_html_to_pdf_note_missing">
+        <item quantity="one">Немає %d пов\'язаного файлу. Виберіть .zip сторінки з файлами.</item>
+        <item quantity="few">Немає %d пов\'язаних файлів. Виберіть .zip сторінки з файлами.</item>
+        <item quantity="many">Немає %d пов\'язаних файлів. Виберіть .zip сторінки з файлами.</item>
+        <item quantity="other">Немає %d пов\'язаних файлів. Виберіть .zip сторінки з файлами.</item>
+    </plurals>
+    <plurals name="pdf_tool_html_to_pdf_note_missing_archive">
+        <item quantity="one">В архіві немає %d пов\'язаного файлу.</item>
+        <item quantity="few">В архіві немає %d пов\'язаних файлів.</item>
+        <item quantity="many">В архіві немає %d пов\'язаних файлів.</item>
+        <item quantity="other">В архіві немає %d пов\'язаних файлів.</item>
+    </plurals>
+    <string name="pdf_tool_html_to_pdf_note_slow">Частина ще вантажилась і може бракувати.</string>
+    <string name="pdf_tool_html_to_pdf_note_too_long">Задовго для однієї сторінки: розбито.</string>
+</resources>

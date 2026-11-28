@@ -7,7 +7,6 @@ import com.skeler.scanely.core.pdftools.pdf2office.LayoutBox
  * Where a stretch between two rules holds several lines, [ExactTableGrid.rows] says which are rows
  * and which are a cell's wrapped text. Cells merge where the rule between them is missing.
  */
-@Suppress("TooManyFunctions")
 internal object ExactRuledTables {
 
     /** A cell's text continues into the row below when its next line is this close, in line heights. */
@@ -24,8 +23,54 @@ internal object ExactRuledTables {
 
     private class Draft(val lines: List<GridLine>, val groups: List<IntRange>, val band: Int, val box: LayoutBox)
 
-    /** The table [grid] holds, with the segments it took from [segments]; null when it holds no table. */
-    fun table(grid: RuledGrid, segments: List<Segment>, pageHeightPt: Float): Found? {
+    /**
+     * The tables [grid] holds, with the segments each took from [segments]; none when it holds no table.
+     *
+     * [sections] (a reader of the text, pdf2md): a row that is one cell across the whole grid (a section
+     * title, a note) is text between tables, not a row, so the grid is cut there and each part is a table
+     * of its own. A ruled grid stays a table even when it looks like a form: its boxes keep each label with
+     * its value, which flowing text would not. Without it (the Office writers, measured) the grid is one
+     * table or, when it is a form, none.
+     */
+    fun tables(grid: RuledGrid, segments: List<Segment>, pageHeightPt: Float, sections: Boolean): List<Found> {
+        val xs = grid.xs
+        val (merged, all) = rows(grid, segments, pageHeightPt) ?: return emptyList()
+        val columns = xs.size - 1
+        if (!sections) return if (isForm(merged, columns)) emptyList() else listOf(found(merged, xs, all))
+        val parts = ArrayList<MutableList<ExactTableRow>>()
+        var current = ArrayList<ExactTableRow>()
+        for (row in merged) {
+            if (columns > 1 && row.cells.singleOrNull()?.span == columns) {
+                if (current.isNotEmpty()) parts += current
+                current = ArrayList()
+            } else {
+                current += row
+            }
+        }
+        if (current.isNotEmpty()) parts += current
+        // A cell holds its own pieces of a line that ran across columns: a part takes the page's segments in its rows.
+        return parts.filter { part -> part.sumOf { row -> row.cells.count { it.lines.isNotEmpty() } } >= MIN_CELLS }
+            .map { part ->
+                val top = part.first().box.top
+                val bottom = part.last().box.bottom
+                found(part, xs, all.filter { (pageHeightPt - it.baselineV - it.sizePt * MIDDLE_EM) in top..bottom })
+            }
+    }
+
+    private fun found(rows: List<ExactTableRow>, xs: List<Float>, taken: List<Segment>): Found {
+        val widths = xs.zipWithNext { a, b -> b - a }
+        val box = LayoutBox(xs.first(), rows.first().box.top, xs.last(), rows.last().box.bottom)
+        val rtl = taken.count { it.rtl } > taken.size * HALF
+        val size = taken.map { it.sizePt }.sorted().let { if (it.isEmpty()) 0f else it[it.size / 2] }
+        return Found(ExactTable(rows, widths, box, size, rtl), taken.toSet())
+    }
+
+    /** The grid's rows, merged where rules are missing, and every segment they hold; null when too few cells hold text. */
+    private fun rows(
+        grid: RuledGrid,
+        segments: List<Segment>,
+        pageHeightPt: Float
+    ): Pair<List<ExactTableRow>, List<Segment>>? {
         val xs = grid.xs
         val ys = grid.ys
         val inside = segments.filter { segment ->
@@ -41,14 +86,7 @@ internal object ExactRuledTables {
         if (under.isNotEmpty()) drafts += openDrafts(grid, under, pageHeightPt)
         val rows = drafts.map { ExactTableGrid.row(it.lines, it.groups, xs, it.box) }
         if (rows.sumOf { row -> row.cells.count { it.lines.isNotEmpty() } } < MIN_CELLS) return null
-        val merged = mergeDown(grid, drafts, rows)
-        if (isForm(merged, xs.size - 1)) return null
-        val widths = xs.zipWithNext { a, b -> b - a }
-        val box = LayoutBox(xs.first(), merged.first().box.top, xs.last(), merged.last().box.bottom)
-        val all = inside + under
-        val rtl = all.count { it.rtl } > all.size * HALF
-        val table = ExactTable(merged, widths, box, all.map { it.sizePt }.sorted()[all.size / 2], rtl)
-        return Found(table, all.toSet())
+        return Merge(grid, rows).mergeDown(drafts) to inside + under
     }
 
     /**
@@ -81,9 +119,9 @@ internal object ExactRuledTables {
         val bandLines = lines.filter {
             it.baselinePt - it.sizePt * MIDDLE_EM > top && it.baselinePt - it.sizePt * MIDDLE_EM <= bottom
         }
-        val groups = groups(grid, band)
+        val groups = grid.groups(band)
         val box = LayoutBox(xs.first(), top, xs.last(), bottom)
-        val rows = if (closed(grid, band)) listOf(bandLines) else ExactTableGrid.rows(bandLines, enclosed = true)
+        val rows = if (grid.closed(band)) listOf(bandLines) else ExactTableGrid.rows(bandLines, enclosed = true)
         if (rows.isNotEmpty() && bandLines.isNotEmpty()) return rows.map { Draft(it, groups, band, box) }
         // A band with no text is a row of its own only where the rules show one (a spacer row).
         val spacer = grid.hasVerticals && bottom - top > ExactRules.SNAP_PT
@@ -128,75 +166,33 @@ internal object ExactRuledTables {
     /** An open body needs columns to keep to: at least one inner column edge. */
     private const val MIN_OPEN_EDGES = 3
 
-    /**
-     * The band is a single row: vertical rules run through it and horizontal rules close it above and
-     * below.
-     */
-    private fun closed(grid: RuledGrid, band: Int): Boolean {
-        if (!grid.hasVerticals) return false
-        val columns = grid.xs.size - 1
-        val ruled = (0 until columns).count { column ->
-            val x = (grid.xs[column] + grid.xs[column + 1]) / 2f
-            grid.horizontalAt(grid.ys[band], x) && grid.horizontalAt(grid.ys[band + 1], x)
-        }
-        return ruled >= columns * HALF
-    }
-
-    /**
-     * The cells of a row in [band] as column ranges. Two columns are separate cells when a vertical
-     * rule divides them in the band, or when the horizontal rule above them breaks there; where no
-     * rule runs above them the rule below decides, and with neither they are separate.
-     */
-    private fun groups(grid: RuledGrid, band: Int): List<IntRange> {
-        val top = grid.ys[band]
-        val bottom = grid.ys[band + 1]
-        val groups = ArrayList<IntRange>()
-        var start = 0
-        for (edge in 1 until grid.xs.size - 1) {
-            val x = grid.xs[edge]
-            val divided = when {
-                grid.verticalAt(x, (top + bottom) / 2f) -> true
-                grid.horizontalAt(top, x) -> grid.breakAt(top, x)
-                grid.horizontalAt(bottom, x) -> grid.breakAt(bottom, x)
-                else -> true
-            }
-            if (divided) {
-                groups += start until edge
-                start = edge
-            }
-        }
-        groups += start until grid.xs.size - 1
-        return groups
-    }
-
-    /**
-     * Cells merged with the cell above: the same columns in the next band with no rule between. In a
-     * grid with vertical rules a missing rule is a merged cell, unless the cell's side rules end
-     * there; in a table ruled only across, it is one when the text runs on over the missing rule
-     * (a header beside a two-level header).
-     */
-    private fun mergeDown(grid: RuledGrid, drafts: List<Draft>, rows: List<ExactTableRow>): List<ExactTableRow> {
-        val merge = Merge(grid, rows)
-        for (r in 0 until rows.size - 1) {
-            val upper = drafts[r]
-            val lower = drafts[r + 1]
-            if (lower.band == upper.band) continue
-            upper.groups.forEachIndexed { c, group ->
-                val below = lower.groups.indexOf(group)
-                if (below >= 0) merge.join(r, c, below, group, grid.ys[lower.band])
-            }
-        }
-        return rows.mapIndexed { r, row -> ExactTableRow(merge.cells[r], row.box, row.fontSize, row.linePt) }
-    }
-
-    private class Merge(val grid: RuledGrid, val rows: List<ExactTableRow>) {
-        val cells = rows.map { it.cells.toMutableList() }
+    private class Merge(private val grid: RuledGrid, private val rows: List<ExactTableRow>) {
+        private val cells = rows.map { it.cells.toMutableList() }
 
         /** The cell that holds a merged cell's text: (row, index in that row). */
         private val owners = HashMap<Pair<Int, Int>, Pair<Int, Int>>()
 
+        /**
+         * Cells merged with the cell above: the same columns in the next band with no rule between. In a
+         * grid with vertical rules a missing rule is a merged cell, unless the cell's side rules end
+         * there; in a table ruled only across, it is one when the text runs on over the missing rule
+         * (a header beside a two-level header).
+         */
+        fun mergeDown(drafts: List<Draft>): List<ExactTableRow> {
+            for (r in 0 until rows.size - 1) {
+                val upper = drafts[r]
+                val lower = drafts[r + 1]
+                if (lower.band == upper.band) continue
+                upper.groups.forEachIndexed { c, group ->
+                    val below = lower.groups.indexOf(group)
+                    if (below >= 0) join(r, c, below, group, grid.ys[lower.band])
+                }
+            }
+            return rows.mapIndexed { r, row -> ExactTableRow(cells[r], row.box, row.fontSize, row.linePt) }
+        }
+
         /** Cell [c] of row [r] continues into cell [below] of the next row, unless a rule at [y] separates them. */
-        fun join(r: Int, c: Int, below: Int, group: IntRange, y: Float) {
+        private fun join(r: Int, c: Int, below: Int, group: IntRange, y: Float) {
             val x = (grid.xs[group.first] + grid.xs[group.last + 1]) / 2f
             // Side borders drawn cell by cell end where the two cells meet: two cells, no rule between.
             val sides = grid.verticalBreakAt(grid.xs[group.first], y) ||
@@ -205,7 +201,7 @@ internal object ExactRuledTables {
             val (ownerRow, ownerCell) = owners[r to c] ?: (r to c)
             val above = cells[ownerRow][ownerCell]
             val under = cells[r + 1][below]
-            if (!grid.hasVerticals && !straddles(rows, ownerRow, above, r + 1, under)) return
+            if (!grid.hasVerticals && !straddles(ownerRow, above, r + 1, under)) return
             val shift = rows[r + 1].firstBaselinePt - rows[ownerRow].firstBaselinePt
             val lines = above.lines + under.lines.map { ExactCellLine(it.segments, it.dropPt + shift) }
             cells[ownerRow][ownerCell] =
@@ -213,19 +209,18 @@ internal object ExactRuledTables {
             cells[r + 1][below] = ExactTableCell(emptyList(), emptyList(), under.span, CellMerge.CONTINUE)
             owners[(r + 1) to below] = ownerRow to ownerCell
         }
-    }
 
-    private fun straddles(
-        rows: List<ExactTableRow>,
-        upperRow: Int,
-        upper: ExactTableCell,
-        lowerRow: Int,
-        lower: ExactTableCell
-    ): Boolean {
-        val last = upper.lines.lastOrNull() ?: return false
-        val next = lower.lines.firstOrNull() ?: return false
-        val gap = rows[lowerRow].firstBaselinePt + next.dropPt - (rows[upperRow].firstBaselinePt + last.dropPt)
-        return gap <= rows[lowerRow].linePt * STRADDLE_LINES
+        private fun straddles(
+            upperRow: Int,
+            upper: ExactTableCell,
+            lowerRow: Int,
+            lower: ExactTableCell
+        ): Boolean {
+            val last = upper.lines.lastOrNull() ?: return false
+            val next = lower.lines.firstOrNull() ?: return false
+            val gap = rows[lowerRow].firstBaselinePt + next.dropPt - (rows[upperRow].firstBaselinePt + last.dropPt)
+            return gap <= rows[lowerRow].linePt * STRADDLE_LINES
+        }
     }
 
     /** A line's middle is about this far above its baseline, in text sizes. */

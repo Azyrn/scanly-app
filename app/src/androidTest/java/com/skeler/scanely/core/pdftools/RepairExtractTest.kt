@@ -3,12 +3,19 @@ package com.skeler.scanely.core.pdftools
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.skeler.scanely.R
+import com.skeler.scanely.core.ocr.paddle.PaddleLineReader
+import com.skeler.scanely.core.ocr.paddle.PaddleModelStore
+import com.skeler.scanely.core.ocr.paddle.PaddleOcrEngine
 import com.skeler.scanely.core.pdfeditor.engine.PdfPageReader
 import com.skeler.scanely.core.pdfeditor.engine.QpdfEngine
 import com.skeler.scanely.core.pdfeditor.engine.QpdfResult
+import com.skeler.scanely.core.pdftools.pdf2md.StructuredTextJob
+import com.skeler.scanely.core.pdftools.pdf2office.ModelTables
+import com.skeler.scanely.core.pdftools.pdf2office.OfficePageSource
 import com.skeler.scanely.core.pdftools.repair.RepairJob
 import com.skeler.scanely.core.pdftools.text.ExtractTextJob
 import kotlinx.coroutines.runBlocking
+import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -36,7 +43,9 @@ class RepairExtractTest {
     private val workspace = ToolWorkspace(context)
     private val engine = PdfToolEngine(qpdf, pageReader, workspace)
     private val repair = RepairJob(context, pageReader, workspace)
-    private val extract = ExtractTextJob(context, pageReader, workspace)
+    private val ocr = PaddleOcrEngine(context, PaddleModelStore(context, dagger.Lazy { OkHttpClient() }))
+    private val structured = StructuredTextJob(context, workspace, OfficePageSource(pageReader, ModelTables(pageReader, ocr)), PaddleLineReader(ocr))
+    private val extract = ExtractTextJob(context, pageReader, workspace, structured)
 
     @After
     fun tearDown() {
@@ -177,7 +186,7 @@ class RepairExtractTest {
         val document = open(fixture("text.pdf", texts = listOf("alpha")))
         val run = full.newRun()
 
-        val failure = failureOf { ExtractTextJob(context, pageReader, full).extract(document, true, run) {} }
+        val failure = failureOf { ExtractTextJob(context, pageReader, full, structured).extract(document, true, run) {} }
 
         assertEquals(ToolFailure.LowStorage, failure)
         assertRunEmpty(run)

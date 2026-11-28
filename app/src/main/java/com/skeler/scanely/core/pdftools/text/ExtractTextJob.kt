@@ -13,6 +13,9 @@ import com.skeler.scanely.core.pdftools.ToolOutput
 import com.skeler.scanely.core.pdftools.ToolResult
 import com.skeler.scanely.core.pdftools.ToolWorkspace
 import com.skeler.scanely.core.pdftools.isOutOfSpace
+import com.skeler.scanely.core.pdftools.pdf2md.DocumentFormat
+import com.skeler.scanely.core.pdftools.pdf2md.DocumentOptions
+import com.skeler.scanely.core.pdftools.pdf2md.StructuredTextJob
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
@@ -26,21 +29,46 @@ import kotlin.coroutines.coroutineContext
 
 private const val TAG = "ExtractTextJob"
 
+/** What Extract text writes: the words alone, or with their structure as Markdown or HTML. */
+enum class TextFormat { TEXT, MARKDOWN, HTML }
+
 /**
- * Copies a PDF's text layer into one UTF-8 .txt file. Only the text the PDF already carries —
- * no OCR — so it is instant and offline; pages that are pictures of text are counted and the note
- * points the user at the OCR path instead of handing back a silently incomplete file.
- *
- * Pages are read and written one at a time, so a thousand-page book never sits in memory whole.
+ * Copies a PDF's text layer into one UTF-8 .txt file, or hands Markdown and HTML to
+ * [StructuredTextJob], which keeps the text's structure (and reads scans with OCR). The .txt holds
+ * only the text the PDF already carries — no OCR — so it is instant; pages that are pictures of
+ * text are counted and the note points the user at the OCR path instead of handing back a silently
+ * incomplete file. Its pages are read and written one at a time, so a thousand-page book never sits
+ * in memory whole.
  */
 @Singleton
 class ExtractTextJob @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val pageReader: PdfPageReader,
-    private val workspace: ToolWorkspace
+    private val workspace: ToolWorkspace,
+    private val structured: StructuredTextJob
 ) {
 
+    /**
+     * [images]: Markdown and HTML only, the pictures in an images/ folder beside the file (one .zip).
+     * [removeEdgeText]: Markdown and HTML only, see [DocumentOptions.removeEdgeText].
+     */
+    @Suppress("LongParameterList")
     suspend fun extract(
+        document: ToolDocument,
+        pageSeparators: Boolean,
+        run: File,
+        format: TextFormat = TextFormat.TEXT,
+        images: Boolean = false,
+        removeEdgeText: Boolean = false,
+        onProgress: (Float?) -> Unit
+    ): ToolResult {
+        if (format == TextFormat.TEXT) return plain(document, pageSeparators, run, onProgress)
+        val target = if (format == TextFormat.HTML) DocumentFormat.HTML else DocumentFormat.MARKDOWN
+        val options = DocumentOptions(pageSeparators, removeEdgeText)
+        return structured.convert(document, target, options, images, run, onProgress)
+    }
+
+    private suspend fun plain(
         document: ToolDocument,
         pageSeparators: Boolean,
         run: File,

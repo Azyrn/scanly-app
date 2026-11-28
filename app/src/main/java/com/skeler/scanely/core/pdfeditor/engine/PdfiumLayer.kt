@@ -77,6 +77,36 @@ class PdfiumLayer private constructor(
         }
     }
 
+    /** The page's link annotations; empty when the page can't be loaded or pdfium lacks the calls. */
+    fun links(index: Int): List<PdfiumLink> = locked {
+        val result = nativePageLinks(handle, index) as Array<*>? ?: return@locked emptyList()
+        val data = result[0] as FloatArray
+        val uris = result[1] as Array<*>
+        List(data.size / LINK_FIELDS) { i ->
+            val o = i * LINK_FIELDS
+            PdfiumLink(
+                left = data[o],
+                bottom = data[o + 1],
+                right = data[o + 2],
+                top = data[o + LINK_TOP],
+                uri = (uris[i] as String).ifEmpty { null },
+                page = data[o + LINK_PAGE].toInt(),
+                destY = data[o + LINK_DEST_Y]
+            )
+        }
+    }
+
+    /** The document outline (bookmarks), depth first; empty when it has none. */
+    fun outline(): List<PdfiumBookmark> = locked {
+        val result = nativeOutline(handle) as Array<*>? ?: return@locked emptyList()
+        val data = result[0] as FloatArray
+        val titles = result[1] as Array<*>
+        List(data.size / OUTLINE_FIELDS) { i ->
+            val o = i * OUTLINE_FIELDS
+            PdfiumBookmark(data[o].toInt(), titles[i] as String, data[o + 1].toInt(), data[o + 2])
+        }
+    }
+
     /** The image's encoded bytes as stored in the PDF (see [PdfiumImage.copyableJpeg]). */
     fun imageBytes(index: Int, image: PdfiumImage): ByteArray? = locked {
         nativeImageRaw(handle, index, image.objectIndex)
@@ -130,6 +160,15 @@ class PdfiumLayer private constructor(
         private const val IMAGE_TOP = 4
         private const val IMAGE_JPEG = 5
 
+        // nativePageLinks record: left, bottom, right, top, destination page, destination height.
+        private const val LINK_FIELDS = 6
+        private const val LINK_TOP = 3
+        private const val LINK_PAGE = 4
+        private const val LINK_DEST_Y = 5
+
+        // nativeOutline record: level, destination page, destination height.
+        private const val OUTLINE_FIELDS = 3
+
         init {
             System.loadLibrary("scanlypdf")
         }
@@ -178,6 +217,10 @@ class PdfiumLayer private constructor(
         @JvmStatic private external fun nativePageImages(handle: Long, index: Int): FloatArray?
 
         @JvmStatic private external fun nativeImageRaw(handle: Long, index: Int, objectIndex: Int): ByteArray?
+
+        @JvmStatic private external fun nativePageLinks(handle: Long, index: Int): Any?
+
+        @JvmStatic private external fun nativeOutline(handle: Long): Any?
 
         @JvmStatic private external fun nativeImageBitmap(
             handle: Long,

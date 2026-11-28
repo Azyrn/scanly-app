@@ -19,6 +19,9 @@ import com.skeler.scanely.core.pdftools.ToolException
 import com.skeler.scanely.core.pdftools.ToolJobInput
 import com.skeler.scanely.core.pdftools.ToolResult
 import com.skeler.scanely.core.pdftools.ToolWorkspace
+import com.skeler.scanely.core.pdftools.html2pdf.HtmlRenderer
+import com.skeler.scanely.core.pdftools.html2pdf.HtmlToPdfJob
+import com.skeler.scanely.core.pdftools.html2pdf.HtmlToPdfOptions
 import com.skeler.scanely.core.pdftools.office2pdf.docx.DocxToPdfJob
 import com.skeler.scanely.core.pdftools.office2pdf.pptx.PptxToPdfJob
 import com.skeler.scanely.core.pdftools.office2pdf.xlsx.XlsxToPdfJob
@@ -32,12 +35,17 @@ import com.skeler.scanely.core.pdftools.pdf2office.PdfToWordJob
 import com.skeler.scanely.core.pdftools.pdf2office.confirmTables
 import com.skeler.scanely.core.pdftools.pdf2office.exact.ExactPageSource
 import com.skeler.scanely.core.pdftools.pdf2office.exact.OcrBlock
+import com.skeler.scanely.core.pdftools.pdf2md.StructuredTextJob
 import com.skeler.scanely.core.pdftools.repair.RepairJob
+import com.skeler.scanely.core.pdftools.text.ExtractTextJob
+import com.skeler.scanely.core.pdftools.text.TextFormat
 import com.skeler.scanely.core.pdftools.stamp.StampRunner
 import com.skeler.scanely.core.pdftools.stamp.WatermarkJob
 import com.skeler.scanely.core.pdftools.stamp.WatermarkMark
 import com.skeler.scanely.core.pdftools.stamp.WatermarkOptions
 import kotlinx.coroutines.runBlocking
+import org.json.JSONArray
+import org.json.JSONObject
 import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -48,11 +56,13 @@ import java.util.concurrent.atomic.AtomicLong
 
 private const val PROTECT_PASSWORD = "Fidelity-Pass-1"
 private const val OCR_FIXTURE_FIELDS = 5
+private val STRUCTURED = setOf("pdf2md", "pdf2html")
 
 /**
  * Driver for scripts/fidelity/run.py, not a regression test: it only runs when the script has
  * pushed a corpus and a job list into the app's cache (`cache/fidelity/jobs.txt`, one
- * "<tool> <file>" per line). Each job calls the real job class, the same one the tool screen runs,
+ * "<tool> <file>" per line; html2pdf also takes option tokens after the file, as in
+ * "html2pdf invoice.html letter margin-small", see HtmlToPdfOptions.fromTokens). Each job calls the real job class, the same one the tool screen runs,
  * and appends tool, file, wall time, peak PSS, progress-callback count and the outcome to
  * `results.tsv`, so the host can score the outputs page by page.
  */
@@ -68,6 +78,7 @@ class FidelityHarness {
     // One engine for every job, as the app's singleton: a new one per job held every job's sessions.
     private val ocr = PaddleOcrEngine(context, PaddleModelStore(context, dagger.Lazy { OkHttpClient() }))
     private val source = OfficePageSource(reader, ModelTables(reader, ocr))
+    private val structured = StructuredTextJob(context, workspace, source, PaddleLineReader(ocr))
 
     @Test
     fun runJobs() = runBlocking {
@@ -76,13 +87,21 @@ class FidelityHarness {
         val out = File(base, "out").apply { mkdirs() }
         val log = File(base, "results.tsv")
         jobs.readLines().filter { it.isNotBlank() }.forEach { line ->
-            val (tool, name) = line.split(' ', limit = 2)
+            val (tool, rest) = line.split(' ', limit = 2)
+            // Only html2pdf and the structured formats ("pdf2md <file> images edges") take options, so only their file
+            // names can't hold spaces.
+            val words = if (tool == "html2pdf" || tool in STRUCTURED) {
+                rest.trim().split(' ').filter { it.isNotEmpty() }
+            } else {
+                listOf(rest)
+            }
+            val name = words.first()
             val run = File(out, "$tool-${name.substringBeforeLast('.')}").apply { deleteRecursively(); mkdirs() }
-            log.appendText(runOne(tool, File(base, "in/$name"), run) + "\n")
+            log.appendText(runOne(tool, File(base, "in/$name"), run, words.drop(1)) + "\n")
         }
     }
 
-    private suspend fun runOne(tool: String, file: File, run: File): String {
+    private suspend fun runOne(tool: String, file: File, run: File, tokens: List<String>): String {
         val imported = ImportedFile(file, file.name, file.length())
         val progressCalls = AtomicInteger()
         val peak = AtomicLong()
@@ -100,7 +119,7 @@ class FidelityHarness {
             } else if (tool == "dump") {
                 pageDump(file, run)
             } else {
-                describe(execute(tool, imported, run) { progressCalls.incrementAndGet() })
+                describe(execute(tool, imported, run, tokens) { progressCalls.incrementAndGet() })
             }
         } catch (e: ToolException) {
             "FAIL\t${e.failure}\t"
@@ -147,13 +166,25 @@ class FidelityHarness {
         }
     }
 
-    private suspend fun execute(tool: String, imported: ImportedFile, run: File, onProgress: (Float?) -> Unit): ToolResult {
+    private suspend fun execute(
+        tool: String,
+        imported: ImportedFile,
+        run: File,
+        tokens: List<String>,
+        onProgress: (Float?) -> Unit
+    ): ToolResult {
         fun input(document: ToolDocument) = ToolJobInput(listOf(document), listOf(imported), run, onProgress)
         return when (tool) {
             "word" -> PdfToWordJob(context, source, workspace, PaddleLineReader(ocr), cloudFixture(imported, run))
                 .convert(input(open(imported)))
             "ppt" -> PdfToPowerPointJob(context, source, workspace, PaddleLineReader(ocr)).convert(input(open(imported)))
             "excel" -> PdfToExcelJob(context, source, workspace).convert(input(open(imported)))
+            // As the Extract text / PDF to Markdown tiles run it: the job with the format and pictures option.
+            "pdf2md", "pdf2html" -> ExtractTextJob(context, reader, workspace, structured).extract(
+                open(imported), pageSeparators = false, run = run,
+                format = if (tool == "pdf2md") TextFormat.MARKDOWN else TextFormat.HTML, images = "images" in tokens,
+                removeEdgeText = "edges" in tokens, onProgress = onProgress
+            )
             "docx2pdf" -> DocxToPdfJob(context, workspace).convert(imported, run, onProgress)
             "pptx2pdf" -> PptxToPdfJob(workspace, qpdf).convert(imported, run, onProgress)
             "xlsx2pdf" -> XlsxToPdfJob(context, workspace).convert(imported, run, onProgress)
@@ -165,6 +196,7 @@ class FidelityHarness {
             "repair" -> RepairJob(context, reader, workspace).repair(ToolJobInput(emptyList(), listOf(imported), run, onProgress))
             "watermark" -> WatermarkJob(context, StampRunner(reader, workspace))
                 .watermark(input(open(imported)), WatermarkOptions(WatermarkMark.Text("CONFIDENTIEL سري")))
+            "html2pdf" -> htmlToPdf(imported, run, tokens, onProgress)
             else -> error("unknown tool $tool")
         }
     }
@@ -202,6 +234,35 @@ class FidelityHarness {
         check(reopened is ProbeResult.Opened && !reopened.document.isEncrypted) { "unlocked copy still needs a password" }
         check(reopened.document.pageCount == opened.document.pageCount) { "unlock changed the page count" }
         return result
+    }
+
+    /**
+     * The real HTML to PDF job, plus `html2pdf.json` in [run]: the URLs it left out (html_eval.py
+     * compares them with desktop Chrome's), the readiness stage timings and prepare.js's state.
+     * Tokens: the option words of [HtmlToPdfOptions.fromTokens], "paste" to send the file's text as
+     * pasted markup, "slow=MS" to hold fonts and images back by MS (the readiness fixture).
+     */
+    private suspend fun htmlToPdf(imported: ImportedFile, run: File, tokens: List<String>, onProgress: (Float?) -> Unit): ToolResult {
+        val pasted = "paste" in tokens
+        val options = HtmlToPdfOptions.fromTokens(tokens).copy(pastedHtml = if (pasted) imported.file.readText() else null)
+        val slow = tokens.firstOrNull { it.startsWith("slow=") }?.substringAfter('=')?.toLongOrNull() ?: 0L
+        val files = if (pasted) emptyList() else listOf(imported)
+        val outcome = HtmlToPdfJob(context, workspace, HtmlRenderer(context), reader)
+            .convert(ToolJobInput(emptyList(), files, run, onProgress), options, slow)
+        val r = outcome.report
+        val sidecar = JSONObject()
+            .put("pages", r.pages)
+            .put("page", JSONObject().put("w", r.page.widthPt).put("h", r.page.heightPt).put("m", r.page.marginPt))
+            .put("blocked", JSONArray(r.blocked))
+            .put("missing", JSONArray(r.missing))
+            .put("navigations_blocked", JSONArray(r.navigationsBlocked))
+            .put("issues", JSONArray(r.issues.map { it.name }))
+            .put("timings_ms", JSONObject(r.timingsMs.toMap()))
+            .put("state", r.prepareState ?: JSONObject())
+            .put("visual_state_fired", r.visualStateFired)
+            .put("rechecks", r.rechecks)
+        File(run, "html2pdf.json").writeText(sidecar.toString(1))
+        return outcome.result
     }
 
     private suspend fun open(imported: ImportedFile): ToolDocument =

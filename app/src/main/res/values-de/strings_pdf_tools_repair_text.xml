@@ -18,4 +18,26 @@
         <item quantity="one">%d Seite ohne auswählbaren Text (Scan). Mit „PDF in Text“ auf dem Startbildschirm lesen.</item>
         <item quantity="other">%d Seiten ohne auswählbaren Text (Scans). Mit „PDF in Text“ auf dem Startbildschirm lesen.</item>
     </plurals>
+
+    <!-- PDF to Markdown: Extract text's Markdown and HTML formats (one job, two tiles). -->
+    <string name="pdf_tool_pdf_to_markdown">PDF zu Markdown</string>
+    <string name="pdf_tool_pdf_to_markdown_format_text">Text</string>
+    <string name="pdf_tool_pdf_to_markdown_format_text_body">Reine .txt, nur die Wörter.</string>
+    <string name="pdf_tool_pdf_to_markdown_format_markdown">Markdown</string>
+    <string name="pdf_tool_pdf_to_markdown_format_markdown_body">Überschriften, Listen, Tabellen als .md.</string>
+    <string name="pdf_tool_pdf_to_markdown_format_html">HTML</string>
+    <string name="pdf_tool_pdf_to_markdown_format_html_body">Dieselbe Struktur als Webseite (.html).</string>
+    <string name="pdf_tool_pdf_to_markdown_markers_body">Fügt je Seite eine versteckte Notiz \"page 3\" ein.</string>
+    <string name="pdf_tool_pdf_to_markdown_images">Mit Bildern</string>
+    <string name="pdf_tool_pdf_to_markdown_images_body">Speichert ein .zip mit Ordner images.</string>
+    <string name="pdf_tool_pdf_to_markdown_edges">Kopf- und Fußzeilen entfernen</string>
+    <string name="pdf_tool_pdf_to_markdown_edges_body">Auch 1-seitige PDFs: kann Briefkopf/Fußzeile entfernen.</string>
+    <plurals name="pdf_tool_pdf_to_markdown_ocr_pages">
+        <item quantity="one">%d Seite per OCR gelesen und markiert. Bitte prüfen.</item>
+        <item quantity="other">%d Seiten per OCR gelesen und markiert. Bitte prüfen.</item>
+    </plurals>
+    <plurals name="pdf_tool_pdf_to_markdown_empty_pages">
+        <item quantity="one">%d Seite ohne Text, auch mit OCR.</item>
+        <item quantity="other">%d Seiten ohne Text, auch mit OCR.</item>
+    </plurals>
 </resources>

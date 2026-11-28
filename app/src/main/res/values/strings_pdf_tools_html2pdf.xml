@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PDF tools: HTML to PDF. -->
+<resources>
+    <string name="pdf_tool_html_to_pdf">HTML to PDF</string>
+    <string name="pdf_tool_html_to_pdf_body">Converts on your phone, without internet. Online pictures and fonts are left out.</string>
+    <string name="pdf_tool_html_to_pdf_choose">Choose a page, .zip or .mhtml</string>
+    <string name="pdf_tool_html_to_pdf_paste_label">Or paste HTML</string>
+    <string name="pdf_tool_html_to_pdf_paste_instead">Paste HTML instead</string>
+    <string name="pdf_tool_html_to_pdf_page_size">Page size</string>
+    <string name="pdf_tool_html_to_pdf_size_a4">A4</string>
+    <string name="pdf_tool_html_to_pdf_size_letter">Letter</string>
+    <string name="pdf_tool_html_to_pdf_size_legal">Legal</string>
+    <string name="pdf_tool_html_to_pdf_orientation">Orientation</string>
+    <string name="pdf_tool_html_to_pdf_portrait">Portrait</string>
+    <string name="pdf_tool_html_to_pdf_landscape">Landscape</string>
+    <string name="pdf_tool_html_to_pdf_margins">Margins</string>
+    <string name="pdf_tool_html_to_pdf_margin_none">None</string>
+    <string name="pdf_tool_html_to_pdf_margin_small">Small</string>
+    <string name="pdf_tool_html_to_pdf_margin_normal">Normal</string>
+    <string name="pdf_tool_html_to_pdf_layout">Layout</string>
+    <string name="pdf_tool_html_to_pdf_paged">Pages</string>
+    <string name="pdf_tool_html_to_pdf_one_page">One long page</string>
+    <string name="pdf_tool_html_to_pdf_backgrounds">Background colours and images</string>
+    <string name="pdf_tool_html_to_pdf_backgrounds_body">Keeps the page\'s shading and background pictures.</string>
+    <string name="pdf_tool_html_to_pdf_action">Convert to PDF</string>
+    <plurals name="pdf_tool_html_to_pdf_note_blocked">
+        <item quantity="one">%d online item was left out: conversion stays on your phone.</item>
+        <item quantity="other">%d online items were left out: conversion stays on your phone.</item>
+    </plurals>
+    <plurals name="pdf_tool_html_to_pdf_note_missing">
+        <item quantity="one">%d linked file was not in the page. To keep it, pick a .zip of the page and its files.</item>
+        <item quantity="other">%d linked files were not in the page. To keep them, pick a .zip of the page and its files.</item>
+    </plurals>
+    <plurals name="pdf_tool_html_to_pdf_note_missing_archive">
+        <item quantity="one">%d linked file was missing from the archive.</item>
+        <item quantity="other">%d linked files were missing from the archive.</item>
+    </plurals>
+    <string name="pdf_tool_html_to_pdf_note_slow">Some parts were still loading and may be missing.</string>
+    <string name="pdf_tool_html_to_pdf_note_too_long">Too long for one page, so it was split into pages.</string>
+</resources>

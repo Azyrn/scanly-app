@@ -82,6 +82,7 @@ GLYPHS = {
     "signature": ["M3 17c3.333 -3.333 5 -6 5 -8c0 -3 -1 -3 -2 -3s-2.032 1.085 -2 3c.034 2.048 1.658 4.877 2.5 6"
                   "c1.5 2 2.5 2.5 3.5 1l2 -3c.333 2.667 1.333 4 3 4c.53 0 2.639 -2 3 -2c.517 0 1.517 .667 3 2"],
     "letter_t": ["M6 4l12 0", "M12 4l0 16"],
+    "markdown": ["M5 16v-8l3 3l3 -3v8", "M14 13l2.5 2.5l2.5 -2.5", "M16.5 15.5v-7.5"],
 }
 
 # ---- geometry -------------------------------------------------------------------------------
@@ -105,6 +106,8 @@ PARTS = {
     "back_word": back_doc(letter("W", *BACK_GLYPH)),
     "back_powerpoint": back_doc(letter("P", 6.0, 5.5, 4.25, 6.0)),
     "back_excel": back_doc(letter("X", 5.75, 5.5, 4.5, 6.0)),
+    # "</>": two chevrons and a slash in the letter box
+    "back_html": back_doc(["M7 6.25L5.25 8.5L7 10.75", "M10.5 6.25L12.25 8.5L10.5 10.75", "M9.5 5.75L8 11.25"]),
     "back_image": {"tabler": [tabler(TABLER_PHOTO, 9.25, 9.75, 13.5)], "clip": HOLE_CLIP},
     "back_image_stack": {"tabler": [tabler(TABLER_PHOTO, 10.0, 10.5, 12.0)],
                          "paths": ["M2.25 14.25V5.25A3 3 0 0 1 5.25 2.25H13.75"], "clip": HOLE_CLIP},
@@ -155,6 +158,7 @@ TOOLS = {
     "EDIT": ACTION("pencil"),
     "PDF_TO_JPG": CONVERT("pdf", "image"),
     "IMAGE_TO_PDF": CONVERT("image", "pdf"),
+    "HTML_TO_PDF": CONVERT("html", "pdf"),
     "PAGE_NUMBERS": ACTION("hash"),
     "WATERMARK": ACTION("droplet"),
     "ROTATE": ACTION("rotate"),
@@ -164,6 +168,7 @@ TOOLS = {
     "REPAIR": ACTION("wrench"),
     "SIGN": ACTION("signature"),
     "EXTRACT_TEXT": ACTION("letter_t"),
+    "PDF_TO_MARKDOWN": ACTION("markdown"),
     "COMPRESS_IMAGE": ACTION("compress", "image"),
     "CONVERT_TO_JPG": [("back_image_stack", "image"), ("front_image", "image"), ("arrow", "ink")],
     "CONVERT_FROM_JPG": [("back_image", "image"), ("front_image_stack", "image"), ("arrow", "ink")],
@@ -210,9 +215,9 @@ for name in used:
 
 # ---- preview --------------------------------------------------------------------------------
 LIGHT = {"pdf": "#E00E00", "word": "#185ABD", "excel": "#107C41", "powerpoint": "#C43E1C",
-         "image": "#8A6C33", "ink": "#1C1B1F"}
+         "image": "#8A6C33", "html": "#6A3DB8", "ink": "#1C1B1F"}
 DARK = {"pdf": "#FF5A4F", "word": "#6794D7", "excel": "#55B17E", "powerpoint": "#DC816A",
-        "image": "#D8B878", "ink": "#E6E1E5"}
+        "image": "#D8B878", "html": "#B69DF8", "ink": "#E6E1E5"}
 
 
 def svg_part(part, color, cid):

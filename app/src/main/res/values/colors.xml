@@ -16,4 +16,7 @@
     <color name="pdf_format_powerpoint_dark">#FFDC816A</color>
     <color name="pdf_format_image_light">#FF8A6C33</color>
     <color name="pdf_format_image_dark">#FFD8B878</color>
+    <!-- HTML has no brand colour of its own; violet keeps clear of the red, orange and green formats. -->
+    <color name="pdf_format_html_light">#FF6A3DB8</color>
+    <color name="pdf_format_html_dark">#FFB69DF8</color>
 </resources>

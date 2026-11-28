@@ -35,7 +35,11 @@ interface ToolSpec {
 
     val input: ToolInput
 
-    /** Inputs needed before [Options] may run the job; Merge needs two. */
+    /**
+     * Inputs needed before [Options] may run the job; Merge needs two. 0 means the tool can also run
+     * on what its options screen collects (HTML to PDF's pasted markup): closing the picker then
+     * opens the options instead of leaving, and [ToolOptionsState.onAddFiles] picks the first file.
+     */
     val minInputs: Int get() = 1
 
     /** A tool with nothing to choose runs as soon as its inputs are open; [Options] is never shown. */

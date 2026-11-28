@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PDF tools: HTML to PDF. -->
+<resources>
+    <string name="pdf_tool_html_to_pdf">HTML → PDF</string>
+    <string name="pdf_tool_html_to_pdf_body">Telefonda, internetsiz dönüştürür. Çevrimiçi görsel ve yazı tipleri alınmaz.</string>
+    <string name="pdf_tool_html_to_pdf_choose">Sayfa, .zip veya .mhtml seç</string>
+    <string name="pdf_tool_html_to_pdf_paste_label">HTML yapıştır</string>
+    <string name="pdf_tool_html_to_pdf_paste_instead">HTML yapıştır</string>
+    <string name="pdf_tool_html_to_pdf_page_size">Boyut</string>
+    <string name="pdf_tool_html_to_pdf_size_a4">A4</string>
+    <string name="pdf_tool_html_to_pdf_size_letter">Letter</string>
+    <string name="pdf_tool_html_to_pdf_size_legal">Legal</string>
+    <string name="pdf_tool_html_to_pdf_orientation">Yön</string>
+    <string name="pdf_tool_html_to_pdf_portrait">Dikey</string>
+    <string name="pdf_tool_html_to_pdf_landscape">Yatay</string>
+    <string name="pdf_tool_html_to_pdf_margins">Kenarlar</string>
+    <string name="pdf_tool_html_to_pdf_margin_none">Yok</string>
+    <string name="pdf_tool_html_to_pdf_margin_small">Küçük</string>
+    <string name="pdf_tool_html_to_pdf_margin_normal">Normal</string>
+    <string name="pdf_tool_html_to_pdf_layout">Düzen</string>
+    <string name="pdf_tool_html_to_pdf_paged">Sayfalar</string>
+    <string name="pdf_tool_html_to_pdf_one_page">Tek uzun sayfa</string>
+    <string name="pdf_tool_html_to_pdf_backgrounds">Arka plan renk ve görselleri</string>
+    <string name="pdf_tool_html_to_pdf_backgrounds_body">Sayfanın gölge ve arka plan görsellerini korur.</string>
+    <string name="pdf_tool_html_to_pdf_action">PDF\'e dönüştür</string>
+    <plurals name="pdf_tool_html_to_pdf_note_blocked">
+        <item quantity="one">%d çevrimiçi öğe alınmadı: dönüşüm telefonda kalır.</item>
+        <item quantity="other">%d çevrimiçi öğe alınmadı: dönüşüm telefonda kalır.</item>
+    </plurals>
+    <plurals name="pdf_tool_html_to_pdf_note_missing">
+        <item quantity="one">%d bağlı dosya sayfada yok. Korumak için sayfanın .zip dosyasını seç.</item>
+        <item quantity="other">%d bağlı dosya sayfada yok. Korumak için sayfanın .zip dosyasını seç.</item>
+    </plurals>
+    <plurals name="pdf_tool_html_to_pdf_note_missing_archive">
+        <item quantity="one">%d bağlı dosya arşivde yoktu.</item>
+        <item quantity="other">%d bağlı dosya arşivde yoktu.</item>
+    </plurals>
+    <string name="pdf_tool_html_to_pdf_note_slow">Bazı kısımlar yükleniyordu, eksik olabilir.</string>
+    <string name="pdf_tool_html_to_pdf_note_too_long">Tek sayfa için çok uzun, sayfalara bölündü.</string>
+</resources>

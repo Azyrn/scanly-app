@@ -20,4 +20,28 @@
         <item quantity="many">%d pages sans texte sélectionnable (scans). Utilisez PDF vers texte depuis l\'accueil.</item>
         <item quantity="other">%d pages sans texte sélectionnable (scans). Utilisez PDF vers texte depuis l\'accueil.</item>
     </plurals>
+
+    <!-- PDF to Markdown: Extract text's Markdown and HTML formats (one job, two tiles). -->
+    <string name="pdf_tool_pdf_to_markdown">PDF vers Markdown</string>
+    <string name="pdf_tool_pdf_to_markdown_format_text">Texte</string>
+    <string name="pdf_tool_pdf_to_markdown_format_text_body">Un .txt avec les mots seuls.</string>
+    <string name="pdf_tool_pdf_to_markdown_format_markdown">Markdown</string>
+    <string name="pdf_tool_pdf_to_markdown_format_markdown_body">Titres, listes, tableaux, liens en .md.</string>
+    <string name="pdf_tool_pdf_to_markdown_format_html">HTML</string>
+    <string name="pdf_tool_pdf_to_markdown_format_html_body">La même structure en page web .html.</string>
+    <string name="pdf_tool_pdf_to_markdown_markers_body">Ajoute une note cachée \"page 3\" par page.</string>
+    <string name="pdf_tool_pdf_to_markdown_images">Inclure les images</string>
+    <string name="pdf_tool_pdf_to_markdown_images_body">Un .zip avec un dossier images.</string>
+    <string name="pdf_tool_pdf_to_markdown_edges">Retirer en-têtes et pieds</string>
+    <string name="pdf_tool_pdf_to_markdown_edges_body">Aussi les PDF d\'une page : peut retirer en-tête ou pied.</string>
+    <plurals name="pdf_tool_pdf_to_markdown_ocr_pages">
+        <item quantity="one">%d page lue par OCR, marquée dans le fichier ; vérifiez-la.</item>
+        <item quantity="many">%d pages lues par OCR, marquées dans le fichier ; vérifiez-les.</item>
+        <item quantity="other">%d pages lues par OCR, marquées dans le fichier ; vérifiez-les.</item>
+    </plurals>
+    <plurals name="pdf_tool_pdf_to_markdown_empty_pages">
+        <item quantity="one">%d page sans texte, même avec l\'OCR.</item>
+        <item quantity="many">%d pages sans texte, même avec l\'OCR.</item>
+        <item quantity="other">%d pages sans texte, même avec l\'OCR.</item>
+    </plurals>
 </resources>

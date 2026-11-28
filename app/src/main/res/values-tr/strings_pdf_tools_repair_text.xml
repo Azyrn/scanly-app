@@ -18,4 +18,26 @@
         <item quantity="one">%d sayfada metin yok (tarama). Ana ekrandaki PDF\'den Metne aracıyla okuyun.</item>
         <item quantity="other">%d sayfada metin yok (taramalar). Ana ekrandaki PDF\'den Metne aracıyla okuyun.</item>
     </plurals>
+
+    <!-- PDF to Markdown: Extract text's Markdown and HTML formats (one job, two tiles). -->
+    <string name="pdf_tool_pdf_to_markdown">PDF\'den Markdown</string>
+    <string name="pdf_tool_pdf_to_markdown_format_text">Metin</string>
+    <string name="pdf_tool_pdf_to_markdown_format_text_body">Yalnızca sözcükler, düz .txt.</string>
+    <string name="pdf_tool_pdf_to_markdown_format_markdown">Markdown</string>
+    <string name="pdf_tool_pdf_to_markdown_format_markdown_body">Başlık, liste, tablo, bağlantı (.md).</string>
+    <string name="pdf_tool_pdf_to_markdown_format_html">HTML</string>
+    <string name="pdf_tool_pdf_to_markdown_format_html_body">Aynı yapı web sayfası olarak (.html).</string>
+    <string name="pdf_tool_pdf_to_markdown_markers_body">Her sayfaya gizli \"page 3\" notu ekler.</string>
+    <string name="pdf_tool_pdf_to_markdown_images">Resimleri ekle</string>
+    <string name="pdf_tool_pdf_to_markdown_images_body">images klasörlü bir .zip kaydeder.</string>
+    <string name="pdf_tool_pdf_to_markdown_edges">Üst ve alt bilgileri kaldır</string>
+    <string name="pdf_tool_pdf_to_markdown_edges_body">Tek sayfalık PDF\'lerde de: antet veya alt bilgi silinebilir.</string>
+    <plurals name="pdf_tool_pdf_to_markdown_ocr_pages">
+        <item quantity="one">%d sayfa OCR ile okundu, işaretlendi. Metni kontrol edin.</item>
+        <item quantity="other">%d sayfa OCR ile okundu, işaretlendi. Metni kontrol edin.</item>
+    </plurals>
+    <plurals name="pdf_tool_pdf_to_markdown_empty_pages">
+        <item quantity="one">%d sayfada OCR ile de metin yok.</item>
+        <item quantity="other">%d sayfada OCR ile de metin yok.</item>
+    </plurals>
 </resources>

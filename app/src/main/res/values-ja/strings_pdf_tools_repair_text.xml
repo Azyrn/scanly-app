@@ -16,4 +16,24 @@
     <plurals name="pdf_tool_extract_text_empty_pages">
         <item quantity="other">%d ページはテキストがありません。ホーム画面の「PDFをテキストに変換」で読めます。</item>
     </plurals>
+
+    <!-- PDF to Markdown: Extract text's Markdown and HTML formats (one job, two tiles). -->
+    <string name="pdf_tool_pdf_to_markdown">PDFをMarkdownに</string>
+    <string name="pdf_tool_pdf_to_markdown_format_text">文字</string>
+    <string name="pdf_tool_pdf_to_markdown_format_text_body">文字だけの .txt。</string>
+    <string name="pdf_tool_pdf_to_markdown_format_markdown">Markdown</string>
+    <string name="pdf_tool_pdf_to_markdown_format_markdown_body">見出し・リスト・表・リンクを .md で。</string>
+    <string name="pdf_tool_pdf_to_markdown_format_html">HTML</string>
+    <string name="pdf_tool_pdf_to_markdown_format_html_body">同じ構造をWebページ .html で。</string>
+    <string name="pdf_tool_pdf_to_markdown_markers_body">各ページの前に隠しメモ \"page 3\"。</string>
+    <string name="pdf_tool_pdf_to_markdown_images">画像を含める</string>
+    <string name="pdf_tool_pdf_to_markdown_images_body">images フォルダ付き .zip で保存。</string>
+    <string name="pdf_tool_pdf_to_markdown_edges">ヘッダーとフッターを削除</string>
+    <string name="pdf_tool_pdf_to_markdown_edges_body">1ページのPDFにも適用。レターヘッド等が消える場合あり。</string>
+    <plurals name="pdf_tool_pdf_to_markdown_ocr_pages">
+        <item quantity="other">%d ページをOCRで読み取り印を付けました。確認してください。</item>
+    </plurals>
+    <plurals name="pdf_tool_pdf_to_markdown_empty_pages">
+        <item quantity="other">%d ページはOCRでも文字なし。</item>
+    </plurals>
 </resources>

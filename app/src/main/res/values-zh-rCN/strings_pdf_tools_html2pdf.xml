@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PDF tools: HTML to PDF. -->
+<resources>
+    <string name="pdf_tool_html_to_pdf">HTML 转 PDF</string>
+    <string name="pdf_tool_html_to_pdf_body">在手机上离线转换。在线图片和字体会被略过。</string>
+    <string name="pdf_tool_html_to_pdf_choose">选择网页、.zip 或 .mhtml</string>
+    <string name="pdf_tool_html_to_pdf_paste_label">或粘贴 HTML</string>
+    <string name="pdf_tool_html_to_pdf_paste_instead">改为粘贴 HTML</string>
+    <string name="pdf_tool_html_to_pdf_page_size">页面尺寸</string>
+    <string name="pdf_tool_html_to_pdf_size_a4">A4</string>
+    <string name="pdf_tool_html_to_pdf_size_letter">Letter</string>
+    <string name="pdf_tool_html_to_pdf_size_legal">Legal</string>
+    <string name="pdf_tool_html_to_pdf_orientation">方向</string>
+    <string name="pdf_tool_html_to_pdf_portrait">纵向</string>
+    <string name="pdf_tool_html_to_pdf_landscape">横向</string>
+    <string name="pdf_tool_html_to_pdf_margins">页边距</string>
+    <string name="pdf_tool_html_to_pdf_margin_none">无</string>
+    <string name="pdf_tool_html_to_pdf_margin_small">小</string>
+    <string name="pdf_tool_html_to_pdf_margin_normal">标准</string>
+    <string name="pdf_tool_html_to_pdf_layout">布局</string>
+    <string name="pdf_tool_html_to_pdf_paged">分页</string>
+    <string name="pdf_tool_html_to_pdf_one_page">一张长页面</string>
+    <string name="pdf_tool_html_to_pdf_backgrounds">背景颜色和图片</string>
+    <string name="pdf_tool_html_to_pdf_backgrounds_body">保留页面的底纹和背景图片。</string>
+    <string name="pdf_tool_html_to_pdf_action">转换为 PDF</string>
+    <plurals name="pdf_tool_html_to_pdf_note_blocked">
+        <item quantity="other">已略过 %d 个在线项目：转换只在手机上进行。</item>
+    </plurals>
+    <plurals name="pdf_tool_html_to_pdf_note_missing">
+        <item quantity="other">缺少 %d 个链接文件。如需保留，请选择网页的 .zip。</item>
+    </plurals>
+    <plurals name="pdf_tool_html_to_pdf_note_missing_archive">
+        <item quantity="other">压缩包中缺少 %d 个链接文件。</item>
+    </plurals>
+    <string name="pdf_tool_html_to_pdf_note_slow">部分内容仍在加载，可能缺失。</string>
+    <string name="pdf_tool_html_to_pdf_note_too_long">一页放不下，已分成多页。</string>
+</resources>

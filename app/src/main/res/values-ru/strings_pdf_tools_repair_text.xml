@@ -22,4 +22,30 @@
         <item quantity="many">%d страниц без текста (сканы). Прочитайте через «PDF в текст».</item>
         <item quantity="other">%d страниц без текста (сканы). Прочитайте через «PDF в текст».</item>
     </plurals>
+
+    <!-- PDF to Markdown: Extract text's Markdown and HTML formats (one job, two tiles). -->
+    <string name="pdf_tool_pdf_to_markdown">PDF в Markdown</string>
+    <string name="pdf_tool_pdf_to_markdown_format_text">Текст</string>
+    <string name="pdf_tool_pdf_to_markdown_format_text_body">Простой .txt, только слова.</string>
+    <string name="pdf_tool_pdf_to_markdown_format_markdown">Markdown</string>
+    <string name="pdf_tool_pdf_to_markdown_format_markdown_body">Заголовки, списки, таблицы в .md.</string>
+    <string name="pdf_tool_pdf_to_markdown_format_html">HTML</string>
+    <string name="pdf_tool_pdf_to_markdown_format_html_body">Та же структура как веб, .html.</string>
+    <string name="pdf_tool_pdf_to_markdown_markers_body">Скрытая метка \"page 3\" перед страницей.</string>
+    <string name="pdf_tool_pdf_to_markdown_images">С рисунками</string>
+    <string name="pdf_tool_pdf_to_markdown_images_body">Сохраняет .zip с папкой images.</string>
+    <string name="pdf_tool_pdf_to_markdown_edges">Убрать колонтитулы</string>
+    <string name="pdf_tool_pdf_to_markdown_edges_body">И одностраничные PDF: может убрать бланк, подвал.</string>
+    <plurals name="pdf_tool_pdf_to_markdown_ocr_pages">
+        <item quantity="one">%d стр. прочитана OCR и отмечена. Проверьте текст.</item>
+        <item quantity="few">%d стр. прочитаны OCR и отмечены. Проверьте текст.</item>
+        <item quantity="many">%d стр. прочитаны OCR и отмечены. Проверьте текст.</item>
+        <item quantity="other">%d стр. прочитаны OCR и отмечены. Проверьте текст.</item>
+    </plurals>
+    <plurals name="pdf_tool_pdf_to_markdown_empty_pages">
+        <item quantity="one">%d стр. без текста даже с OCR.</item>
+        <item quantity="few">%d стр. без текста даже с OCR.</item>
+        <item quantity="many">%d стр. без текста даже с OCR.</item>
+        <item quantity="other">%d стр. без текста даже с OCR.</item>
+    </plurals>
 </resources>

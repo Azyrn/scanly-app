@@ -17,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -35,6 +36,7 @@ internal fun ImageChoiceRow(title: String, body: String?, selected: Boolean, onS
         border = BorderStroke(BORDER_WIDTH, if (selected) colors.primary else colors.outlineVariant),
         modifier = Modifier
             .fillMaxWidth()
+            .clip(CARD_SHAPE)
             .selectable(selected = selected, onClick = onSelect, role = Role.RadioButton)
     ) {
         Row(

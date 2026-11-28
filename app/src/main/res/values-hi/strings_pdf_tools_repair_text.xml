@@ -13,4 +13,26 @@
         <item quantity="one">%d पेज पर चुनने लायक टेक्स्ट नहीं है (स्कैन)। होम स्क्रीन के PDF से टेक्स्ट टूल से इसे पढ़ें।</item>
         <item quantity="other">%d पेजों पर चुनने लायक टेक्स्ट नहीं है (स्कैन)। होम स्क्रीन के PDF से टेक्स्ट टूल से उन्हें पढ़ें।</item>
     </plurals>
+
+    <!-- PDF to Markdown: Extract text's Markdown and HTML formats (one job, two tiles). -->
+    <string name="pdf_tool_pdf_to_markdown">PDF से Markdown</string>
+    <string name="pdf_tool_pdf_to_markdown_format_text">टेक्स्ट</string>
+    <string name="pdf_tool_pdf_to_markdown_format_text_body">सिर्फ़ शब्द, सादा .txt.</string>
+    <string name="pdf_tool_pdf_to_markdown_format_markdown">Markdown</string>
+    <string name="pdf_tool_pdf_to_markdown_format_markdown_body">शीर्षक, सूचियाँ, तालिकाएँ .md में.</string>
+    <string name="pdf_tool_pdf_to_markdown_format_html">HTML</string>
+    <string name="pdf_tool_pdf_to_markdown_format_html_body">वही ढाँचा वेब पेज .html में.</string>
+    <string name="pdf_tool_pdf_to_markdown_markers_body">हर पेज से पहले छिपा नोट \"page 3\".</string>
+    <string name="pdf_tool_pdf_to_markdown_images">चित्र शामिल करें</string>
+    <string name="pdf_tool_pdf_to_markdown_images_body">images फ़ोल्डर वाली .zip सहेजता है.</string>
+    <string name="pdf_tool_pdf_to_markdown_edges">हेडर और फ़ुटर हटाएँ</string>
+    <string name="pdf_tool_pdf_to_markdown_edges_body">एक पेज की PDF में भी: लेटरहेड या फ़ुटर हट सकता है।</string>
+    <plurals name="pdf_tool_pdf_to_markdown_ocr_pages">
+        <item quantity="one">%d पेज OCR से पढ़ा, फ़ाइल में चिह्नित. जाँच लें.</item>
+        <item quantity="other">%d पेज OCR से पढ़े, फ़ाइल में चिह्नित. जाँच लें.</item>
+    </plurals>
+    <plurals name="pdf_tool_pdf_to_markdown_empty_pages">
+        <item quantity="one">%d पेज में OCR से भी टेक्स्ट नहीं.</item>
+        <item quantity="other">%d पेजों में OCR से भी टेक्स्ट नहीं.</item>
+    </plurals>
 </resources>

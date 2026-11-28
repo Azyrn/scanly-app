@@ -30,6 +30,7 @@ val PdfTool.labelRes: Int
         PdfTool.EDIT -> R.string.pdf_tool_edit
         PdfTool.PDF_TO_JPG -> R.string.pdf_tool_pdf_to_jpg
         PdfTool.IMAGE_TO_PDF -> R.string.pdf_tool_image_to_pdf
+        PdfTool.HTML_TO_PDF -> R.string.pdf_tool_html_to_pdf
         PdfTool.PAGE_NUMBERS -> R.string.pdf_tool_page_numbers
         PdfTool.WATERMARK -> R.string.pdf_tool_watermark
         PdfTool.ROTATE -> R.string.pdf_tool_rotate
@@ -39,6 +40,7 @@ val PdfTool.labelRes: Int
         PdfTool.REPAIR -> R.string.pdf_tool_repair
         PdfTool.SIGN -> R.string.pdf_tool_sign
         PdfTool.EXTRACT_TEXT -> R.string.pdf_tool_extract_text
+        PdfTool.PDF_TO_MARKDOWN -> R.string.pdf_tool_pdf_to_markdown
         PdfTool.COMPRESS_IMAGE -> R.string.pdf_tool_compress_image
         PdfTool.CONVERT_TO_JPG -> R.string.pdf_tool_convert_to_jpg
         PdfTool.CONVERT_FROM_JPG -> R.string.pdf_tool_convert_from_jpg
@@ -65,6 +67,7 @@ private val ToolFormat.backRes: Int
         ToolFormat.EXCEL -> R.drawable.ic_tool_back_excel
         ToolFormat.POWERPOINT -> R.drawable.ic_tool_back_powerpoint
         ToolFormat.IMAGE -> R.drawable.ic_tool_back_image
+        ToolFormat.HTML -> R.drawable.ic_tool_back_html
     }
 
 @get:DrawableRes
@@ -75,6 +78,8 @@ private val ToolFormat.frontRes: Int
         ToolFormat.EXCEL -> R.drawable.ic_tool_front_excel
         ToolFormat.POWERPOINT -> R.drawable.ic_tool_front_powerpoint
         ToolFormat.IMAGE -> R.drawable.ic_tool_front_image
+        // Nothing converts to HTML; a badge would be the plain file.
+        ToolFormat.HTML -> R.drawable.ic_tool_front_pdf_plain
     }
 
 private fun convert(from: ToolFormat, to: ToolFormat) =
@@ -100,6 +105,7 @@ val PdfTool.layers: List<IconLayer>
         PdfTool.EDIT -> action(R.drawable.ic_tool_glyph_pencil)
         PdfTool.PDF_TO_JPG -> convert(ToolFormat.PDF, ToolFormat.IMAGE)
         PdfTool.IMAGE_TO_PDF -> convert(ToolFormat.IMAGE, ToolFormat.PDF)
+        PdfTool.HTML_TO_PDF -> convert(ToolFormat.HTML, ToolFormat.PDF)
         PdfTool.PAGE_NUMBERS -> action(R.drawable.ic_tool_glyph_hash)
         PdfTool.WATERMARK -> action(R.drawable.ic_tool_glyph_droplet)
         PdfTool.ROTATE -> action(R.drawable.ic_tool_glyph_rotate)
@@ -109,6 +115,7 @@ val PdfTool.layers: List<IconLayer>
         PdfTool.REPAIR -> action(R.drawable.ic_tool_glyph_wrench)
         PdfTool.SIGN -> action(R.drawable.ic_tool_glyph_signature)
         PdfTool.EXTRACT_TEXT -> action(R.drawable.ic_tool_glyph_letter_t)
+        PdfTool.PDF_TO_MARKDOWN -> action(R.drawable.ic_tool_glyph_markdown)
         PdfTool.COMPRESS_IMAGE -> action(R.drawable.ic_tool_glyph_compress, on = ToolFormat.IMAGE)
         // A photo stack is "other image formats", a single photo is the JPG.
         PdfTool.CONVERT_TO_JPG -> layers(
@@ -125,7 +132,7 @@ val PdfTool.layers: List<IconLayer>
     }
 
 /** A file format; each has its own colour on the icons. */
-enum class ToolFormat { PDF, WORD, EXCEL, POWERPOINT, IMAGE }
+enum class ToolFormat { PDF, WORD, EXCEL, POWERPOINT, IMAGE, HTML }
 
 /** Each format has a light and a dark tone; [LocalDarkMode] is the theme the app resolved. */
 @Composable
@@ -138,6 +145,7 @@ fun ToolFormat.accent(): Color {
         ToolFormat.POWERPOINT ->
             if (dark) R.color.pdf_format_powerpoint_dark else R.color.pdf_format_powerpoint_light
         ToolFormat.IMAGE -> if (dark) R.color.pdf_format_image_dark else R.color.pdf_format_image_light
+        ToolFormat.HTML -> if (dark) R.color.pdf_format_html_dark else R.color.pdf_format_html_light
     }
     return colorResource(res)
 }

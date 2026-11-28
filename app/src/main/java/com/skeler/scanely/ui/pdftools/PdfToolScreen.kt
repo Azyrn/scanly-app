@@ -228,7 +228,7 @@ fun PdfToolScreen(tool: PdfTool) {
                 is ToolStage.Error -> ScrollingContent {
                     ToolErrorContent(
                         failure = stage.failure,
-                        canRetry = state.inputCount > 0 && stage.failure.isRetryable,
+                        canRetry = (state.inputCount > 0 || spec?.minInputs == 0) && stage.failure.isRetryable,
                         onRetry = vm::retry,
                         onPickAnother = vm::pickAnother,
                         modifier = Modifier.fillMaxWidth()
@@ -257,6 +257,7 @@ private fun runningLabel(state: PdfToolUiState): String {
         pluralStringResource(R.plurals.pdf_tool_flow_working_files, count, count)
     } else {
         val name = state.documents.firstOrNull()?.displayName ?: state.files.firstOrNull()?.displayName
+            ?: state.tool?.let { stringResource(it.labelRes) }
         stringResource(R.string.pdf_tool_working, name.orEmpty())
     }
 }

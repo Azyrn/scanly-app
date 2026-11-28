@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PDF tools: HTML to PDF. -->
+<resources>
+    <string name="pdf_tool_html_to_pdf">HTML a PDF</string>
+    <string name="pdf_tool_html_to_pdf_body">Convierte en tu teléfono, sin internet. Omite imágenes y fuentes en línea.</string>
+    <string name="pdf_tool_html_to_pdf_choose">Elige página, .zip o .mhtml</string>
+    <string name="pdf_tool_html_to_pdf_paste_label">O pega HTML</string>
+    <string name="pdf_tool_html_to_pdf_paste_instead">Pegar HTML</string>
+    <string name="pdf_tool_html_to_pdf_page_size">Tamaño</string>
+    <string name="pdf_tool_html_to_pdf_size_a4">A4</string>
+    <string name="pdf_tool_html_to_pdf_size_letter">Carta</string>
+    <string name="pdf_tool_html_to_pdf_size_legal">Oficio</string>
+    <string name="pdf_tool_html_to_pdf_orientation">Orientación</string>
+    <string name="pdf_tool_html_to_pdf_portrait">Vertical</string>
+    <string name="pdf_tool_html_to_pdf_landscape">Horizontal</string>
+    <string name="pdf_tool_html_to_pdf_margins">Márgenes</string>
+    <string name="pdf_tool_html_to_pdf_margin_none">Nada</string>
+    <string name="pdf_tool_html_to_pdf_margin_small">Poco</string>
+    <string name="pdf_tool_html_to_pdf_margin_normal">Normal</string>
+    <string name="pdf_tool_html_to_pdf_layout">Diseño</string>
+    <string name="pdf_tool_html_to_pdf_paged">Páginas</string>
+    <string name="pdf_tool_html_to_pdf_one_page">Una página larga</string>
+    <string name="pdf_tool_html_to_pdf_backgrounds">Colores e imágenes de fondo</string>
+    <string name="pdf_tool_html_to_pdf_backgrounds_body">Mantiene sombreado e imágenes de fondo.</string>
+    <string name="pdf_tool_html_to_pdf_action">Convertir a PDF</string>
+    <plurals name="pdf_tool_html_to_pdf_note_blocked">
+        <item quantity="one">Se omitió %d elemento en línea: todo queda en tu teléfono.</item>
+        <item quantity="many">Se omitieron %d elementos en línea: todo queda en tu teléfono.</item>
+        <item quantity="other">Se omitieron %d elementos en línea: todo queda en tu teléfono.</item>
+    </plurals>
+    <plurals name="pdf_tool_html_to_pdf_note_missing">
+        <item quantity="one">Falta %d archivo enlazado. Para incluirlo, elige un .zip con sus archivos.</item>
+        <item quantity="many">Faltan %d archivos enlazados. Para incluirlos, elige un .zip con sus archivos.</item>
+        <item quantity="other">Faltan %d archivos enlazados. Para incluirlos, elige un .zip con sus archivos.</item>
+    </plurals>
+    <plurals name="pdf_tool_html_to_pdf_note_missing_archive">
+        <item quantity="one">Faltaba %d archivo enlazado en el archivo.</item>
+        <item quantity="many">Faltaban %d archivos enlazados en el archivo.</item>
+        <item quantity="other">Faltaban %d archivos enlazados en el archivo.</item>
+    </plurals>
+    <string name="pdf_tool_html_to_pdf_note_slow">Algunas partes aún cargaban y pueden faltar.</string>
+    <string name="pdf_tool_html_to_pdf_note_too_long">Demasiado larga para una página: se dividió.</string>
+</resources>

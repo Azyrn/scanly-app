@@ -100,17 +100,31 @@ object ExactLayout {
      * A page's text as the converters write it: blocks, with tables found and taken out of them.
      * The one entry point for the app and the host fast loop, so the two can't drift apart.
      */
-    fun read(page: PdfiumPage, modelTables: List<LayoutBox>? = null): ExactPageLayout =
-        ExactTables.detect(analyze(page), modelTables, page.rules)
+    fun read(
+        page: PdfiumPage,
+        modelTables: List<LayoutBox>? = null,
+        bracketsAsDrawn: Boolean = false,
+        ruledSections: Boolean = false,
+        inferWordGaps: Boolean = false
+    ): ExactPageLayout =
+        ExactTables.detect(analyze(page, bracketsAsDrawn, inferWordGaps), modelTables, page.rules, ruledSections)
 
-    fun analyze(page: PdfiumPage): ExactPageLayout {
+    /**
+     * [bracketsAsDrawn]: on a page without right-to-left text, keep each line's brackets as pdfium gives
+     * them, for a reader of the text (pdf2md): a line may close a parenthesis opened on the line before.
+     * The Office writers keep their measured behaviour (pairs normalised on every line).
+     */
+    fun analyze(page: PdfiumPage, bracketsAsDrawn: Boolean = false, inferWordGaps: Boolean = false): ExactPageLayout {
         // Text drawn outside the page (a print stamp above the crop box) is never seen in the PDF; placed
         // in an Office page it would land on it, or be pulled to its edge.
         val onPage = GlyphText.recover(page).filter {
             it.originX in -OFF_PAGE_PT..page.widthPt + OFF_PAGE_PT &&
                 it.originY in -OFF_PAGE_PT..page.heightPt + OFF_PAGE_PT
         }
-        val segments = ExactLines.lines(ExactGlyphs.glyphs(onPage)).flatMap(ExactLines::segments)
+        val pairBrackets = !bracketsAsDrawn || onPage.any { ExactScripts.isRtl(it.code) }
+        val segments = ExactLines.lines(ExactGlyphs.glyphs(onPage)).flatMap { line ->
+            ExactLines.segments(line, pairBrackets, inferWordGaps)
+        }
         return ExactPageLayout(page.widthPt, page.heightPt, ExactBlocks.blocks(segments), tags = page.tags)
     }
 

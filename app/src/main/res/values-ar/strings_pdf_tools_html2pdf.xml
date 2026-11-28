@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PDF tools: HTML to PDF. -->
+<resources>
+    <string name="pdf_tool_html_to_pdf">HTML إلى PDF</string>
+    <string name="pdf_tool_html_to_pdf_body">يتم التحويل على هاتفك دون إنترنت. تُترك الصور والخطوط عبر الإنترنت.</string>
+    <string name="pdf_tool_html_to_pdf_choose">اختر صفحة أو ‎.zip أو ‎.mhtml</string>
+    <string name="pdf_tool_html_to_pdf_paste_label">أو الصق HTML</string>
+    <string name="pdf_tool_html_to_pdf_paste_instead">الصق HTML بدلًا من ذلك</string>
+    <string name="pdf_tool_html_to_pdf_page_size">حجم الصفحة</string>
+    <string name="pdf_tool_html_to_pdf_size_a4">A4</string>
+    <string name="pdf_tool_html_to_pdf_size_letter">Letter</string>
+    <string name="pdf_tool_html_to_pdf_size_legal">Legal</string>
+    <string name="pdf_tool_html_to_pdf_orientation">الاتجاه</string>
+    <string name="pdf_tool_html_to_pdf_portrait">طولي</string>
+    <string name="pdf_tool_html_to_pdf_landscape">عرضي</string>
+    <string name="pdf_tool_html_to_pdf_margins">الهوامش</string>
+    <string name="pdf_tool_html_to_pdf_margin_none">بدون</string>
+    <string name="pdf_tool_html_to_pdf_margin_small">صغيرة</string>
+    <string name="pdf_tool_html_to_pdf_margin_normal">عادية</string>
+    <string name="pdf_tool_html_to_pdf_layout">التخطيط</string>
+    <string name="pdf_tool_html_to_pdf_paged">صفحات</string>
+    <string name="pdf_tool_html_to_pdf_one_page">صفحة طويلة</string>
+    <string name="pdf_tool_html_to_pdf_backgrounds">ألوان وصور الخلفية</string>
+    <string name="pdf_tool_html_to_pdf_backgrounds_body">يحتفظ بتظليل الصفحة وصور خلفيتها.</string>
+    <string name="pdf_tool_html_to_pdf_action">تحويل إلى PDF</string>
+    <plurals name="pdf_tool_html_to_pdf_note_blocked">
+        <item quantity="zero">لم يُترك أي عنصر عبر الإنترنت.</item>
+        <item quantity="one">تُرك عنصر واحد عبر الإنترنت: التحويل يبقى على هاتفك.</item>
+        <item quantity="two">تُرك عنصران عبر الإنترنت: التحويل يبقى على هاتفك.</item>
+        <item quantity="few">تُركت %d عناصر عبر الإنترنت: التحويل يبقى على هاتفك.</item>
+        <item quantity="many">تُرك %d عنصرًا عبر الإنترنت: التحويل يبقى على هاتفك.</item>
+        <item quantity="other">تُرك %d عنصر عبر الإنترنت: التحويل يبقى على هاتفك.</item>
+    </plurals>
+    <plurals name="pdf_tool_html_to_pdf_note_missing">
+        <item quantity="zero">لا ملفات مرتبطة ناقصة.</item>
+        <item quantity="one">ملف مرتبط واحد ليس في الصفحة. لإبقائه اختر ‎.zip للصفحة وملفاتها.</item>
+        <item quantity="two">ملفان مرتبطان ليسا في الصفحة. لإبقائهما اختر ‎.zip للصفحة وملفاتها.</item>
+        <item quantity="few">%d ملفات مرتبطة ليست في الصفحة. لإبقائها اختر ‎.zip للصفحة وملفاتها.</item>
+        <item quantity="many">%d ملفًا مرتبطًا ليس في الصفحة. لإبقائها اختر ‎.zip للصفحة وملفاتها.</item>
+        <item quantity="other">%d ملف مرتبط ليس في الصفحة. لإبقائها اختر ‎.zip للصفحة وملفاتها.</item>
+    </plurals>
+    <plurals name="pdf_tool_html_to_pdf_note_missing_archive">
+        <item quantity="zero">لا ملفات ناقصة في الأرشيف.</item>
+        <item quantity="one">ملف مرتبط واحد ناقص من الأرشيف.</item>
+        <item quantity="two">ملفان مرتبطان ناقصان من الأرشيف.</item>
+        <item quantity="few">%d ملفات مرتبطة ناقصة من الأرشيف.</item>
+        <item quantity="many">%d ملفًا مرتبطًا ناقصًا من الأرشيف.</item>
+        <item quantity="other">%d ملف مرتبط ناقص من الأرشيف.</item>
+    </plurals>
+    <string name="pdf_tool_html_to_pdf_note_slow">بعض الأجزاء كانت لا تزال تُحمَّل وقد تكون ناقصة.</string>
+    <string name="pdf_tool_html_to_pdf_note_too_long">أطول من صفحة واحدة، فقُسّم إلى صفحات.</string>
+</resources>

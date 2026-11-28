@@ -82,10 +82,11 @@ object ExactTables {
     fun detect(
         layout: ExactPageLayout,
         modelTables: List<LayoutBox>? = null,
-        rules: List<PdfiumRule> = emptyList()
+        rules: List<PdfiumRule> = emptyList(),
+        ruledSections: Boolean = false
     ): ExactPageLayout {
         val upright = layout.blocks.flatMap { it.lines }.filter { it.angleDeg == 0 && it.tokens.isNotEmpty() }
-        val ruled = ruled(upright, rules, layout.heightPt)
+        val ruled = ruled(upright, rules, layout.heightPt, ruledSections)
         val taken = ruled.flatMapTo(HashSet()) { it.segments }
         val segments = upright.filter { it !in taken }
         val afterRuled = if (ruled.isEmpty()) {
@@ -103,16 +104,18 @@ object ExactTables {
         return aligned(afterRuled, segments, modelTables)
     }
 
-    /** The tables the page's ruling lines draw; a segment goes to the first grid that holds it. */
+    /** The tables the page's ruling lines draw; a segment goes to the first grid that holds it. [sections]: see [ExactRuledTables.tables]. */
     private fun ruled(
         segments: List<Segment>,
         rules: List<PdfiumRule>,
-        pageHeightPt: Float
+        pageHeightPt: Float,
+        sections: Boolean
     ): List<ExactRuledTables.Found> {
         if (rules.isEmpty() || segments.isEmpty()) return emptyList()
         val taken = HashSet<Segment>()
-        return ExactRules.grids(rules, pageHeightPt, segments).mapNotNull { grid ->
-            ExactRuledTables.table(grid, segments.filter { it !in taken }, pageHeightPt)?.also { taken += it.segments }
+        return ExactRules.grids(rules, pageHeightPt, segments).flatMap { grid ->
+            ExactRuledTables.tables(grid, segments.filter { it !in taken }, pageHeightPt, sections)
+                .onEach { taken += it.segments }
         }
     }
 

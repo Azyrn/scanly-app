@@ -20,4 +20,28 @@
         <item quantity="many">%d páginas sin texto seleccionable (escaneos). Usa PDF a texto en inicio.</item>
         <item quantity="other">%d páginas sin texto seleccionable (escaneos). Usa PDF a texto en inicio.</item>
     </plurals>
+
+    <!-- PDF to Markdown: Extract text's Markdown and HTML formats (one job, two tiles). -->
+    <string name="pdf_tool_pdf_to_markdown">PDF a Markdown</string>
+    <string name="pdf_tool_pdf_to_markdown_format_text">Texto</string>
+    <string name="pdf_tool_pdf_to_markdown_format_text_body">Un .txt solo con las palabras.</string>
+    <string name="pdf_tool_pdf_to_markdown_format_markdown">Markdown</string>
+    <string name="pdf_tool_pdf_to_markdown_format_markdown_body">Títulos, listas, tablas y enlaces en .md.</string>
+    <string name="pdf_tool_pdf_to_markdown_format_html">HTML</string>
+    <string name="pdf_tool_pdf_to_markdown_format_html_body">La misma estructura como web, en .html.</string>
+    <string name="pdf_tool_pdf_to_markdown_markers_body">Añade una nota oculta \"page 3\" por página.</string>
+    <string name="pdf_tool_pdf_to_markdown_images">Incluir imágenes</string>
+    <string name="pdf_tool_pdf_to_markdown_images_body">Guarda un .zip con la carpeta images.</string>
+    <string name="pdf_tool_pdf_to_markdown_edges">Quitar encabezados y pies</string>
+    <string name="pdf_tool_pdf_to_markdown_edges_body">También PDF de una página: puede quitar membrete o pie.</string>
+    <plurals name="pdf_tool_pdf_to_markdown_ocr_pages">
+        <item quantity="one">%d página leída con OCR y marcada. Revise su texto.</item>
+        <item quantity="many">%d páginas leídas con OCR y marcadas. Revise su texto.</item>
+        <item quantity="other">%d páginas leídas con OCR y marcadas. Revise su texto.</item>
+    </plurals>
+    <plurals name="pdf_tool_pdf_to_markdown_empty_pages">
+        <item quantity="one">%d página sin texto, ni con OCR.</item>
+        <item quantity="many">%d páginas sin texto, ni con OCR.</item>
+        <item quantity="other">%d páginas sin texto, ni con OCR.</item>
+    </plurals>
 </resources>

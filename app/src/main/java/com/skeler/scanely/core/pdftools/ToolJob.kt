@@ -12,7 +12,22 @@ enum class ToolInput(val mimeTypes: Array<String>, val multiple: Boolean, val is
     IMAGES(arrayOf("image/*"), multiple = true, isPdf = false),
     WORD(arrayOf(MIME_DOCX), multiple = false, isPdf = false),
     POWERPOINT(arrayOf(MIME_PPTX), multiple = false, isPdf = false),
-    EXCEL(arrayOf(MIME_XLSX), multiple = false, isPdf = false)
+    EXCEL(arrayOf(MIME_XLSX), multiple = false, isPdf = false),
+
+    /** A web page, a .zip of a page and its files, or an MHTML archive (providers label .mhtml variously). */
+    HTML(
+        arrayOf(
+            "text/html",
+            "application/xhtml+xml",
+            "application/zip",
+            "application/x-zip-compressed",
+            "multipart/related",
+            "message/rfc822",
+            "application/x-mimearchive"
+        ),
+        multiple = false,
+        isPdf = false
+    )
 }
 
 const val MIME_PDF = "application/pdf"

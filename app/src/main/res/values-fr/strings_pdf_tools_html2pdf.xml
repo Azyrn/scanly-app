@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PDF tools: HTML to PDF. -->
+<resources>
+    <string name="pdf_tool_html_to_pdf">HTML vers PDF</string>
+    <string name="pdf_tool_html_to_pdf_body">Conversion sur le téléphone, sans internet. Images et polices en ligne omises.</string>
+    <string name="pdf_tool_html_to_pdf_choose">Choisir page, .zip ou .mhtml</string>
+    <string name="pdf_tool_html_to_pdf_paste_label">Coller du HTML</string>
+    <string name="pdf_tool_html_to_pdf_paste_instead">Coller du HTML</string>
+    <string name="pdf_tool_html_to_pdf_page_size">Format</string>
+    <string name="pdf_tool_html_to_pdf_size_a4">A4</string>
+    <string name="pdf_tool_html_to_pdf_size_letter">Lettre</string>
+    <string name="pdf_tool_html_to_pdf_size_legal">Légal</string>
+    <string name="pdf_tool_html_to_pdf_orientation">Orientation</string>
+    <string name="pdf_tool_html_to_pdf_portrait">Portrait</string>
+    <string name="pdf_tool_html_to_pdf_landscape">Paysage</string>
+    <string name="pdf_tool_html_to_pdf_margins">Marges</string>
+    <string name="pdf_tool_html_to_pdf_margin_none">Sans</string>
+    <string name="pdf_tool_html_to_pdf_margin_small">Petites</string>
+    <string name="pdf_tool_html_to_pdf_margin_normal">Normale</string>
+    <string name="pdf_tool_html_to_pdf_layout">Rendu</string>
+    <string name="pdf_tool_html_to_pdf_paged">Pages</string>
+    <string name="pdf_tool_html_to_pdf_one_page">Une longue page</string>
+    <string name="pdf_tool_html_to_pdf_backgrounds">Couleurs et images de fond</string>
+    <string name="pdf_tool_html_to_pdf_backgrounds_body">Garde ombrages et images de fond.</string>
+    <string name="pdf_tool_html_to_pdf_action">Convertir en PDF</string>
+    <plurals name="pdf_tool_html_to_pdf_note_blocked">
+        <item quantity="one">%d élément en ligne omis : tout reste sur le téléphone.</item>
+        <item quantity="many">%d éléments en ligne omis : tout reste sur le téléphone.</item>
+        <item quantity="other">%d éléments en ligne omis : tout reste sur le téléphone.</item>
+    </plurals>
+    <plurals name="pdf_tool_html_to_pdf_note_missing">
+        <item quantity="one">%d fichier lié absent. Pour le garder, choisissez un .zip de la page.</item>
+        <item quantity="many">%d fichiers liés absents. Pour les garder, choisissez un .zip de la page.</item>
+        <item quantity="other">%d fichiers liés absents. Pour les garder, choisissez un .zip de la page.</item>
+    </plurals>
+    <plurals name="pdf_tool_html_to_pdf_note_missing_archive">
+        <item quantity="one">%d fichier lié manquait dans l\'archive.</item>
+        <item quantity="many">%d fichiers liés manquaient dans l\'archive.</item>
+        <item quantity="other">%d fichiers liés manquaient dans l\'archive.</item>
+    </plurals>
+    <string name="pdf_tool_html_to_pdf_note_slow">Certaines parties chargeaient encore.</string>
+    <string name="pdf_tool_html_to_pdf_note_too_long">Trop longue pour une page : découpée en pages.</string>
+</resources>

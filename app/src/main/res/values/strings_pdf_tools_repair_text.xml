@@ -18,4 +18,26 @@
         <item quantity="one">%d page had no selectable text (a scan). Use PDF to Text on the home screen to read it.</item>
         <item quantity="other">%d pages had no selectable text (scans). Use PDF to Text on the home screen to read them.</item>
     </plurals>
+
+    <!-- PDF to Markdown: Extract text's Markdown and HTML formats (one job, two tiles). -->
+    <string name="pdf_tool_pdf_to_markdown">PDF to Markdown</string>
+    <string name="pdf_tool_pdf_to_markdown_format_text">Text</string>
+    <string name="pdf_tool_pdf_to_markdown_format_text_body">Plain .txt with the words only.</string>
+    <string name="pdf_tool_pdf_to_markdown_format_markdown">Markdown</string>
+    <string name="pdf_tool_pdf_to_markdown_format_markdown_body">Headings, lists, tables and links, as .md.</string>
+    <string name="pdf_tool_pdf_to_markdown_format_html">HTML</string>
+    <string name="pdf_tool_pdf_to_markdown_format_html_body">The same structure as a web page, as .html.</string>
+    <string name="pdf_tool_pdf_to_markdown_markers_body">Adds a hidden note such as \"page 3\" before each page.</string>
+    <string name="pdf_tool_pdf_to_markdown_images">Include pictures</string>
+    <string name="pdf_tool_pdf_to_markdown_images_body">Saves a .zip with the pictures in an images folder.</string>
+    <string name="pdf_tool_pdf_to_markdown_edges">Remove headers and footers</string>
+    <string name="pdf_tool_pdf_to_markdown_edges_body">One-page PDFs too: may remove a letterhead or footer.</string>
+    <plurals name="pdf_tool_pdf_to_markdown_ocr_pages">
+        <item quantity="one">%d page was read by OCR. It is marked in the file; check its text.</item>
+        <item quantity="other">%d pages were read by OCR. They are marked in the file; check their text.</item>
+    </plurals>
+    <plurals name="pdf_tool_pdf_to_markdown_empty_pages">
+        <item quantity="one">%d page had no text, even with OCR.</item>
+        <item quantity="other">%d pages had no text, even with OCR.</item>
+    </plurals>
 </resources>

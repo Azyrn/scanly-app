@@ -19,7 +19,8 @@ import javax.inject.Inject
 private const val TAG = "ToolRunGuard"
 
 /** Conversions that draw pages: a result blank on every page is a broken one. */
-private val DRAWN_CONVERSIONS = setOf(PdfTool.WORD_TO_PDF, PdfTool.POWERPOINT_TO_PDF, PdfTool.EXCEL_TO_PDF)
+private val DRAWN_CONVERSIONS =
+    setOf(PdfTool.WORD_TO_PDF, PdfTool.POWERPOINT_TO_PDF, PdfTool.EXCEL_TO_PDF, PdfTool.HTML_TO_PDF)
 
 private const val TIMEOUT_BASE_MS = 3 * 60_000L
 private const val TIMEOUT_PER_PAGE_MS = 3_000L

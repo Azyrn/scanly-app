@@ -40,6 +40,47 @@ internal class RuledGrid(val xs: List<Float>, val ys: List<Float>, private val r
             (abs(it.start - x) <= ExactRules.SNAP_PT || abs(it.end - x) <= ExactRules.SNAP_PT)
     }
 
+    /**
+     * The band is a single row: vertical rules run through it and horizontal rules close it above and
+     * below.
+     */
+    fun closed(band: Int): Boolean {
+        if (!hasVerticals) return false
+        val columns = xs.size - 1
+        val ruled = (0 until columns).count { column ->
+            val x = (xs[column] + xs[column + 1]) / 2f
+            horizontalAt(ys[band], x) && horizontalAt(ys[band + 1], x)
+        }
+        return ruled >= columns / 2f
+    }
+
+    /**
+     * The cells of a row in [band] as column ranges. Two columns are separate cells when a vertical
+     * rule divides them in the band, or when the horizontal rule above them breaks there; where no
+     * rule runs above them the rule below decides, and with neither they are separate.
+     */
+    fun groups(band: Int): List<IntRange> {
+        val top = ys[band]
+        val bottom = ys[band + 1]
+        val groups = ArrayList<IntRange>()
+        var start = 0
+        for (edge in 1 until xs.size - 1) {
+            val x = xs[edge]
+            val divided = when {
+                verticalAt(x, (top + bottom) / 2f) -> true
+                horizontalAt(top, x) -> breakAt(top, x)
+                horizontalAt(bottom, x) -> breakAt(bottom, x)
+                else -> true
+            }
+            if (divided) {
+                groups += start until edge
+                start = edge
+            }
+        }
+        groups += start until xs.size - 1
+        return groups
+    }
+
     private fun covers(rule: Rule, y: Float, x: Float, slack: Float): Boolean =
         rule.horizontal && abs(rule.pos - y) <= ExactRules.SNAP_PT && rule.start - slack <= x && rule.end + slack >= x
 }

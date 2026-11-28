@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PDF tools: HTML to PDF. -->
+<resources>
+    <string name="pdf_tool_html_to_pdf">HTML в PDF</string>
+    <string name="pdf_tool_html_to_pdf_body">Конвертирует на телефоне без интернета. Онлайн-картинки и шрифты не берутся.</string>
+    <string name="pdf_tool_html_to_pdf_choose">Страница, .zip или .mhtml</string>
+    <string name="pdf_tool_html_to_pdf_paste_label">Вставьте HTML</string>
+    <string name="pdf_tool_html_to_pdf_paste_instead">Вставить HTML</string>
+    <string name="pdf_tool_html_to_pdf_page_size">Размер</string>
+    <string name="pdf_tool_html_to_pdf_size_a4">A4</string>
+    <string name="pdf_tool_html_to_pdf_size_letter">Letter</string>
+    <string name="pdf_tool_html_to_pdf_size_legal">Legal</string>
+    <string name="pdf_tool_html_to_pdf_orientation">Ориентация</string>
+    <string name="pdf_tool_html_to_pdf_portrait">Книжная</string>
+    <string name="pdf_tool_html_to_pdf_landscape">Альбомная</string>
+    <string name="pdf_tool_html_to_pdf_margins">Поля</string>
+    <string name="pdf_tool_html_to_pdf_margin_none">Нет</string>
+    <string name="pdf_tool_html_to_pdf_margin_small">Малые</string>
+    <string name="pdf_tool_html_to_pdf_margin_normal">Норма</string>
+    <string name="pdf_tool_html_to_pdf_layout">Макет</string>
+    <string name="pdf_tool_html_to_pdf_paged">Листы</string>
+    <string name="pdf_tool_html_to_pdf_one_page">Одна длинная</string>
+    <string name="pdf_tool_html_to_pdf_backgrounds">Цвета и картинки фона</string>
+    <string name="pdf_tool_html_to_pdf_backgrounds_body">Сохраняет заливку и фоновые картинки.</string>
+    <string name="pdf_tool_html_to_pdf_action">В PDF</string>
+    <plurals name="pdf_tool_html_to_pdf_note_blocked">
+        <item quantity="one">Пропущен %d онлайн-объект: всё остаётся на телефоне.</item>
+        <item quantity="few">Пропущено %d онлайн-объекта: всё остаётся на телефоне.</item>
+        <item quantity="many">Пропущено %d онлайн-объектов: всё остаётся на телефоне.</item>
+        <item quantity="other">Пропущено %d онлайн-объекта: всё остаётся на телефоне.</item>
+    </plurals>
+    <plurals name="pdf_tool_html_to_pdf_note_missing">
+        <item quantity="one">Нет %d связанного файла. Выберите .zip страницы с файлами.</item>
+        <item quantity="few">Нет %d связанных файлов. Выберите .zip страницы с файлами.</item>
+        <item quantity="many">Нет %d связанных файлов. Выберите .zip страницы с файлами.</item>
+        <item quantity="other">Нет %d связанных файлов. Выберите .zip страницы с файлами.</item>
+    </plurals>
+    <plurals name="pdf_tool_html_to_pdf_note_missing_archive">
+        <item quantity="one">В архиве нет %d связанного файла.</item>
+        <item quantity="few">В архиве нет %d связанных файлов.</item>
+        <item quantity="many">В архиве нет %d связанных файлов.</item>
+        <item quantity="other">В архиве нет %d связанных файлов.</item>
+    </plurals>
+    <string name="pdf_tool_html_to_pdf_note_slow">Часть ещё грузилась и может отсутствовать.</string>
+    <string name="pdf_tool_html_to_pdf_note_too_long">Слишком длинно для одной страницы: разбито.</string>
+</resources>
