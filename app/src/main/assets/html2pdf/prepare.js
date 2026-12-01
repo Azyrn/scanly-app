@@ -267,6 +267,7 @@
     });
   }
 
+  var printRulesOn = false;
   window.__scanly = Object.freeze({
     start: function (opts) {
       if (state.started) return;
@@ -282,6 +283,13 @@
       state.round++;
       run(settle('recheck' + state.round + '.'));
     },
-    state: function () { return JSON.stringify(state); }
+    state: function () { return JSON.stringify(state); },
+    // The screen layout under the print rules while Paged Media measures it (PagedMediaReader),
+    // then back, so the print itself sees the page as it was.
+    printRules: function (on) {
+      if (!!on === printRulesOn) return;
+      printRulesOn = !!on;
+      flipMedia();
+    }
   });
 })();

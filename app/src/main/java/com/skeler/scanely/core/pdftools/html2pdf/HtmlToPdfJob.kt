@@ -4,6 +4,8 @@ import android.content.Context
 import android.util.Log
 import com.skeler.scanely.R
 import com.skeler.scanely.core.pdfeditor.engine.PdfPageReader
+import com.skeler.scanely.core.pdfeditor.engine.QpdfEngine
+import com.skeler.scanely.core.pdfeditor.engine.QpdfResult
 import com.skeler.scanely.core.pdftools.MIME_PDF
 import com.skeler.scanely.core.pdftools.ToolException
 import com.skeler.scanely.core.pdftools.ToolFailure
@@ -26,7 +28,20 @@ import javax.inject.Singleton
 private const val TAG = "HtmlToPdfJob"
 
 /** The result the tool screen shows, and the render's measurements for the fidelity harness. */
-data class HtmlToPdfOutcome(val result: ToolResult, val report: HtmlRenderReport)
+data class HtmlToPdfOutcome(
+    val result: ToolResult,
+    val report: HtmlRenderReport,
+    val paged: PagedChecks = PagedChecks()
+)
+
+/** What the CSS Paged Media layer did, checked against the delivered PDF (counts; -1 = not applicable). */
+data class PagedChecks(
+    val bookmarks: Int = -1,
+    val footnotes: Int = -1,
+    val footnotesOnCallPage: Int = -1,
+    val runningStringsStamped: Boolean = false,
+    val runningElementsStamped: Boolean = false
+)
 
 /**
  * HTML to PDF, on the phone and offline: the page (a picked .html, a .zip of a page and its files,
@@ -39,7 +54,8 @@ class HtmlToPdfJob @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val workspace: ToolWorkspace,
     private val renderer: HtmlRenderer,
-    private val pageReader: PdfPageReader
+    private val pageReader: PdfPageReader,
+    private val qpdf: QpdfEngine
 ) {
 
     /** [slowResourcesMs] is for the harness's readiness fixture only. */
@@ -56,14 +72,14 @@ class HtmlToPdfJob @Inject constructor(
         try {
             val prepared = prepare(source?.file, source?.displayName, pasted, work)
             currentCoroutineContext().ensureActive()
-            val report = print(prepared, options, output, slowResourcesMs)
+            val (report, paged) = print(prepared, options, output, slowResourcesMs)
             val result = ToolResult(
                 outputs = listOf(ToolOutput(output, output.name, MIME_PDF, output.length())),
                 inputBytes = inputBytes,
                 notes = notes(report, prepared.kind)
             )
             delivered = true
-            return HtmlToPdfOutcome(result, report)
+            return HtmlToPdfOutcome(result, report, paged)
         } catch (e: IOException) {
             Log.w(TAG, "HTML to PDF failed writing (${e.javaClass.simpleName})")
             val failure = if (e.isOutOfSpace()) ToolFailure.LowStorage else ToolFailure.Failed(e.javaClass.simpleName)
@@ -92,18 +108,77 @@ class HtmlToPdfJob @Inject constructor(
         options: HtmlToPdfOptions,
         output: File,
         slowMs: Long
-    ): HtmlRenderReport {
+    ): Pair<HtmlRenderReport, PagedChecks> {
         val assets = AssetSource { path -> runCatching { context.assets.open(path) }.getOrNull() }
         val server = HtmlServer(prepared.site, assets, slowMs)
-        val report = renderer.render(server, prepared.site.entryUrl, options, output)
+        val report = renderer.render(server, prepared.site.entryUrl, options, output, ::pageTexts)
         currentCoroutineContext().ensureActive()
         val pages = pageReader.pageCount(output) ?: 0
         if (pages <= 0) throw ToolException(ToolFailure.BrokenOutput("printed pdf does not open"))
+        val checks = finishPaged(output, pages, report)
         Log.w(
             TAG,
             "Printed $pages pages from ${prepared.kind}; ${report.blocked.size} blocked, ${report.missing.size} missing"
         )
-        return report
+        return report to checks
+    }
+
+    /** Running strings stamped, footnotes checked, bookmarks added: all on the delivered file. */
+    private suspend fun finishPaged(output: File, pages: Int, report: HtmlRenderReport): PagedChecks {
+        val stamped = stampOverlay(output, report.runningStrings, pages)
+        val elementsStamped = stampOverlay(output, report.runningElements, pages)
+        val needTexts = report.headings.isNotEmpty() || report.footnotes != null
+        val texts = if (needTexts) pageTexts(output, pages) else emptyList()
+        val onCallPage = report.footnotes?.verified(texts)
+        report.footnotes?.let {
+            Log.w(TAG, "Footnotes: ${it.notes} found, ${it.placed} placed, $onCallPage on their call's page")
+        }
+        val bookmarks = addBookmarks(output, pages, report.headings, texts)
+        return PagedChecks(bookmarks, report.footnotes?.notes ?: -1, onCallPage ?: -1, stamped, elementsStamped)
+    }
+
+    private suspend fun pageTexts(file: File, pages: Int): List<String> =
+        (0 until pages).map { pageReader.plainText(file, it).orEmpty() }
+
+    /**
+     * Running strings and elements are extras too: an overlay print that can't be stamped leaves
+     * the print delivered without it.
+     */
+    private suspend fun stampOverlay(output: File, strings: File?, pages: Int): Boolean {
+        if (strings == null) return false
+        val stamped = File(output.parentFile, output.nameWithoutExtension + ".stamped.pdf")
+        try {
+            val result = qpdf.overlay(output, strings, stamped)
+            val ok = result == QpdfResult.Ok && pageReader.pageCount(stamped) == pages
+            if (ok) withContext(Dispatchers.IO) { stamped.copyTo(output, overwrite = true) }
+            Log.w(TAG, "Overlay ${strings.name} stamped=$ok")
+            return ok
+        } finally {
+            withContext(Dispatchers.IO) {
+                strings.delete()
+                stamped.delete()
+            }
+        }
+    }
+
+    /**
+     * Bookmarks are an extra: a file they can't be added to is delivered as printed. Returns the
+     * number written, or -1 when the page has no headings.
+     */
+    private suspend fun addBookmarks(
+        output: File,
+        pages: Int,
+        headings: List<OutlineHeading>,
+        texts: List<String>
+    ): Int {
+        if (headings.isEmpty()) return -1
+        val entries = PdfOutline.place(headings, texts)
+        val written = withContext(Dispatchers.IO) { PdfOutline.write(output, entries) }
+        if (written && (pageReader.pageCount(output) ?: 0) != pages) {
+            throw ToolException(ToolFailure.BrokenOutput("bookmarks broke the pdf"))
+        }
+        Log.w(TAG, "Bookmarks: ${entries.size} of ${headings.size} headings placed, written=$written")
+        return if (written) entries.size else 0
     }
 
     /** A zip or archive that can't be read safely, or holds no page, is damaged input. */

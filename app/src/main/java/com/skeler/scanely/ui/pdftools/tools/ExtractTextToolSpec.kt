@@ -171,7 +171,6 @@ private fun SwitchRow(title: String, body: String, checked: Boolean, onCheckedCh
     }
 }
 
-/** One spec, bound under both tiles with the format each starts from. */
 @Module
 @InstallIn(SingletonComponent::class)
 object ExtractTextToolModule {
@@ -180,12 +179,6 @@ object ExtractTextToolModule {
     @PdfToolKey(PdfTool.EXTRACT_TEXT)
     fun extractText(job: ExtractTextJob): ToolSpec =
         ExtractTextToolSpec(job, PdfTool.EXTRACT_TEXT, TextFormat.TEXT)
-
-    @Provides
-    @IntoMap
-    @PdfToolKey(PdfTool.PDF_TO_MARKDOWN)
-    fun pdfToMarkdown(job: ExtractTextJob): ToolSpec =
-        ExtractTextToolSpec(job, PdfTool.PDF_TO_MARKDOWN, TextFormat.MARKDOWN)
 }
 
 private val ROW_SHAPE = RoundedCornerShape(16.dp)

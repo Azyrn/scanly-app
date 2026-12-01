@@ -15,7 +15,6 @@
     </plurals>
 
     <!-- PDF to Markdown: Extract text's Markdown and HTML formats (one job, two tiles). -->
-    <string name="pdf_tool_pdf_to_markdown">PDF से Markdown</string>
     <string name="pdf_tool_pdf_to_markdown_format_text">टेक्स्ट</string>
     <string name="pdf_tool_pdf_to_markdown_format_text_body">सिर्फ़ शब्द, सादा .txt.</string>
     <string name="pdf_tool_pdf_to_markdown_format_markdown">Markdown</string>

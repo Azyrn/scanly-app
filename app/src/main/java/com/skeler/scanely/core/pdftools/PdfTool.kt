@@ -37,7 +37,6 @@ enum class PdfTool(
     IMAGE_TO_PDF(ToolSection.CONVERT, null),
     HTML_TO_PDF(ToolSection.CONVERT, null, beta = true),
     EXTRACT_TEXT(ToolSection.CONVERT, null),
-    PDF_TO_MARKDOWN(ToolSection.CONVERT, null, beta = true),
 
     EDIT(ToolSection.EDIT, null, opensEditor = true),
     SIGN(ToolSection.EDIT, PdfFeature.SIGNATURE, opensEditor = true),

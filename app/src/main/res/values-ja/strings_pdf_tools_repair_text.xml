@@ -18,7 +18,6 @@
     </plurals>
 
     <!-- PDF to Markdown: Extract text's Markdown and HTML formats (one job, two tiles). -->
-    <string name="pdf_tool_pdf_to_markdown">PDFをMarkdownに</string>
     <string name="pdf_tool_pdf_to_markdown_format_text">文字</string>
     <string name="pdf_tool_pdf_to_markdown_format_text_body">文字だけの .txt。</string>
     <string name="pdf_tool_pdf_to_markdown_format_markdown">Markdown</string>

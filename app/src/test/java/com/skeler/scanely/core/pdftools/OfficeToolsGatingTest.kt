@@ -6,8 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Every PDF tool is free (no paywall); the six Office conversions, HTML to PDF and PDF to Markdown are marked
- * Beta.
+ * Every PDF tool is free (no paywall); the six Office conversions and HTML to PDF are marked Beta.
  */
 class OfficeToolsGatingTest {
     private val office = setOf(
@@ -15,9 +14,9 @@ class OfficeToolsGatingTest {
         PdfTool.WORD_TO_PDF, PdfTool.EXCEL_TO_PDF, PdfTool.POWERPOINT_TO_PDF
     )
 
-    @Test fun `the six Office conversions, HTML to PDF and PDF to Markdown are Beta, and nothing else is`() {
+    @Test fun `the six Office conversions and HTML to PDF are Beta, and nothing else is`() {
         office.forEach { assertTrue("$it is Beta", it.isBeta) }
-        val beta = office + PdfTool.HTML_TO_PDF + PdfTool.PDF_TO_MARKDOWN
+        val beta = office + PdfTool.HTML_TO_PDF
         assertEquals(beta, PdfTool.entries.filter { it.isBeta }.toSet())
     }
 

@@ -57,7 +57,15 @@ data class HtmlRenderReport(
     /** prepare.js's own state: per-stage times, images, broken images, font sizes kept, page height. */
     val prepareState: JSONObject?,
     val visualStateFired: Boolean,
-    val rechecks: Int
+    val rechecks: Int,
+    /** The page's h1–h6, for the PDF's bookmarks ([PdfOutline]). */
+    val headings: List<OutlineHeading> = emptyList(),
+    /** The running-string boxes, printed apart, page for page, to be stamped over the output. */
+    val runningStrings: File? = null,
+    /** The page's GCPM footnotes, laid out at the foot of their pages before printing. */
+    val footnotes: FootnoteLayout? = null,
+    /** The running elements' boxes, printed apart, page for page, to be stamped over the output. */
+    val runningElements: File? = null
 )
 
 /**
@@ -81,30 +89,26 @@ class HtmlRenderer @Inject constructor(@param:ApplicationContext private val con
         server: HtmlServer,
         entryUrl: String,
         options: HtmlToPdfOptions,
-        output: File
+        output: File,
+        pageTexts: suspend (File, Int) -> List<String> = { _, _ -> emptyList() }
     ): HtmlRenderReport = withContext(Dispatchers.Main) {
-        val started = SystemClock.elapsedRealtime()
-        val timings = LinkedHashMap<String, Long>()
-        fun mark(stage: String) {
-            timings[stage] = SystemClock.elapsedRealtime() - started
-        }
+        val clock = Stopwatch()
         val issues = LinkedHashSet<RenderIssue>()
         val geometry = options.pageGeometry()
         val client = Client(server)
         val webView = createWebView()
         try {
-            setUp(webView, client, geometry)
-            webView.loadUrl(entryUrl)
-            if (!client.await(LOAD_TIMEOUT_MS) { client.pageFinished }) issues += RenderIssue.LOAD_TIMEOUT
-            client.failIfBroken()
-            mark("loaded")
+            load(webView, client, geometry, entryUrl, issues)
+            clock.mark("loaded")
             val settled = settle(webView, client, server, options, issues)
-            mark("quiet")
-            val visual = visualState(webView)
-            mark("visualState")
-            val (page, pages) = print(webView, geometry, options, settled.state, output, issues)
+            clock.mark("quiet")
+            val visual = visualState(webView).also { clock.mark("visualState") }
+            val paged = readPaged(webView, options, geometry)
+            val (page, pages) = printPaged(webView, paged, options, settled.state, output, issues, pageTexts)
             client.failIfBroken()
-            mark("printed")
+            clock.mark("printed")
+            val (strings, elements) = overlays(webView).print(page, paged, output, pages, pageTexts)
+            if (strings != null || elements != null) clock.mark("overlays")
             HtmlRenderReport(
                 pages = pages,
                 page = page,
@@ -112,15 +116,32 @@ class HtmlRenderer @Inject constructor(@param:ApplicationContext private val con
                 missing = server.missing.toList(),
                 navigationsBlocked = client.navigationsBlocked.toList(),
                 issues = issues,
-                timingsMs = timings,
+                timingsMs = clock.timings,
                 prepareState = settled.state,
                 visualStateFired = visual,
-                rechecks = settled.rechecks
+                rechecks = settled.rechecks,
+                headings = paged.headings,
+                runningStrings = strings,
+                footnotes = paged.footnotes,
+                runningElements = elements
             )
         } finally {
             webView.stopLoading()
             webView.destroy()
         }
+    }
+
+    private suspend fun load(
+        webView: WebView,
+        client: Client,
+        geometry: PageGeometry,
+        entryUrl: String,
+        issues: MutableSet<RenderIssue>
+    ) {
+        setUp(webView, client, geometry)
+        webView.loadUrl(entryUrl)
+        if (!client.await(LOAD_TIMEOUT_MS) { client.pageFinished }) issues += RenderIssue.LOAD_TIMEOUT
+        client.failIfBroken()
     }
 
     /** WebView throws when its provider is missing or mid-update; that is a failure, not a crash. */
@@ -230,10 +251,51 @@ class HtmlRenderer @Inject constructor(@param:ApplicationContext private val con
         return state
     }
 
+    /**
+     * The print, and with cross-references ([CrossRefs]) one more that fills in their page numbers.
+     */
+    @Suppress("LongParameterList")
+    private suspend fun printPaged(
+        webView: WebView,
+        paged: PagedMedia,
+        options: HtmlToPdfOptions,
+        state: JSONObject?,
+        output: File,
+        issues: MutableSet<RenderIssue>,
+        pageTexts: suspend (File, Int) -> List<String>
+    ): Pair<PageGeometry, Int> {
+        var printed = print(webView, paged.paper, options, state, output, issues)
+        val refs = paged.crossRefs ?: return printed
+        val numbers = CrossRefs.pages(refs, pageTexts(output, printed.second))
+        evaluate(webView, CrossRefs.updateCall(numbers, paged.boxWidthPx))
+        visualState(webView)
+        printed = print(webView, paged.paper, options, state, output, issues)
+        // A number of another width than the placeholder may have moved a target: find them again
+        // (the update keeps the markers' pages in the bookmark-style text search) and reprint once.
+        if (numbers.values.any { it.toString().length != CrossRefs.PLACEHOLDER.length }) {
+            val again = CrossRefs.pagesByText(refs, pageTexts(output, printed.second), numbers)
+            if (again != numbers) {
+                evaluate(webView, CrossRefs.updateCall(again, paged.boxWidthPx))
+                visualState(webView)
+                printed = print(webView, paged.paper, options, state, output, issues)
+            }
+        }
+        Log.w(TAG, "cross-references: ${numbers.size} of ${refs.targets.size} targets placed")
+        return printed
+    }
+
+    private fun overlays(webView: WebView) =
+        OverlayPrints({ evaluate(webView, it) }, { visualState(webView) }, { g, f -> printOnce(webView, g, f) })
+
     /** evaluateJavascript hands back the JSON of the value: here a JSON string holding JSON. */
     private fun decodeState(raw: String): JSONObject? = runCatching {
         JSONObject(JSONTokener(raw).nextValue() as String)
     }.getOrNull()
+
+    private suspend fun readPaged(webView: WebView, options: HtmlToPdfOptions, chosen: PageGeometry): PagedMedia =
+        PagedMediaReader({ evaluate(webView, it) }, { visualState(webView) }, ::asset).read(options, chosen)
+
+    private fun asset(path: String): String = context.assets.open(path).use { it.readBytes().toString(Charsets.UTF_8) }
 
     /** The script's result, or null when the page is too busy to answer in time. */
     private suspend fun evaluate(webView: WebView, script: String): String? =
@@ -438,5 +500,15 @@ class HtmlRenderer @Inject constructor(@param:ApplicationContext private val con
         const val POINTS_PER_INCH = 72
         const val WRITE_MODE = ParcelFileDescriptor.MODE_READ_WRITE or
             ParcelFileDescriptor.MODE_CREATE or ParcelFileDescriptor.MODE_TRUNCATE
+    }
+}
+
+/** Milliseconds since the render started at which each stage ended. */
+private class Stopwatch {
+    private val started = SystemClock.elapsedRealtime()
+    val timings = LinkedHashMap<String, Long>()
+
+    fun mark(stage: String) {
+        timings[stage] = SystemClock.elapsedRealtime() - started
     }
 }

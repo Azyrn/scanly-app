@@ -28,7 +28,6 @@
     </plurals>
 
     <!-- PDF to Markdown: Extract text's Markdown and HTML formats (one job, two tiles). -->
-    <string name="pdf_tool_pdf_to_markdown">PDF إلى Markdown</string>
     <string name="pdf_tool_pdf_to_markdown_format_text">نص</string>
     <string name="pdf_tool_pdf_to_markdown_format_text_body">ملف ‎.txt بالكلمات فقط.</string>
     <string name="pdf_tool_pdf_to_markdown_format_markdown">Markdown</string>

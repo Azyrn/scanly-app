@@ -82,7 +82,6 @@ GLYPHS = {
     "signature": ["M3 17c3.333 -3.333 5 -6 5 -8c0 -3 -1 -3 -2 -3s-2.032 1.085 -2 3c.034 2.048 1.658 4.877 2.5 6"
                   "c1.5 2 2.5 2.5 3.5 1l2 -3c.333 2.667 1.333 4 3 4c.53 0 2.639 -2 3 -2c.517 0 1.517 .667 3 2"],
     "letter_t": ["M6 4l12 0", "M12 4l0 16"],
-    "markdown": ["M5 16v-8l3 3l3 -3v8", "M14 13l2.5 2.5l2.5 -2.5", "M16.5 15.5v-7.5"],
 }
 
 # ---- geometry -------------------------------------------------------------------------------
@@ -168,7 +167,6 @@ TOOLS = {
     "REPAIR": ACTION("wrench"),
     "SIGN": ACTION("signature"),
     "EXTRACT_TEXT": ACTION("letter_t"),
-    "PDF_TO_MARKDOWN": ACTION("markdown"),
     "COMPRESS_IMAGE": ACTION("compress", "image"),
     "CONVERT_TO_JPG": [("back_image_stack", "image"), ("front_image", "image"), ("arrow", "ink")],
     "CONVERT_FROM_JPG": [("back_image", "image"), ("front_image_stack", "image"), ("arrow", "ink")],

@@ -247,7 +247,7 @@ class FidelityHarness {
         val options = HtmlToPdfOptions.fromTokens(tokens).copy(pastedHtml = if (pasted) imported.file.readText() else null)
         val slow = tokens.firstOrNull { it.startsWith("slow=") }?.substringAfter('=')?.toLongOrNull() ?: 0L
         val files = if (pasted) emptyList() else listOf(imported)
-        val outcome = HtmlToPdfJob(context, workspace, HtmlRenderer(context), reader)
+        val outcome = HtmlToPdfJob(context, workspace, HtmlRenderer(context), reader, qpdf)
             .convert(ToolJobInput(emptyList(), files, run, onProgress), options, slow)
         val r = outcome.report
         val sidecar = JSONObject()
@@ -261,6 +261,13 @@ class FidelityHarness {
             .put("state", r.prepareState ?: JSONObject())
             .put("visual_state_fired", r.visualStateFired)
             .put("rechecks", r.rechecks)
+            .put(
+                "paged",
+                JSONObject().put("bookmarks", outcome.paged.bookmarks).put("footnotes", outcome.paged.footnotes)
+                    .put("footnotes_on_call_page", outcome.paged.footnotesOnCallPage)
+                    .put("running_strings_stamped", outcome.paged.runningStringsStamped)
+                    .put("running_elements_stamped", outcome.paged.runningElementsStamped)
+            )
         File(run, "html2pdf.json").writeText(sidecar.toString(1))
         return outcome.result
     }

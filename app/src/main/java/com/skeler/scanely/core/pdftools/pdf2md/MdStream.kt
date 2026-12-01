@@ -151,7 +151,7 @@ internal object MdStream {
         // The layout model already says a region is a table: its strips keep Channels.inRegion's lower bar, measured
         // better there than the stream table's global choice (63.2% against 62.5% of table_tests).
         val grouped = rows.filter { it.groups >= 2 }.map { row -> MdColumns.Words(row.spans.map { it.x0 to it.x1 }) }
-        val channels = if (confirmed) Channels.inRegion(rows, size) else MdColumns.cuts(grouped, size)
+        val channels = if (confirmed) Channels.inRegion(bodyRows(rows, size), size) else MdColumns.cuts(grouped, size)
         if (channels.isEmpty()) return null
         val left = rows.minOf { r -> r.spans.first().x0 }
         val right = rows.maxOf { r -> r.spans.last().x1 }
@@ -164,6 +164,23 @@ internal object MdStream {
         val top = rows.first().lines.minOf { it.top }
         val bottom = rows.last().lines.maxOf { it.bottom }
         return Found(MdTable(tableRows, columns, left, top, right, bottom, edges), rows.flatMap { it.lines })
+    }
+
+    /**
+     * [rows] without their leading group headers: a header over several columns, wrapped onto two lines
+     * ("Chinese / experimenter" over "Divided | Full"), must not veto the cut under it. A leading row is one when
+     * it crosses a strip most rows keep clear (MdColumns.body) and has fewer word groups than the body rows have
+     * columns; a header row with one label per column votes. Rows further down are data and always vote.
+     */
+    private fun bodyRows(rows: List<Row>, size: Float): List<Row> {
+        val words = rows.map { row -> MdColumns.Words(row.spans.map { it.x0 to it.x1 }) }
+        val body = MdColumns.body(words, size).toHashSet()
+        val first = words.indexOfFirst { it in body }
+        if (first <= 0) return rows
+        val groups = rows.drop(first).map { it.groups }.sorted()
+        val median = groups[groups.size / 2]
+        val headers = rows.take(first).takeWhile { it.groups < median }.size
+        return rows.drop(headers)
     }
 
     private object Cells {

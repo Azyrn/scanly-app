@@ -27,7 +27,7 @@ internal object MdColumns {
     }
 
     /** The rows without their headings: a row reaching across a strip most other rows keep clear spans columns. */
-    private fun body(rows: List<Words>, size: Float): List<Words> {
+    fun body(rows: List<Words>, size: Float): List<Words> {
         val strong = strips(rows, size * MIN_STRIP_EM).filter { strip ->
             rows.count { clean(it, strip) } >= rows.size * STRONG_SHARE
         }

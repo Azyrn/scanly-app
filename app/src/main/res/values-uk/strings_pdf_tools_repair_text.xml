@@ -24,7 +24,6 @@
     </plurals>
 
     <!-- PDF to Markdown: Extract text's Markdown and HTML formats (one job, two tiles). -->
-    <string name="pdf_tool_pdf_to_markdown">PDF у Markdown</string>
     <string name="pdf_tool_pdf_to_markdown_format_text">Текст</string>
     <string name="pdf_tool_pdf_to_markdown_format_text_body">Простий .txt, лише слова.</string>
     <string name="pdf_tool_pdf_to_markdown_format_markdown">Markdown</string>

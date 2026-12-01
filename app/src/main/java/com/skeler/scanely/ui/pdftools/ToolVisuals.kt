@@ -40,7 +40,6 @@ val PdfTool.labelRes: Int
         PdfTool.REPAIR -> R.string.pdf_tool_repair
         PdfTool.SIGN -> R.string.pdf_tool_sign
         PdfTool.EXTRACT_TEXT -> R.string.pdf_tool_extract_text
-        PdfTool.PDF_TO_MARKDOWN -> R.string.pdf_tool_pdf_to_markdown
         PdfTool.COMPRESS_IMAGE -> R.string.pdf_tool_compress_image
         PdfTool.CONVERT_TO_JPG -> R.string.pdf_tool_convert_to_jpg
         PdfTool.CONVERT_FROM_JPG -> R.string.pdf_tool_convert_from_jpg
@@ -115,7 +114,6 @@ val PdfTool.layers: List<IconLayer>
         PdfTool.REPAIR -> action(R.drawable.ic_tool_glyph_wrench)
         PdfTool.SIGN -> action(R.drawable.ic_tool_glyph_signature)
         PdfTool.EXTRACT_TEXT -> action(R.drawable.ic_tool_glyph_letter_t)
-        PdfTool.PDF_TO_MARKDOWN -> action(R.drawable.ic_tool_glyph_markdown)
         PdfTool.COMPRESS_IMAGE -> action(R.drawable.ic_tool_glyph_compress, on = ToolFormat.IMAGE)
         // A photo stack is "other image formats", a single photo is the JPG.
         PdfTool.CONVERT_TO_JPG -> layers(

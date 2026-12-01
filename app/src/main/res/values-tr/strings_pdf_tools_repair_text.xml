@@ -20,7 +20,6 @@
     </plurals>
 
     <!-- PDF to Markdown: Extract text's Markdown and HTML formats (one job, two tiles). -->
-    <string name="pdf_tool_pdf_to_markdown">PDF\'den Markdown</string>
     <string name="pdf_tool_pdf_to_markdown_format_text">Metin</string>
     <string name="pdf_tool_pdf_to_markdown_format_text_body">Yalnızca sözcükler, düz .txt.</string>
     <string name="pdf_tool_pdf_to_markdown_format_markdown">Markdown</string>
