@@ -72,7 +72,7 @@ class BackendE2ETest {
                 .client(
                     OkHttpClient.Builder()
                         .addInterceptor(
-                            BackendAuthInterceptor(InstrumentationRegistry.getInstrumentation().targetContext, auth)
+                            BackendAuthInterceptor(InstrumentationRegistry.getInstrumentation().targetContext) { auth }
                         )
                         .connectTimeout(30, TimeUnit.SECONDS)
                         .readTimeout(300, TimeUnit.SECONDS)

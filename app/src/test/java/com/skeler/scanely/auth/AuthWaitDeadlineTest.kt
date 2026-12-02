@@ -34,7 +34,7 @@ class AuthWaitDeadlineTest {
             `when`(auth.currentUser).thenReturn(user)
             val repository = FirebaseAuthRepository(
                 EnglishStrings.context(),
-                auth,
+                { auth },
                 mock(CredentialManager::class.java),
                 mock(ScanlyPublicApi::class.java),
                 mock(ScanlyApi::class.java),

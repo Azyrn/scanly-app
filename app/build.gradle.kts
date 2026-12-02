@@ -339,6 +339,9 @@ android {
             }
         }
     }
+    // The release's own profile: without it the benchmark build ships only the libraries' rules, so its cold start
+    // and first frames run interpreted and say nothing about the release.
+    sourceSets.getByName("benchmark").baselineProfiles.directories.add("src/release/generated/baselineProfiles")
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_21
         targetCompatibility = JavaVersion.VERSION_21

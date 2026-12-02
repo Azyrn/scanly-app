@@ -9,6 +9,7 @@ import com.skeler.scanely.core.di.BackendControl
 import com.skeler.scanely.core.network.InstallRequest
 import com.skeler.scanely.core.network.ScanlyApi
 import com.skeler.scanely.settings.data.provider.settingsDataStore
+import dagger.Lazy
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.first
 import java.util.UUID
@@ -23,11 +24,13 @@ internal suspend fun cachedInstallId(context: Context, uid: String): String? =
 class DeviceId @Inject constructor(
     @param:ApplicationContext private val context: Context,
     @param:BackendControl private val api: ScanlyApi,
-    private val firebaseAuth: FirebaseAuth
+    // Lazy: see FirebaseAuthRepository; this is injected on the main thread at start.
+    private val lazyFirebaseAuth: Lazy<FirebaseAuth>
 ) {
     private val nonceKey = stringPreferencesKey("license_install_nonce")
 
     suspend fun get(): String {
+        val firebaseAuth = lazyFirebaseAuth.get()
         val uid = requireNotNull(firebaseAuth.currentUser?.uid)
         val store = context.settingsDataStore
         val installKey = stringPreferencesKey("license_server_install_$uid")

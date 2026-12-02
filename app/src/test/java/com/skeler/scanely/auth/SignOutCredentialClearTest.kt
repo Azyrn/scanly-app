@@ -30,7 +30,7 @@ class SignOutCredentialClearTest {
         }
         return FirebaseAuthRepository(
             EnglishStrings.context(),
-            firebaseAuth,
+            { firebaseAuth },
             credentials,
             mock(ScanlyPublicApi::class.java),
             mock(ScanlyApi::class.java),

@@ -1,10 +1,13 @@
 package com.skeler.scanely.settings
 
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.content.res.ResourcesCompat
+import com.skeler.scanely.R
 import com.skeler.scanely.core.common.resolvedDarkTheme
 import com.skeler.scanely.settings.data.SettingsKeys
 import com.skeler.scanely.settings.domain.model.HomeBackdropStyle
 import com.skeler.scanely.settings.domain.model.SettingsState
+import com.skeler.scanely.splashThemeFor
 import com.skeler.scanely.ui.theme.SeedPalettes
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -88,6 +91,13 @@ class LookAndFeelSettingsTest {
         assertTrue(baseState.resolvedDarkTheme(systemDarkTheme = true))
         assertTrue(baseState.copy(themeMode = AppCompatDelegate.MODE_NIGHT_YES).resolvedDarkTheme(false))
         assertFalse(baseState.copy(themeMode = AppCompatDelegate.MODE_NIGHT_NO).resolvedDarkTheme(true))
+    }
+
+    @Test
+    fun `the splash follows an explicit theme and leaves the system's otherwise`() {
+        assertEquals(R.style.Theme_Scanely_Splash_Dark, splashThemeFor(AppCompatDelegate.MODE_NIGHT_YES))
+        assertEquals(R.style.Theme_Scanely_Splash_Light, splashThemeFor(AppCompatDelegate.MODE_NIGHT_NO))
+        assertEquals(ResourcesCompat.ID_NULL, splashThemeFor(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM))
     }
 
     @Test

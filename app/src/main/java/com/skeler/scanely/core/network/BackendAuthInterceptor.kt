@@ -4,6 +4,7 @@ import android.content.Context
 import com.google.firebase.auth.FirebaseAuth
 import com.skeler.scanely.R
 import com.skeler.scanely.core.license.cachedInstallId
+import dagger.Lazy
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.runBlocking
 import okhttp3.Interceptor
@@ -21,10 +22,12 @@ import javax.inject.Singleton
 @Singleton
 class BackendAuthInterceptor @Inject constructor(
     @param:ApplicationContext private val context: Context,
-    private val firebaseAuth: FirebaseAuth
+    // Lazy: see FirebaseAuthRepository; the API clients are injected on the main thread at start.
+    private val lazyFirebaseAuth: Lazy<FirebaseAuth>
 ) : Interceptor {
 
     override fun intercept(chain: Interceptor.Chain): Response {
+        val firebaseAuth = lazyFirebaseAuth.get()
         val user = firebaseAuth.currentUser
             ?: throw TokenUnavailableException(context.getString(R.string.ai_err_sign_in))
 

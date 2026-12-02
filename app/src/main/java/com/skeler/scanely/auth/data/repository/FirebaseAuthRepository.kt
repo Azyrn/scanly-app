@@ -33,6 +33,7 @@ import com.skeler.scanely.core.network.NetworkObserver
 import com.skeler.scanely.core.network.PasswordResetRequest
 import com.skeler.scanely.core.network.ScanlyApi
 import com.skeler.scanely.core.network.ScanlyPublicApi
+import dagger.Lazy
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -53,25 +54,28 @@ class AuthException(message: String) : Exception(message)
 @Singleton
 class FirebaseAuthRepository @Inject constructor(
     @ApplicationContext private val context: Context,
-    private val firebaseAuth: FirebaseAuth,
+    // Lazy: building FirebaseAuth decrypts the stored session through the Keystore (~30 ms of binder calls), and
+    // MainActivity injects this class on the main thread before the first frame.
+    private val lazyFirebaseAuth: Lazy<FirebaseAuth>,
     private val credentialManager: CredentialManager,
     private val publicApi: ScanlyPublicApi,
     private val api: ScanlyApi,
     private val networkObserver: NetworkObserver
 ) : AuthRepository {
 
-    private val _currentUser = MutableStateFlow(firebaseAuth.currentUser?.toAuthUser())
-    override val currentUser: StateFlow<AuthUser?> = _currentUser.asStateFlow()
+    private val firebaseAuth: FirebaseAuth get() = lazyFirebaseAuth.get()
+
+    /** Built on first read, so no reader ever sees "signed out" while the stored session is still loading. */
+    private val _currentUser by lazy {
+        MutableStateFlow(firebaseAuth.currentUser?.toAuthUser()).also { user ->
+            // Also captures external sign-out, token revocation, and account deletion.
+            firebaseAuth.addAuthStateListener { auth -> user.value = auth.currentUser?.toAuthUser() }
+        }
+    }
+    override val currentUser: StateFlow<AuthUser?> by lazy { _currentUser.asStateFlow() }
 
     override val isSignedIn: Boolean
         get() = firebaseAuth.currentUser != null
-
-    init {
-        // Also captures external sign-out, token revocation, and account deletion.
-        firebaseAuth.addAuthStateListener { auth ->
-            _currentUser.value = auth.currentUser?.toAuthUser()
-        }
-    }
 
     override suspend fun signInWithEmail(email: String, password: String): Result<AuthUser> =
         runAuthCatching {

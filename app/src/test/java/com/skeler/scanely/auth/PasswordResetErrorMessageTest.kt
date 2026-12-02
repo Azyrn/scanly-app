@@ -52,7 +52,7 @@ class PasswordResetErrorMessageTest {
             `when`(network.isCurrentlyOnline()).thenReturn(online)
             val repository = FirebaseAuthRepository(
                 EnglishStrings.context(),
-                mock(FirebaseAuth::class.java),
+                { mock(FirebaseAuth::class.java) },
                 mock(CredentialManager::class.java),
                 unreachableBackend(),
                 mock(ScanlyApi::class.java),

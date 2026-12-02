@@ -43,7 +43,7 @@ class AuthServerDeadlineTest {
         `when`(auth.createUserWithEmailAndPassword("a@example.com", "pw123456"))
             .thenReturn(TaskCompletionSource<AuthResult>().apply { setResult(result) }.task)
         return FirebaseAuthRepository(
-            EnglishStrings.context(), auth, mock(CredentialManager::class.java), mock(ScanlyPublicApi::class.java),
+            EnglishStrings.context(), { auth }, mock(CredentialManager::class.java), mock(ScanlyPublicApi::class.java),
             api, mock(NetworkObserver::class.java) { true }
         )
     }

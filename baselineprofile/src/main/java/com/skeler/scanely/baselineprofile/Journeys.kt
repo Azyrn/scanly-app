@@ -80,7 +80,7 @@ internal fun MacrobenchmarkScope.buildDocumentsJourney() {
 internal fun MacrobenchmarkScope.navigationJourney() {
     waitForHome()
     openAndReturn(By.desc("Settings"), shows = "Settings", returnsTo = "AI Scan") {
-        openAndReturn(By.text("Look & Feel"), shows = "Dark theme", returnsTo = "Settings")
+        openAndReturn(By.text("Look & Feel"), shows = "Home background", returnsTo = "Settings")
         openAndReturn(By.text("Text Recognition"), shows = "Script", returnsTo = "Settings")
     }
     openAndReturn(By.text("View Previous Extracts"), shows = "History", returnsTo = "AI Scan")

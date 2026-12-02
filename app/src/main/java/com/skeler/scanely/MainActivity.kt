@@ -3,12 +3,15 @@ package com.skeler.scanely
 import android.content.Context
 import android.content.Intent
 import android.graphics.drawable.ColorDrawable
+import android.os.Build
 import android.os.Bundle
 import android.view.animation.DecelerateInterpolator
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.annotation.StyleRes
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -16,8 +19,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.core.content.res.ResourcesCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.splashscreen.SplashScreenViewProvider
+import androidx.core.view.doOnPreDraw
 import androidx.lifecycle.lifecycleScope
 import com.skeler.scanely.core.ads.RewardedAdManager
 import com.skeler.scanely.core.billing.EntitlementRepository
@@ -32,9 +37,13 @@ import com.skeler.scanely.settings.presentation.viewmodel.SettingsViewModel
 import com.skeler.scanely.ui.theme.ScanelyTheme
 import com.skeler.scanely.ui.theme.applySystemBarIcons
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -94,6 +103,7 @@ class MainActivity : ComponentActivity() {
         }
         enableEdgeToEdge()
         startAdsIfNotPro()
+        matchSplashToAppTheme()
         setContent {
             CompositionLocals {
                 ScanelyTheme {
@@ -107,6 +117,28 @@ class MainActivity : ComponentActivity() {
                             chatToOpen = chatToOpen,
                             debugRoute = debugRoute
                         )
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * The system draws the splash before the app runs, in the system's night mode, so an app theme that
+     * overrides it opened as a dark splash flipping to a light Home (or the reverse). The system stores
+     * the theme given here and uses it from the next cold start. Before Android 12 there is no such call.
+     */
+    private fun matchSplashToAppTheme() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+        val themeModes = settingsViewModel.settingsUiState.filterNotNull().map { it.themeMode }.distinctUntilChanged()
+        lifecycleScope.launch {
+            themeModes.first()
+            // After the first frame and off the main thread: with the call to the system server made during
+            // that frame the cold start measured ~11 ms slower, made after it ~5 ms.
+            window.decorView.doOnPreDraw { view ->
+                view.post {
+                    lifecycleScope.launch(Dispatchers.Default) {
+                        themeModes.collect { splashScreen.setSplashScreenTheme(splashThemeFor(it)) }
                     }
                 }
             }
@@ -147,7 +179,7 @@ class MainActivity : ComponentActivity() {
         @JvmStatic
         private var processHasHostedActivity = false
 
-        private const val SPLASH_FADE_MS = 300L
+        private const val SPLASH_FADE_MS = 200L
 
         const val ACTION_OPEN_CHAT = "com.skeler.scanely.action.OPEN_CHAT"
         const val EXTRA_CHAT_ID = "chatId"
@@ -164,6 +196,14 @@ class MainActivity : ComponentActivity() {
                     Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
                 )
     }
+}
+
+/** The splash theme for a THEME_MODE; ID_NULL is the manifest's, which follows the system. */
+@StyleRes
+internal fun splashThemeFor(themeMode: Int): Int = when (themeMode) {
+    AppCompatDelegate.MODE_NIGHT_YES -> R.style.Theme_Scanely_Splash_Dark
+    AppCompatDelegate.MODE_NIGHT_NO -> R.style.Theme_Scanely_Splash_Light
+    else -> ResourcesCompat.ID_NULL
 }
 
 /** Debug builds: `adb shell am start -n com.skeler.scanely/.MainActivity --es scan_debug_route camera`. */
