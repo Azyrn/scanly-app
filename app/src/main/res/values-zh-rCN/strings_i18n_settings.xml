@@ -57,6 +57,11 @@
     <string name="set_off">关</string>
     <string name="set_pure_black_title">纯黑 M3</string>
     <string name="set_pure_black_subtitle">在 OLED 屏幕上更省电</string>
+    <string name="set_section_home_background">主页背景</string>
+    <string name="set_backdrop_off">无</string>
+    <string name="set_backdrop_shapes">图形</string>
+    <string name="set_backdrop_aurora">极光</string>
+    <string name="set_backdrop_waves">波浪</string>
     <string name="set_palette_cerulean_wave">天蓝浪潮</string>
     <string name="set_palette_lavender_volt">薰衣草伏特</string>
     <string name="set_palette_amethyst_haze">紫晶薄雾</string>

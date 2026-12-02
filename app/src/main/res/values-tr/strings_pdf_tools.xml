@@ -8,7 +8,8 @@
     <string name="pdf_tools_title">PDF araçları</string>
     <string name="pdf_tools_back">Geri</string>
     <string name="pdf_tools_section_organize">Düzenle ve optimize et</string>
-    <string name="pdf_tools_section_convert">Dönüştür</string>
+    <string name="pdf_tools_section_from_pdf">PDF\'ten dönüştür</string>
+    <string name="pdf_tools_section_to_pdf">PDF\'e dönüştür</string>
     <string name="pdf_tools_section_edit">Düzenle ve koru</string>
     <string name="pdf_tools_section_image">Resimler</string>
     <string name="pdf_tools_pro_badge">Pro</string>

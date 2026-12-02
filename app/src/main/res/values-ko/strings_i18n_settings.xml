@@ -53,6 +53,11 @@
     <string name="set_off">끄기</string>
     <string name="set_pure_black_title">순수 검정 M3</string>
     <string name="set_pure_black_subtitle">OLED 화면에서 배터리를 절약해요</string>
+    <string name="set_section_home_background">홈 배경</string>
+    <string name="set_backdrop_off">없음</string>
+    <string name="set_backdrop_shapes">도형</string>
+    <string name="set_backdrop_aurora">오로라</string>
+    <string name="set_backdrop_waves">물결</string>
     <string name="set_palette_cerulean_wave">세룰리안 웨이브</string>
     <string name="set_palette_lavender_volt">라벤더 볼트</string>
     <string name="set_palette_amethyst_haze">아메시스트 헤이즈</string>

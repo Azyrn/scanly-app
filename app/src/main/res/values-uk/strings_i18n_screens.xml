@@ -25,6 +25,13 @@
     </plurals>
     <string name="scr_home_question">Що бажаєте відсканувати?</string>
     <string name="scr_home_update_available">Доступне оновлення</string>
+    <string name="scr_home_update_downloading">Завантаження оновлення</string>
+    <string name="scr_home_update_ready">Оновлення завантажено</string>
+    <string name="scr_home_update_restart">Перезапуск</string>
+    <string name="scr_home_update_whats_new">Що нового</string>
+    <string name="scr_home_update_version">Версія %1$s</string>
+    <string name="scr_home_update_now">Оновити</string>
+    <string name="scr_home_update_later">Пізніше</string>
     <string name="scr_home_scan_document">Скан документа</string>
     <string name="scr_home_scan_document_subtitle">Автообрізка й експорт у PDF</string>
     <string name="scr_home_image_to_text">Фото в текст</string>

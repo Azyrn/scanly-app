@@ -61,7 +61,8 @@ class BackendSuccessContractTest {
             "designOcr" to "POST v1/design/ocr", "designPrompt" to "POST v1/design/prompt",
             "designCompile" to "POST v1/design/compile", "activateLicense" to "POST v1/license/activate",
             "licenseStatus" to "POST v1/license/status", "deactivateLicense" to "POST v1/license/deactivate",
-            "myLicenses" to "POST v1/license/mine", "refundConversion" to "POST v1/ocr/refund")
+            "myLicenses" to "POST v1/license/mine", "registerInstall" to "POST v1/license/install",
+            "refundConversion" to "POST v1/ocr/refund")
         for (method in ScanlyApi::class.java.declaredMethods) {
             val route = method.getAnnotation(GET::class.java)?.let { "GET ${it.value}" }
                 ?: method.getAnnotation(POST::class.java)?.let { "POST ${it.value}" }

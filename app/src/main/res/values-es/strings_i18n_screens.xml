@@ -23,6 +23,13 @@
     </plurals>
     <string name="scr_home_question">¿Qué quieres escanear?</string>
     <string name="scr_home_update_available">Actualización disponible</string>
+    <string name="scr_home_update_downloading">Descargando actualización</string>
+    <string name="scr_home_update_ready">Actualización descargada</string>
+    <string name="scr_home_update_restart">Reiniciar</string>
+    <string name="scr_home_update_whats_new">Novedades</string>
+    <string name="scr_home_update_version">Versión %1$s</string>
+    <string name="scr_home_update_now">Actualizar</string>
+    <string name="scr_home_update_later">Luego</string>
     <string name="scr_home_scan_document">Escanear</string>
     <string name="scr_home_scan_document_subtitle">Recorte auto, mejora y PDF</string>
     <string name="scr_home_image_to_text">Imagen a texto</string>

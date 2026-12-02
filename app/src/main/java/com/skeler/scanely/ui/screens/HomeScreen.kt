@@ -5,7 +5,10 @@ import android.os.Build
 import android.provider.MediaStore
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,14 +27,17 @@ import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SheetValue
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberBottomSheetState
@@ -55,6 +61,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
@@ -68,20 +76,25 @@ import com.skeler.scanely.R
 import com.skeler.scanely.core.ai.AiMode
 import com.skeler.scanely.core.ai.showsAiScanCard
 import com.skeler.scanely.core.common.LocalDarkMode
+import com.skeler.scanely.core.common.LocalSettings
 import com.skeler.scanely.core.common.UriNames
-import com.skeler.scanely.core.update.openStoreListing
-import com.skeler.scanely.core.update.rememberPlayUpdateAvailable
+import com.skeler.scanely.core.update.PlayUpdate
+import com.skeler.scanely.core.update.PlayUpdateState
+import com.skeler.scanely.core.update.rememberPlayUpdate
 import com.skeler.scanely.navigation.Destination
 import com.skeler.scanely.navigation.LocalNavigator
+import com.skeler.scanely.settings.domain.model.HomeBackdropStyle
 import com.skeler.scanely.ui.ScanViewModel
 import com.skeler.scanely.ui.components.AiModeBottomSheet
 import com.skeler.scanely.ui.components.ExtractionPresetSheet
 import com.skeler.scanely.ui.components.HistoryPillButton
+import com.skeler.scanely.ui.components.HomeBackdrop
 import com.skeler.scanely.ui.components.MAX_AI_FILES
 import com.skeler.scanely.ui.components.MainActionButton
 import com.skeler.scanely.ui.components.PageRangeDialog
 import com.skeler.scanely.ui.components.PaywallSheet
 import com.skeler.scanely.ui.components.SignInRequiredSheet
+import com.skeler.scanely.ui.components.UpdateNotesSheet
 import com.skeler.scanely.ui.components.rememberMultiDocumentPicker
 import com.skeler.scanely.ui.components.rememberMultiGalleryPicker
 import com.skeler.scanely.ui.theme.harmonizedWith
@@ -304,194 +317,217 @@ fun HomeScreen() {
         }
     }
 
-    val updateAvailable = rememberPlayUpdateAvailable()
+    val playUpdate = rememberPlayUpdate()
+    var showUpdateNotes by remember { mutableStateOf(false) }
+    // The notes open by themselves once per offered version; the update icon reopens them.
+    LaunchedEffect(playUpdate.notesUnseen) {
+        if (playUpdate.notesUnseen) showUpdateNotes = true
+    }
+    val updateReadyText = stringResource(R.string.scr_home_update_ready)
+    val updateRestartText = stringResource(R.string.scr_home_update_restart)
+    val updateDownloaded = playUpdate.state == PlayUpdateState.Downloaded
+    LaunchedEffect(updateDownloaded) {
+        if (updateDownloaded) {
+            val result = snackbarHostState.showSnackbar(
+                message = updateReadyText,
+                actionLabel = updateRestartText,
+                withDismissAction = true,
+                duration = SnackbarDuration.Indefinite
+            )
+            if (result == SnackbarResult.ActionPerformed) playUpdate.restart()
+        }
+    }
 
-    Scaffold(
-        topBar = {
-            CenterAlignedTopAppBar(
-                // Keep the wordmark centered regardless of quota width or font scale.
-                title = {
-                    val titleStyle = MaterialTheme.typography.headlineMedium
-                        .copy(fontWeight = FontWeight.SemiBold)
-                    val measurer = rememberTextMeasurer()
-                    val density = LocalDensity.current
+    // The backdrop sits behind a see-through Scaffold and top bar; with it off this is the plain background.
+    Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        HomeBackdrop(style = LocalSettings.current.homeBackdrop)
+        Scaffold(
+            topBar = {
+                CenterAlignedTopAppBar(
+                    // Keep the wordmark centered regardless of quota width or font scale.
+                    title = {
+                        val titleStyle = MaterialTheme.typography.headlineMedium
+                            .copy(fontWeight = FontWeight.SemiBold)
+                        val measurer = rememberTextMeasurer()
+                        val density = LocalDensity.current
 
-                    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-                        // Prevent the quota chip from overlapping the centered wordmark.
-                        val titleWidth = with(density) {
-                            measurer.measure(WORDMARK, titleStyle).size.width.toDp()
-                        }
-                        val chipMaxWidth =
-                            ((maxWidth - titleWidth) / 2 - CHIP_TITLE_GAP).coerceAtLeast(0.dp)
-
-                        Text(
-                            text = WORDMARK,
-                            style = titleStyle,
-                            modifier = Modifier.align(Alignment.Center)
-                        )
-
-                        val quota = paywallState.takeIf { it.isQuotaKnown }
-                        if (quota != null) {
-                            AssistChip(
-                                onClick = { showPaywall = true },
-                                label = {
-                                    Text(
-                                        text = pluralStringResource(
-                                            R.plurals.scr_home_credits,
-                                            quota.pagesRemaining,
-                                            quota.pagesRemaining
-                                        ),
-                                        style = MaterialTheme.typography.labelMedium,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                },
-                                leadingIcon = {
-                                    Icon(
-                                        Icons.Rounded.AutoAwesome,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                },
-                                colors = AssistChipDefaults.assistChipColors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceContainer
-                                ),
-                                border = null,
-                                modifier = Modifier
-                                    .align(Alignment.CenterStart)
-                                    .widthIn(max = chipMaxWidth)
-                            )
-                        }
-
-                        Row(
-                            modifier = Modifier
-                                .align(Alignment.CenterEnd)
-                                .padding(end = 4.dp)
-                        ) {
-                            // Shown only while Play has a newer version; gone once updated.
-                            if (updateAvailable) {
-                                IconButton(onClick = { context.openStoreListing() }) {
-                                    BadgedBox(badge = { Badge() }) {
-                                        Icon(
-                                            painter = painterResource(R.drawable.ic_sym_download),
-                                            contentDescription = stringResource(R.string.scr_home_update_available),
-                                            tint = MaterialTheme.colorScheme.primary
-                                        )
-                                    }
-                                }
+                        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                            // Prevent the quota chip from overlapping the centered wordmark.
+                            val titleWidth = with(density) {
+                                measurer.measure(WORDMARK, titleStyle).size.width.toDp()
                             }
-                            IconButton(onClick = { navigator.go(Destination.Settings) }) {
-                                Icon(
-                                    painter = painterResource(R.drawable.ic_settings_expressive),
-                                    contentDescription = stringResource(R.string.set_settings_title)
+                            val chipMaxWidth =
+                                ((maxWidth - titleWidth) / 2 - CHIP_TITLE_GAP).coerceAtLeast(0.dp)
+
+                            Text(
+                                text = WORDMARK,
+                                style = titleStyle,
+                                modifier = Modifier.align(Alignment.Center)
+                            )
+
+                            val quota = paywallState.takeIf { it.isQuotaKnown }
+                            if (quota != null) {
+                                AssistChip(
+                                    onClick = { showPaywall = true },
+                                    label = {
+                                        Text(
+                                            text = pluralStringResource(
+                                                R.plurals.scr_home_credits,
+                                                quota.pagesRemaining,
+                                                quota.pagesRemaining
+                                            ),
+                                            style = MaterialTheme.typography.labelMedium,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    },
+                                    leadingIcon = {
+                                        Icon(
+                                            Icons.Rounded.AutoAwesome,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                    },
+                                    colors = AssistChipDefaults.assistChipColors(
+                                        containerColor = MaterialTheme.colorScheme.surfaceContainer
+                                    ),
+                                    border = null,
+                                    modifier = Modifier
+                                        .align(Alignment.CenterStart)
+                                        .widthIn(max = chipMaxWidth)
                                 )
                             }
+
+                            Row(
+                                modifier = Modifier
+                                    .align(Alignment.CenterEnd)
+                                    .padding(end = 4.dp)
+                            ) {
+                                PlayUpdateAction(playUpdate, onShowNotes = { showUpdateNotes = true })
+                                IconButton(onClick = { navigator.go(Destination.Settings) }) {
+                                    Icon(
+                                        painter = painterResource(R.drawable.ic_settings_expressive),
+                                        contentDescription = stringResource(R.string.set_settings_title)
+                                    )
+                                }
+                            }
                         }
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
                 )
-            )
-        },
-        snackbarHost = { SnackbarHost(snackbarHostState) },
-        containerColor = MaterialTheme.colorScheme.background
-    ) { innerPadding ->
-        BoxWithConstraints(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-        ) {
-            val compact = maxHeight < 620.dp
-            val gap = if (compact) 8.dp else 14.dp
-            val cardPadding = if (compact) 14.dp else 20.dp
-            val topPadding = if (compact) 8.dp else 14.dp
-
-            // Scrolls when the cards do not fit (a small screen with large text would hide AI Scan
-            // and the extracts link); when they fit, [homeArrangement] splits the free height.
-            Column(
+            },
+            snackbarHost = { SnackbarHost(snackbarHostState) },
+            containerColor = Color.Transparent
+        ) { innerPadding ->
+            BoxWithConstraints(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .heightIn(min = maxHeight)
-                    .padding(start = 24.dp, end = 24.dp, top = topPadding, bottom = 12.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = homeArrangement(gap)
+                    .fillMaxSize()
+                    .padding(innerPadding)
             ) {
-                Text(
-                    text = stringResource(R.string.scr_home_question),
-                    style = MaterialTheme.typography.headlineSmall,
-                    textAlign = TextAlign.Center,
-                    color = MaterialTheme.colorScheme.onBackground
-                )
+                val compact = maxHeight < 620.dp
+                val gap = if (compact) 8.dp else 14.dp
+                val cardPadding = if (compact) 14.dp else 20.dp
+                val topPadding = if (compact) 8.dp else 14.dp
 
-                val accents = rememberActionAccents()
-
-                // Order (spec 2): the scanner first, then the two offline text tools, then AI Scan. AI Scan is the
-                // revenue tile, so it sits high; when it is not offered the next card follows at the same gap.
-                MainActionButton(
-                    iconRes = R.drawable.ic_action_aperture,
-                    title = stringResource(R.string.scr_home_scan_document),
-                    subtitle = stringResource(R.string.scr_home_scan_document_subtitle),
-                    onClick = { navigator.go(Destination.ScanCamera()) },
-                    accentTint = accents.document,
-                    contentPadding = cardPadding,
-                    modifier = Modifier.testTag("scan_home_scan_document")
-                )
-
-                MainActionButton(
-                    iconRes = R.drawable.ic_action_gallery_stack,
-                    title = stringResource(R.string.scr_home_image_to_text),
-                    subtitle = stringResource(R.string.scr_home_image_to_text_subtitle),
-                    onClick = { launchGalleryPicker() },
-                    accentTint = accents.gallery,
-                    contentPadding = cardPadding,
-                    modifier = Modifier.testTag("scan_home_image_to_text")
-                )
-
-                MainActionButton(
-                    iconRes = R.drawable.ic_action_document,
-                    title = stringResource(R.string.scr_home_pdf_to_text),
-                    subtitle = stringResource(R.string.scr_home_pdf_to_text_subtitle),
-                    onClick = { pdfLauncher() },
-                    accentTint = accents.pdf,
-                    contentPadding = cardPadding,
-                    modifier = Modifier.testTag("scan_home_pdf_to_text")
-                )
-
-                if (showsAiScanCard(offeredFeatures)) {
-                    MainActionButton(
-                        iconRes = R.drawable.ic_action_spark,
-                        title = stringResource(R.string.cmp_ai_scan_title),
-                        subtitle = stringResource(R.string.scr_home_ai_scan_subtitle),
-                        onClick = { if (scanViewModel.requireSignInForAi()) showAiBottomSheet = true },
-                        accentTint = accents.ai,
-                        contentPadding = cardPadding,
-                        modifier = Modifier.testTag("scan_home_ai_scan")
+                // Scrolls when the cards do not fit (a small screen with large text would hide AI Scan
+                // and the extracts link); when they fit, [homeArrangement] splits the free height.
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState())
+                        .heightIn(min = maxHeight)
+                        .padding(start = 24.dp, end = 24.dp, top = topPadding, bottom = 12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = homeArrangement(gap)
+                ) {
+                    Text(
+                        text = stringResource(R.string.scr_home_question),
+                        style = MaterialTheme.typography.headlineSmall,
+                        textAlign = TextAlign.Center,
+                        color = MaterialTheme.colorScheme.onBackground
                     )
+
+                    val accents = rememberActionAccents()
+                    // Over a moving background a hairline edge keeps each card's outline crisp, so the eye
+                    // finds the actions first; on the plain background the cards need none.
+                    val cardEdge = if (LocalSettings.current.homeBackdrop != HomeBackdropStyle.Off) {
+                        BorderStroke(CARD_EDGE_WIDTH, MaterialTheme.colorScheme.onSurface.copy(alpha = CARD_EDGE_ALPHA))
+                    } else {
+                        null
+                    }
+
+                    // Order (spec 2): the scanner first, then the two offline text tools, then AI Scan. AI Scan is the
+                    // revenue tile, so it sits high; when it is not offered the next card follows at the same gap.
+                    MainActionButton(
+                        iconRes = R.drawable.ic_action_aperture,
+                        title = stringResource(R.string.scr_home_scan_document),
+                        subtitle = stringResource(R.string.scr_home_scan_document_subtitle),
+                        onClick = { navigator.go(Destination.ScanCamera()) },
+                        accentTint = accents.document,
+                        contentPadding = cardPadding,
+                        border = cardEdge,
+                        modifier = Modifier.testTag("scan_home_scan_document")
+                    )
+
+                    MainActionButton(
+                        iconRes = R.drawable.ic_action_gallery_stack,
+                        title = stringResource(R.string.scr_home_image_to_text),
+                        subtitle = stringResource(R.string.scr_home_image_to_text_subtitle),
+                        onClick = { launchGalleryPicker() },
+                        accentTint = accents.gallery,
+                        contentPadding = cardPadding,
+                        border = cardEdge,
+                        modifier = Modifier.testTag("scan_home_image_to_text")
+                    )
+
+                    MainActionButton(
+                        iconRes = R.drawable.ic_action_document,
+                        title = stringResource(R.string.scr_home_pdf_to_text),
+                        subtitle = stringResource(R.string.scr_home_pdf_to_text_subtitle),
+                        onClick = { pdfLauncher() },
+                        accentTint = accents.pdf,
+                        contentPadding = cardPadding,
+                        border = cardEdge,
+                        modifier = Modifier.testTag("scan_home_pdf_to_text")
+                    )
+
+                    if (showsAiScanCard(offeredFeatures)) {
+                        MainActionButton(
+                            iconRes = R.drawable.ic_action_spark,
+                            title = stringResource(R.string.cmp_ai_scan_title),
+                            subtitle = stringResource(R.string.scr_home_ai_scan_subtitle),
+                            onClick = { if (scanViewModel.requireSignInForAi()) showAiBottomSheet = true },
+                            accentTint = accents.ai,
+                            contentPadding = cardPadding,
+                            border = cardEdge,
+                            modifier = Modifier.testTag("scan_home_ai_scan")
+                        )
+                    }
+
+                    MainActionButton(
+                        iconRes = R.drawable.ic_action_pdf_edit,
+                        title = stringResource(R.string.pdf_tool_edit),
+                        subtitle = stringResource(R.string.scr_home_edit_pdf_subtitle),
+                        onClick = { navigator.go(Destination.PdfTools) },
+                        accentTint = accents.edit,
+                        contentPadding = cardPadding,
+                        border = cardEdge,
+                        modifier = Modifier.testTag("scan_home_edit_pdf")
+                    )
+
+                    MainActionButton(
+                        iconRes = R.drawable.ic_action_qr,
+                        title = stringResource(R.string.scr_home_scan_barcode),
+                        subtitle = stringResource(R.string.scr_home_scan_barcode_subtitle),
+                        onClick = { navigator.go(Destination.BarcodeScanner) },
+                        accentTint = accents.qr,
+                        contentPadding = cardPadding,
+                        border = cardEdge,
+                        modifier = Modifier.testTag("scan_home_scan_barcode")
+                    )
+
+                    HistoryPillButton(onClick = { navigator.go(Destination.History) }, border = cardEdge)
                 }
-
-                MainActionButton(
-                    iconRes = R.drawable.ic_action_pdf_edit,
-                    title = stringResource(R.string.pdf_tool_edit),
-                    subtitle = stringResource(R.string.scr_home_edit_pdf_subtitle),
-                    onClick = { navigator.go(Destination.PdfTools) },
-                    accentTint = accents.edit,
-                    contentPadding = cardPadding,
-                    modifier = Modifier.testTag("scan_home_edit_pdf")
-                )
-
-                MainActionButton(
-                    iconRes = R.drawable.ic_action_qr,
-                    title = stringResource(R.string.scr_home_scan_barcode),
-                    subtitle = stringResource(R.string.scr_home_scan_barcode_subtitle),
-                    onClick = { navigator.go(Destination.BarcodeScanner) },
-                    accentTint = accents.qr,
-                    contentPadding = cardPadding,
-                    modifier = Modifier.testTag("scan_home_scan_barcode")
-                )
-
-                HistoryPillButton(onClick = { navigator.go(Destination.History) })
             }
         }
     }
@@ -561,6 +597,21 @@ fun HomeScreen() {
             }
         )
     }
+
+    if (showUpdateNotes && playUpdate.state == PlayUpdateState.Available && playUpdate.notes.isNotEmpty()) {
+        UpdateNotesSheet(
+            notes = playUpdate.notes,
+            onDismiss = {
+                showUpdateNotes = false
+                playUpdate.markNotesSeen()
+            },
+            onUpdate = {
+                showUpdateNotes = false
+                playUpdate.markNotesSeen()
+                playUpdate.start()
+            }
+        )
+    }
 }
 
 private data class ActionAccents(
@@ -624,3 +675,60 @@ private fun homeArrangement(gap: Dp) = object : Arrangement.Vertical {
 }
 
 private const val LEFTOVER_PARTS = 5
+
+/** Shown only while Play has a newer version; gone once updated. */
+@Composable
+private fun PlayUpdateAction(update: PlayUpdate, onShowNotes: () -> Unit) {
+    when (val state = update.state) {
+        PlayUpdateState.None -> Unit
+        PlayUpdateState.Available, PlayUpdateState.Downloaded -> {
+            val downloaded = state == PlayUpdateState.Downloaded
+            val onClick = when {
+                downloaded -> update.restart
+                update.notes.isNotEmpty() -> onShowNotes
+                else -> update.start
+            }
+            IconButton(onClick = onClick) {
+                BadgedBox(badge = { Badge() }) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_sym_download),
+                        contentDescription = stringResource(
+                            if (downloaded) R.string.scr_home_update_ready else R.string.scr_home_update_available
+                        ),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+        }
+        is PlayUpdateState.Downloading -> {
+            val description = stringResource(R.string.scr_home_update_downloading)
+            // Same footprint as an IconButton so Settings does not shift while it downloads.
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(48.dp)
+                    .semantics { contentDescription = description }
+            ) {
+                val progress = state.progress
+                if (progress == null) {
+                    CircularProgressIndicator(modifier = Modifier.size(32.dp), strokeWidth = 2.5.dp)
+                } else {
+                    CircularProgressIndicator(
+                        progress = { progress },
+                        modifier = Modifier.size(32.dp),
+                        strokeWidth = 2.5.dp
+                    )
+                }
+                Icon(
+                    painter = painterResource(R.drawable.ic_sym_download),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+        }
+    }
+}
+
+private val CARD_EDGE_WIDTH = 1.dp
+private const val CARD_EDGE_ALPHA = 0.12f

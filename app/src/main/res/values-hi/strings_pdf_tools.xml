@@ -4,7 +4,8 @@
     <string name="pdf_tools_title">PDF टूल</string>
     <string name="pdf_tools_back">वापस</string>
     <string name="pdf_tools_section_organize">व्यवस्थित और ऑप्टिमाइज़</string>
-    <string name="pdf_tools_section_convert">बदलें</string>
+    <string name="pdf_tools_section_from_pdf">PDF से बदलें</string>
+    <string name="pdf_tools_section_to_pdf">PDF में बदलें</string>
     <string name="pdf_tools_section_edit">एडिट और सुरक्षित करें</string>
     <string name="pdf_tools_section_image">तस्वीरें</string>
     <string name="pdf_tools_pro_badge">Pro</string>

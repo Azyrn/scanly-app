@@ -67,6 +67,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.pluralStringResource
@@ -80,6 +81,7 @@ import com.skeler.scanely.R
 import com.skeler.scanely.auth.presentation.viewmodel.AuthViewModel
 import com.skeler.scanely.core.barcode.BarcodeEngine
 import com.skeler.scanely.core.common.AppLanguage
+import com.skeler.scanely.core.common.LocalSettings
 import com.skeler.scanely.core.ocr.TextOcrEngine
 import com.skeler.scanely.core.update.openStoreListing
 import com.skeler.scanely.navigation.Destination
@@ -88,6 +90,7 @@ import com.skeler.scanely.settings.data.SettingsKeys
 import com.skeler.scanely.settings.presentation.LegalLinks
 import com.skeler.scanely.settings.presentation.viewmodel.SettingsViewModel
 import com.skeler.scanely.ui.components.CopyIcon
+import com.skeler.scanely.ui.components.HomeBackdrop
 import com.skeler.scanely.ui.components.PaywallSheet
 import com.skeler.scanely.ui.components.SettingsItem
 import com.skeler.scanely.ui.components.SettingsListSection
@@ -142,13 +145,16 @@ fun SettingsScreen(
                         )
                     }
                 },
+                // See-through, so the home background's shapes reach the top edge as on the home screen.
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    scrolledContainerColor = MaterialTheme.colorScheme.background
+                    containerColor = Color.Transparent,
+                    scrolledContainerColor = Color.Transparent
                 )
             )
         }
     ) { innerPadding ->
+        // Scaffold places each content child at full size, so this sits behind the list.
+        HomeBackdrop(style = LocalSettings.current.homeBackdrop)
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()

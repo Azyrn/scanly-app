@@ -8,7 +8,8 @@
     <string name="pdf_tools_title">أدوات PDF</string>
     <string name="pdf_tools_back">رجوع</string>
     <string name="pdf_tools_section_organize">تنظيم وتحسين</string>
-    <string name="pdf_tools_section_convert">تحويل</string>
+    <string name="pdf_tools_section_from_pdf">تحويل من PDF</string>
+    <string name="pdf_tools_section_to_pdf">تحويل إلى PDF</string>
     <string name="pdf_tools_section_edit">تحرير وتأمين</string>
     <string name="pdf_tools_section_image">الصور</string>
     <string name="pdf_tools_pro_badge">Pro</string>

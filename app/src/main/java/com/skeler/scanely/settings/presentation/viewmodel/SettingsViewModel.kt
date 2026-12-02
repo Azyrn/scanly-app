@@ -3,6 +3,7 @@ package com.skeler.scanely.settings.presentation.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.skeler.scanely.settings.data.SettingsKeys
+import com.skeler.scanely.settings.domain.model.HomeBackdropStyle
 import com.skeler.scanely.settings.domain.model.SettingsState
 import com.skeler.scanely.settings.domain.repository.SettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -34,6 +35,9 @@ class SettingsViewModel @Inject constructor(
             useDynamicColors = dynamic,
             seedColorIndex = seedIndex
         )
+    }.combine(settingsRepository.getString(SettingsKeys.HOME_BACKDROP)) { state, backdrop ->
+        // Part of the state the splash waits for, so the home screen never draws without its background first.
+        state.copy(homeBackdrop = HomeBackdropStyle.fromKey(backdrop))
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.Eagerly,

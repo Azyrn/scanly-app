@@ -57,6 +57,11 @@
     <string name="set_off">オフ</string>
     <string name="set_pure_black_title">純粋な黒 (M3)</string>
     <string name="set_pure_black_subtitle">OLEDディスプレイで電池を節約</string>
+    <string name="set_section_home_background">ホームの背景</string>
+    <string name="set_backdrop_off">なし</string>
+    <string name="set_backdrop_shapes">図形</string>
+    <string name="set_backdrop_aurora">オーロラ</string>
+    <string name="set_backdrop_waves">波</string>
     <string name="set_palette_cerulean_wave">セルリアン波</string>
     <string name="set_palette_lavender_volt">ラベンダーボルト</string>
     <string name="set_palette_amethyst_haze">アメジストヘイズ</string>

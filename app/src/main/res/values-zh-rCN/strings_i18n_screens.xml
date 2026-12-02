@@ -19,6 +19,13 @@
     </plurals>
     <string name="scr_home_question">你想扫描什么？</string>
     <string name="scr_home_update_available">有可用更新</string>
+    <string name="scr_home_update_downloading">正在下载更新</string>
+    <string name="scr_home_update_ready">更新已下载</string>
+    <string name="scr_home_update_restart">重启</string>
+    <string name="scr_home_update_whats_new">新功能</string>
+    <string name="scr_home_update_version">版本 %1$s</string>
+    <string name="scr_home_update_now">更新</string>
+    <string name="scr_home_update_later">稍后</string>
     <string name="scr_home_scan_document">扫描文档</string>
     <string name="scr_home_scan_document_subtitle">自动裁剪、增强并导出 PDF</string>
     <string name="scr_home_image_to_text">图片转文字</string>

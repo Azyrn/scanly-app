@@ -4,7 +4,8 @@
     <string name="pdf_tools_title">PDF 도구</string>
     <string name="pdf_tools_back">뒤로</string>
     <string name="pdf_tools_section_organize">정리 및 최적화</string>
-    <string name="pdf_tools_section_convert">변환</string>
+    <string name="pdf_tools_section_from_pdf">PDF에서 변환</string>
+    <string name="pdf_tools_section_to_pdf">PDF로 변환</string>
     <string name="pdf_tools_section_edit">편집 및 보안</string>
     <string name="pdf_tools_section_image">이미지</string>
     <string name="pdf_tools_pro_badge">Pro</string>

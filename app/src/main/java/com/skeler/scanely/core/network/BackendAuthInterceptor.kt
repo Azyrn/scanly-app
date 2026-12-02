@@ -2,10 +2,10 @@ package com.skeler.scanely.core.network
 
 import android.content.Context
 import com.google.firebase.auth.FirebaseAuth
-import com.skeler.scanely.core.license.cachedInstallId
-import kotlinx.coroutines.runBlocking
 import com.skeler.scanely.R
+import com.skeler.scanely.core.license.cachedInstallId
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.runBlocking
 import okhttp3.Interceptor
 import okhttp3.Response
 import javax.inject.Inject
@@ -41,7 +41,11 @@ class BackendAuthInterceptor @Inject constructor(
     }
 }
 
-internal fun Interceptor.Chain.proceedWithToken(context: Context, installId: String? = null, token: (Boolean) -> String): Response {
+internal fun Interceptor.Chain.proceedWithToken(
+    context: Context,
+    installId: String? = null,
+    token: (Boolean) -> String
+): Response {
     fun authorized(forceRefresh: Boolean): okhttp3.Request {
         val idToken = token(forceRefresh)
         if (idToken.isEmpty()) throw TokenUnavailableException(context.getString(R.string.net_session_expired))

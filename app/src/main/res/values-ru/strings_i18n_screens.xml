@@ -25,6 +25,13 @@
     </plurals>
     <string name="scr_home_question">Что вы хотите отсканировать?</string>
     <string name="scr_home_update_available">Доступно обновление</string>
+    <string name="scr_home_update_downloading">Загрузка обновления</string>
+    <string name="scr_home_update_ready">Обновление загружено</string>
+    <string name="scr_home_update_restart">Перезапуск</string>
+    <string name="scr_home_update_whats_new">Что нового</string>
+    <string name="scr_home_update_version">Версия %1$s</string>
+    <string name="scr_home_update_now">Обновить</string>
+    <string name="scr_home_update_later">Позже</string>
     <string name="scr_home_scan_document">Сканировать</string>
     <string name="scr_home_scan_document_subtitle">Автообрезка, улучшение, PDF</string>
     <string name="scr_home_image_to_text">Фото в текст</string>

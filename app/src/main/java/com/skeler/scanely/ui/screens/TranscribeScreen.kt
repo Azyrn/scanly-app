@@ -732,7 +732,6 @@ private fun NavRow(title: String, value: String, onClick: () -> Unit) {
     }
 }
 
-
 @Composable
 private fun RecentRow(summary: TranscriptSummary, onOpen: () -> Unit, onDelete: () -> Unit) {
     Card(

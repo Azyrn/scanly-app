@@ -43,6 +43,15 @@ private fun clearLegacyBarScrims(window: Window) {
     }
 }
 
+/** Dark system-bar icons over a light [background], light ones over a dark one. */
+fun applySystemBarIcons(window: Window, background: Color) {
+    val darkIcons = background.luminance() > 0.5f
+    WindowCompat.getInsetsController(window, window.decorView).apply {
+        isAppearanceLightStatusBars = darkIcons
+        isAppearanceLightNavigationBars = darkIcons
+    }
+}
+
 /**
  * The user's colour scheme — wallpaper (dynamic) or seed, OLED black when chosen — in its light or [dark]
  * variant. The app theme uses the system's choice; the scan camera and crop always the dark one (spec R3).
@@ -83,14 +92,10 @@ fun ScanelyTheme(
     val view = LocalView.current
     if (!view.isInEditMode) {
         val window = (view.context as Activity).window
-        val useDarkSystemBarIcons = colorScheme.background.luminance() > 0.5f
         SideEffect {
             window.decorView.setBackgroundColor(colorScheme.background.toArgb())
             clearLegacyBarScrims(window)
-            WindowCompat.getInsetsController(window, view).apply {
-                isAppearanceLightStatusBars = useDarkSystemBarIcons
-                isAppearanceLightNavigationBars = useDarkSystemBarIcons
-            }
+            applySystemBarIcons(window, colorScheme.background)
         }
     }
 

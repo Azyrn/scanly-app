@@ -58,6 +58,11 @@
     <string name="set_off">Aus</string>
     <string name="set_pure_black_title">Reinschwarz M3</string>
     <string name="set_pure_black_subtitle">Spart Akku auf OLED-Displays</string>
+    <string name="set_section_home_background">Hintergrund</string>
+    <string name="set_backdrop_off">Aus</string>
+    <string name="set_backdrop_shapes">Formen</string>
+    <string name="set_backdrop_aurora">Aurora</string>
+    <string name="set_backdrop_waves">Wellen</string>
     <string name="set_palette_cerulean_wave">Azurwelle</string>
     <string name="set_palette_lavender_volt">Lavendel-Volt</string>
     <string name="set_palette_amethyst_haze">Amethystdunst</string>

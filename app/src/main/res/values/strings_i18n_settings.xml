@@ -58,6 +58,11 @@
     <string name="set_off">Off</string>
     <string name="set_pure_black_title">Pure Black M3</string>
     <string name="set_pure_black_subtitle">Save battery on OLED displays</string>
+    <string name="set_section_home_background">Home background</string>
+    <string name="set_backdrop_off">Off</string>
+    <string name="set_backdrop_shapes">Shapes</string>
+    <string name="set_backdrop_aurora">Aurora</string>
+    <string name="set_backdrop_waves">Waves</string>
     <string name="set_palette_cerulean_wave">Cerulean Wave</string>
     <string name="set_palette_lavender_volt">Lavender Volt</string>
     <string name="set_palette_amethyst_haze">Amethyst Haze</string>

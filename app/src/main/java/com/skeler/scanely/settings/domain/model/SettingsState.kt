@@ -5,5 +5,6 @@ data class SettingsState(
     val isOledModeEnabled: Boolean,
     val ocrLanguages: Set<String>,
     val useDynamicColors: Boolean,
-    val seedColorIndex: Int
+    val seedColorIndex: Int,
+    val homeBackdrop: HomeBackdropStyle = HomeBackdropStyle.DEFAULT
 )

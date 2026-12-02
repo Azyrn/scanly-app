@@ -8,7 +8,8 @@
     <string name="pdf_tools_title">Outils PDF</string>
     <string name="pdf_tools_back">Retour</string>
     <string name="pdf_tools_section_organize">Organiser et optimiser</string>
-    <string name="pdf_tools_section_convert">Convertir</string>
+    <string name="pdf_tools_section_from_pdf">Depuis un PDF</string>
+    <string name="pdf_tools_section_to_pdf">Vers PDF</string>
     <string name="pdf_tools_section_edit">Modifier et sécuriser</string>
     <string name="pdf_tools_section_image">Images</string>
     <string name="pdf_tools_pro_badge">Pro</string>

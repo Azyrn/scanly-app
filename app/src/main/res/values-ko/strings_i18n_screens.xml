@@ -15,6 +15,13 @@
     </plurals>
     <string name="scr_home_question">무엇을 스캔할까요?</string>
     <string name="scr_home_update_available">업데이트 가능</string>
+    <string name="scr_home_update_downloading">업데이트 다운로드 중</string>
+    <string name="scr_home_update_ready">업데이트 다운로드됨</string>
+    <string name="scr_home_update_restart">다시 시작</string>
+    <string name="scr_home_update_whats_new">새로운 기능</string>
+    <string name="scr_home_update_version">버전 %1$s</string>
+    <string name="scr_home_update_now">업데이트</string>
+    <string name="scr_home_update_later">나중에</string>
     <string name="scr_home_scan_document">문서 스캔</string>
     <string name="scr_home_scan_document_subtitle">자동 자르기, 보정 &amp; PDF 내보내기</string>
     <string name="scr_home_image_to_text">이미지→텍스트</string>

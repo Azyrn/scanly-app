@@ -8,7 +8,8 @@
     <string name="pdf_tools_title">PDF-Tools</string>
     <string name="pdf_tools_back">Zurück</string>
     <string name="pdf_tools_section_organize">Ordnen und optimieren</string>
-    <string name="pdf_tools_section_convert">Wandeln</string>
+    <string name="pdf_tools_section_from_pdf">Aus PDF</string>
+    <string name="pdf_tools_section_to_pdf">In PDF</string>
     <string name="pdf_tools_section_edit">Ändern, schützen</string>
     <string name="pdf_tools_section_image">Bilder</string>
     <string name="pdf_tools_pro_badge">Pro</string>

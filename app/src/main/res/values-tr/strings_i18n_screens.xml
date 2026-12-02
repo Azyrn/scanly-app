@@ -21,6 +21,13 @@
     </plurals>
     <string name="scr_home_question">Neyi taramak istersiniz?</string>
     <string name="scr_home_update_available">Güncelleme mevcut</string>
+    <string name="scr_home_update_downloading">Güncelleme indiriliyor</string>
+    <string name="scr_home_update_ready">Güncelleme indirildi</string>
+    <string name="scr_home_update_restart">Yeniden başlat</string>
+    <string name="scr_home_update_whats_new">Yenilikler</string>
+    <string name="scr_home_update_version">Sürüm %1$s</string>
+    <string name="scr_home_update_now">Güncelle</string>
+    <string name="scr_home_update_later">Sonra</string>
     <string name="scr_home_scan_document">Belge tara</string>
     <string name="scr_home_scan_document_subtitle">Kırp, iyileştir, PDF olarak aktar</string>
     <string name="scr_home_image_to_text">Resimden metin</string>

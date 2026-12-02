@@ -59,6 +59,11 @@
     <string name="set_off">Non</string>
     <string name="set_pure_black_title">Noir pur M3</string>
     <string name="set_pure_black_subtitle">Économise la batterie OLED</string>
+    <string name="set_section_home_background">Fond d\'accueil</string>
+    <string name="set_backdrop_off">Sans</string>
+    <string name="set_backdrop_shapes">Formes</string>
+    <string name="set_backdrop_aurora">Aurore</string>
+    <string name="set_backdrop_waves">Vagues</string>
     <string name="set_palette_cerulean_wave">Vague azur</string>
     <string name="set_palette_lavender_volt">Lavande vive</string>
     <string name="set_palette_amethyst_haze">Brume mauve</string>

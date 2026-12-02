@@ -19,6 +19,13 @@
     </plurals>
     <string name="scr_home_question">何をスキャンしますか？</string>
     <string name="scr_home_update_available">アップデートがあります</string>
+    <string name="scr_home_update_downloading">アップデートをダウンロード中</string>
+    <string name="scr_home_update_ready">ダウンロード完了</string>
+    <string name="scr_home_update_restart">再起動</string>
+    <string name="scr_home_update_whats_new">新機能</string>
+    <string name="scr_home_update_version">バージョン %1$s</string>
+    <string name="scr_home_update_now">更新</string>
+    <string name="scr_home_update_later">後で</string>
     <string name="scr_home_scan_document">書類をスキャン</string>
     <string name="scr_home_scan_document_subtitle">自動トリミング・補正・PDF 書き出し</string>
     <string name="scr_home_image_to_text">画像→テキスト</string>

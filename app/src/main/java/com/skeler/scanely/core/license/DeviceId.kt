@@ -4,11 +4,11 @@ import android.content.Context
 import android.os.Build
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
-import com.skeler.scanely.settings.data.provider.settingsDataStore
 import com.google.firebase.auth.FirebaseAuth
 import com.skeler.scanely.core.di.BackendControl
 import com.skeler.scanely.core.network.InstallRequest
 import com.skeler.scanely.core.network.ScanlyApi
+import com.skeler.scanely.settings.data.provider.settingsDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.first
 import java.util.UUID
@@ -32,9 +32,11 @@ class DeviceId @Inject constructor(
         val store = context.settingsDataStore
         val installKey = stringPreferencesKey("license_server_install_$uid")
         cachedInstallId(context, uid)?.let { return it }
-        val nonce = requireNotNull(store.edit { prefs ->
-            if (prefs[nonceKey] == null) prefs[nonceKey] = UUID.randomUUID().toString()
-        }[nonceKey])
+        val nonce = requireNotNull(
+            store.edit { prefs ->
+                if (prefs[nonceKey] == null) prefs[nonceKey] = UUID.randomUUID().toString()
+            }[nonceKey]
+        )
         val install = api.registerInstall(InstallRequest(nonce)).id
         check(firebaseAuth.currentUser?.uid == uid)
         store.edit { it[installKey] = install }
@@ -48,5 +50,4 @@ class DeviceId @Inject constructor(
             val model = Build.MODEL.orEmpty()
             return "$vendor $model".trim().ifBlank { "Android device" }
         }
-
 }

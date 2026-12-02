@@ -60,6 +60,11 @@
     <string name="set_off">Вимк.</string>
     <string name="set_pure_black_title">Чорний M3</string>
     <string name="set_pure_black_subtitle">Економія батареї на OLED</string>
+    <string name="set_section_home_background">Фон головної</string>
+    <string name="set_backdrop_off">Без</string>
+    <string name="set_backdrop_shapes">Фігури</string>
+    <string name="set_backdrop_aurora">Сяйво</string>
+    <string name="set_backdrop_waves">Хвилі</string>
     <string name="set_palette_cerulean_wave">Cerulean Wave</string>
     <string name="set_palette_lavender_volt">Lavender Volt</string>
     <string name="set_palette_amethyst_haze">Amethyst Haze</string>

@@ -8,7 +8,8 @@
     <string name="pdf_tools_title">PDF засоби</string>
     <string name="pdf_tools_back">Назад</string>
     <string name="pdf_tools_section_organize">Порядок і оптимізація</string>
-    <string name="pdf_tools_section_convert">Конвертація</string>
+    <string name="pdf_tools_section_from_pdf">З PDF</string>
+    <string name="pdf_tools_section_to_pdf">У PDF</string>
     <string name="pdf_tools_section_edit">Правка й захист</string>
     <string name="pdf_tools_section_image">Фото</string>
     <string name="pdf_tools_pro_badge">Pro</string>

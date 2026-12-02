@@ -2,7 +2,9 @@ package com.skeler.scanely
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
+import android.view.animation.DecelerateInterpolator
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -11,9 +13,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.core.splashscreen.SplashScreenViewProvider
 import androidx.lifecycle.lifecycleScope
 import com.skeler.scanely.core.ads.RewardedAdManager
 import com.skeler.scanely.core.billing.EntitlementRepository
@@ -21,10 +25,12 @@ import com.skeler.scanely.core.billing.ProEntitlementGate
 import com.skeler.scanely.core.common.AppLanguage
 import com.skeler.scanely.core.common.CompositionLocals
 import com.skeler.scanely.core.license.LicenseRepository
+import com.skeler.scanely.core.update.PlayUpdateDebug
 import com.skeler.scanely.navigation.Destination
 import com.skeler.scanely.navigation.ScanelyNavHost
 import com.skeler.scanely.settings.presentation.viewmodel.SettingsViewModel
 import com.skeler.scanely.ui.theme.ScanelyTheme
+import com.skeler.scanely.ui.theme.applySystemBarIcons
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -72,13 +78,20 @@ class MainActivity : ComponentActivity() {
         processHasHostedActivity = true
 
         // Avoid a blank first frame while settings load.
-        installSplashScreen().setKeepOnScreenCondition {
-            settingsViewModel.settingsUiState.value == null
+        installSplashScreen().apply {
+            setKeepOnScreenCondition { settingsViewModel.settingsUiState.value == null }
+            setOnExitAnimationListener(::fadeOutSplash)
         }
         super.onCreate(savedInstanceState)
         // Not on a recreation: the chat was opened then, and rotating must not open it again.
         if (savedInstanceState == null) chatToOpen.value = intent.chatToOpen()
         val debugRoute = if (BuildConfig.DEBUG && savedInstanceState == null) intent.scanDebugRoute() else null
+        // Debug builds: `adb shell am start -n com.skeler.scanely.debug/com.skeler.scanely.MainActivity
+        // --ez fake_update true [--es fake_update_notes_repo owner/repo]`.
+        if (BuildConfig.DEBUG && intent.getBooleanExtra("fake_update", false)) {
+            PlayUpdateDebug.simulate = true
+            PlayUpdateDebug.notesRepo = intent.getStringExtra("fake_update_notes_repo")
+        }
         enableEdgeToEdge()
         startAdsIfNotPro()
         setContent {
@@ -100,6 +113,25 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * The splash fades away over the first frame instead of cutting to it. The app is already drawn
+     * underneath, so this adds no wait: it only replaces a hard cut with a decelerating fade.
+     */
+    private fun fadeOutSplash(splash: SplashScreenViewProvider) {
+        val interpolator = DecelerateInterpolator()
+        // From Android 12 the icon is its own surface, so the splash's alpha does not reach it.
+        splash.iconView.animate().alpha(0f).setDuration(SPLASH_FADE_MS).setInterpolator(interpolator)
+        splash.view.animate().alpha(0f).setDuration(SPLASH_FADE_MS).setInterpolator(interpolator)
+            .withEndAction {
+                splash.remove()
+                // remove() resets the bar icons to the window theme's; put back the ones ScanelyTheme
+                // chose for the background it painted on the decor view.
+                (window.decorView.background as? ColorDrawable)?.let {
+                    applySystemBarIcons(window, Color(it.color))
+                }
+            }
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         intent.chatToOpen()?.let { chatToOpen.value = it }
@@ -114,6 +146,8 @@ class MainActivity : ComponentActivity() {
     companion object {
         @JvmStatic
         private var processHasHostedActivity = false
+
+        private const val SPLASH_FADE_MS = 300L
 
         const val ACTION_OPEN_CHAT = "com.skeler.scanely.action.OPEN_CHAT"
         const val EXTRA_CHAT_ID = "chatId"

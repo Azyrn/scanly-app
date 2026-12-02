@@ -102,11 +102,6 @@ internal object MdStream {
         )
     }
 
-    private fun MdLine.withSpans(kept: List<MdSpan>): MdLine =
-        MdLine(kept, kept.first().x0, top, kept.last().x1, bottom, baseline, sizePt, rtl, rotated, mcid)
-
-    private fun MdLine.streamCandidate() = !rotated && !rtl && !allMono && spans.isNotEmpty()
-
     fun find(lines: List<MdLine>): List<Found> {
         val candidates = lines.filter { it.streamCandidate() }
         val rows = rows(candidates)
@@ -370,3 +365,8 @@ internal object MdStream {
     private const val MAX_CELL_WORDS = 4
     private const val SHORT_CELL_WORDS = 2
 }
+
+private fun MdLine.withSpans(kept: List<MdSpan>): MdLine =
+    MdLine(kept, kept.first().x0, top, kept.last().x1, bottom, baseline, sizePt, rtl, rotated, mcid)
+
+private fun MdLine.streamCandidate() = !rotated && !rtl && !allMono && spans.isNotEmpty()

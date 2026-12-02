@@ -8,7 +8,8 @@
     <string name="pdf_tools_title">PDF 工具</string>
     <string name="pdf_tools_back">返回</string>
     <string name="pdf_tools_section_organize">整理与优化</string>
-    <string name="pdf_tools_section_convert">转换</string>
+    <string name="pdf_tools_section_from_pdf">从 PDF 转换</string>
+    <string name="pdf_tools_section_to_pdf">转换为 PDF</string>
     <string name="pdf_tools_section_edit">编辑与保护</string>
     <string name="pdf_tools_section_image">图片</string>
     <string name="pdf_tools_pro_badge">Pro</string>

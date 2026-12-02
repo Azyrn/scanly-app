@@ -2,12 +2,17 @@ package com.skeler.scanely.navigation
 
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.AnimationVector
 import androidx.compose.animation.core.Easing
+import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.TwoWayConverter
+import androidx.compose.animation.core.VectorizedFiniteAnimationSpec
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.ui.unit.IntOffset
 import kotlin.math.pow
 
 val EaseOutExpo = Easing { fraction ->
@@ -29,27 +34,110 @@ private const val AXIS_DISTANCE_FRACTION = 0.30f
 private fun axisDistance(fullWidth: Int): Int =
     (fullWidth * AXIS_DISTANCE_FRACTION).toInt()
 
+private val axisSlide = tween<IntOffset>(AXIS_DURATION_MS, easing = EaseOutExpo)
 private val topFade = tween<Float>(FADE_DURATION_MS, easing = EaseOutExpo)
+private val tapSlide = StallTolerant(axisSlide)
+private val tapFade = StallTolerant(topFade)
 
 fun gallerySlideEnter(): EnterTransition = slideInHorizontally(
-    animationSpec = tween(AXIS_DURATION_MS, easing = EaseOutExpo),
+    animationSpec = tapSlide,
     initialOffsetX = { axisDistance(it) }
-) + fadeIn(animationSpec = topFade)
+) + fadeIn(animationSpec = tapFade)
 
 fun gallerySlideExit(): ExitTransition = slideOutHorizontally(
-    animationSpec = tween(AXIS_DURATION_MS, easing = EaseOutExpo),
+    animationSpec = tapSlide,
     targetOffsetX = { -axisDistance(it) }
 )
 
-fun galleryPopEnter(): EnterTransition = slideInHorizontally(
-    animationSpec = tween(AXIS_DURATION_MS, easing = EaseOutExpo),
-    initialOffsetX = { -axisDistance(it) }
-)
+fun galleryPopEnter(): EnterTransition = popEnter(tapSlide)
 
-fun galleryPopExit(): ExitTransition = slideOutHorizontally(
-    animationSpec = tween(AXIS_DURATION_MS, easing = EaseOutExpo),
-    targetOffsetX = { axisDistance(it) }
-) + fadeOut(animationSpec = topFade)
+fun galleryPopExit(): ExitTransition = popExit(tapSlide, tapFade)
+
+private fun popEnter(slide: FiniteAnimationSpec<IntOffset>): EnterTransition =
+    slideInHorizontally(animationSpec = slide, initialOffsetX = { -axisDistance(it) })
+
+private fun popExit(
+    slide: FiniteAnimationSpec<IntOffset>,
+    fade: FiniteAnimationSpec<Float>
+): ExitTransition =
+    slideOutHorizontally(animationSpec = slide, targetOffsetX = { axisDistance(it) }) +
+        fadeOut(animationSpec = fade)
+
+/*
+ * NavHost starts the transition clock on the frame that first composes and measures the incoming
+ * screen, 30-60 ms on this app's screens (Settings: a 40 ms frame, 30 ms of it measuring the
+ * list). The frame after it lands that far into the motion, so it visibly starts part of the way
+ * through: measured over 12 taps at 0.7x animator scale, 8 showed their first frame already
+ * 86-96 % of the way there, because this ease-out curve front-loads its motion.
+ *
+ * This spec holds every step of the clock to at most one 60 Hz frame while the motion is in its
+ * first stretch, so a stall there delays the curve instead of skipping it. Later dropped frames
+ * advance the clock as usual. The declared duration covers the largest total delay so the
+ * transition does not end, and snap, before the delayed curve does.
+ */
+private const val MAX_STEP_MS = 17L
+private const val HOLD_WINDOW_MS = 120L
+private const val MAX_DELAY_MS = 150L
+
+private class StallTolerant<T>(private val inner: FiniteAnimationSpec<T>) : FiniteAnimationSpec<T> {
+    override fun <V : AnimationVector> vectorize(
+        converter: TwoWayConverter<T, V>
+    ): VectorizedFiniteAnimationSpec<V> = VectorizedStallTolerant(inner.vectorize(converter))
+
+    override fun equals(other: Any?): Boolean = other is StallTolerant<*> && other.inner == inner
+
+    override fun hashCode(): Int = inner.hashCode()
+}
+
+private class VectorizedStallTolerant<V : AnimationVector>(
+    private val inner: VectorizedFiniteAnimationSpec<V>
+) : VectorizedFiniteAnimationSpec<V> {
+    private var lastPlayTimeNanos = 0L
+    private var delayNanos = 0L
+
+    private fun delayed(playTimeNanos: Long): Long {
+        if (playTimeNanos < lastPlayTimeNanos) {
+            // A restart or a seek backwards: nothing held so far applies to it.
+            lastPlayTimeNanos = 0L
+            delayNanos = 0L
+        }
+        val step = playTimeNanos - lastPlayTimeNanos
+        if (step > MAX_STEP_NANOS && playTimeNanos - delayNanos < HOLD_WINDOW_NANOS) {
+            delayNanos = (delayNanos + step - MAX_STEP_NANOS).coerceAtMost(MAX_DELAY_NANOS)
+        }
+        lastPlayTimeNanos = playTimeNanos
+        return (playTimeNanos - delayNanos).coerceAtLeast(0L)
+    }
+
+    override fun getValueFromNanos(
+        playTimeNanos: Long,
+        initialValue: V,
+        targetValue: V,
+        initialVelocity: V
+    ): V = inner.getValueFromNanos(delayed(playTimeNanos), initialValue, targetValue, initialVelocity)
+
+    override fun getVelocityFromNanos(
+        playTimeNanos: Long,
+        initialValue: V,
+        targetValue: V,
+        initialVelocity: V
+    ): V = inner.getVelocityFromNanos(
+        delayed(playTimeNanos),
+        initialValue,
+        targetValue,
+        initialVelocity
+    )
+
+    override fun getDurationNanos(initialValue: V, targetValue: V, initialVelocity: V): Long =
+        inner.getDurationNanos(initialValue, targetValue, initialVelocity) + MAX_DELAY_NANOS
+
+    private companion object {
+        const val NANOS_PER_MS = 1_000_000L
+        const val MAX_STEP_NANOS = MAX_STEP_MS * NANOS_PER_MS
+        const val HOLD_WINDOW_NANOS = HOLD_WINDOW_MS * NANOS_PER_MS
+        const val MAX_DELAY_NANOS = MAX_DELAY_MS * NANOS_PER_MS
+    }
+}
 
 /*
  * Navigation 2.10 pops through a separate pair of transitions when the pop came from a back
@@ -57,11 +145,12 @@ fun galleryPopExit(): ExitTransition = slideOutHorizontally(
  * animation. Left in place, that default replaces the motion above with one nobody wrote, and the
  * same screen animates one way from its toolbar button and another way from a swipe.
  *
- * The gesture is given the same pop pair, so there is exactly one pop animation in the app. The
+ * The gesture is given the same pop motion, so there is exactly one pop animation in the app, on the
+ * plain tweens: a finger seeks the play time, so a jump there is the user's, not a stall. The
  * swipe edge is deliberately ignored: the shared axis has a direction of travel that belongs to
  * the navigation, not to which side of the screen the finger started on.
  */
 
-fun galleryPredictivePopEnter(): EnterTransition = galleryPopEnter()
+fun galleryPredictivePopEnter(): EnterTransition = popEnter(axisSlide)
 
-fun galleryPredictivePopExit(): ExitTransition = galleryPopExit()
+fun galleryPredictivePopExit(): ExitTransition = popExit(axisSlide, topFade)

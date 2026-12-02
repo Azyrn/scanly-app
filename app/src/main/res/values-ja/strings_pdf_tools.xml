@@ -8,7 +8,8 @@
     <string name="pdf_tools_title">PDFツール</string>
     <string name="pdf_tools_back">戻る</string>
     <string name="pdf_tools_section_organize">整理と最適化</string>
-    <string name="pdf_tools_section_convert">変換</string>
+    <string name="pdf_tools_section_from_pdf">PDFから変換</string>
+    <string name="pdf_tools_section_to_pdf">PDFに変換</string>
     <string name="pdf_tools_section_edit">編集と保護</string>
     <string name="pdf_tools_section_image">画像</string>
     <string name="pdf_tools_pro_badge">Pro</string>

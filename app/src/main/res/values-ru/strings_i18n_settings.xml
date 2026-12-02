@@ -60,6 +60,11 @@
     <string name="set_off">Выкл</string>
     <string name="set_pure_black_title">Чёрный M3</string>
     <string name="set_pure_black_subtitle">Экономит батарею на OLED</string>
+    <string name="set_section_home_background">Фон главной</string>
+    <string name="set_backdrop_off">Нет</string>
+    <string name="set_backdrop_shapes">Фигуры</string>
+    <string name="set_backdrop_aurora">Сияние</string>
+    <string name="set_backdrop_waves">Волны</string>
     <string name="set_palette_cerulean_wave">Лазурная волна</string>
     <string name="set_palette_lavender_volt">Лаванда-вольт</string>
     <string name="set_palette_amethyst_haze">Аметист-дымка</string>

@@ -1,6 +1,7 @@
 package com.skeler.scanely.ui.components
 
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -38,7 +39,8 @@ fun MainActionButton(
     modifier: Modifier = Modifier,
     accentTint: Color? = null,
     contentPadding: Dp = 20.dp,
-    iconSize: Dp = 32.dp
+    iconSize: Dp = 32.dp,
+    border: BorderStroke? = null
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     Card(
@@ -48,7 +50,8 @@ fun MainActionButton(
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainer
         ),
-        shape = MaterialTheme.shapes.large
+        shape = MaterialTheme.shapes.large,
+        border = border
     ) {
         Row(
             modifier = Modifier
@@ -83,7 +86,8 @@ fun MainActionButton(
 @Composable
 fun HistoryPillButton(
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    border: BorderStroke? = null
 ) {
     val interactionSource = remember { MutableInteractionSource() }
 
@@ -92,6 +96,7 @@ fun HistoryPillButton(
         modifier = modifier.pressScale(interactionSource),
         shape = CircleShape,
         color = MaterialTheme.colorScheme.surfaceContainer,
+        border = border,
         interactionSource = interactionSource
     ) {
         Row(

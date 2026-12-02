@@ -3,6 +3,7 @@ package com.skeler.scanely.settings
 import androidx.appcompat.app.AppCompatDelegate
 import com.skeler.scanely.core.common.resolvedDarkTheme
 import com.skeler.scanely.settings.data.SettingsKeys
+import com.skeler.scanely.settings.domain.model.HomeBackdropStyle
 import com.skeler.scanely.settings.domain.model.SettingsState
 import com.skeler.scanely.ui.theme.SeedPalettes
 import org.junit.Assert.assertEquals
@@ -87,5 +88,12 @@ class LookAndFeelSettingsTest {
         assertTrue(baseState.resolvedDarkTheme(systemDarkTheme = true))
         assertTrue(baseState.copy(themeMode = AppCompatDelegate.MODE_NIGHT_YES).resolvedDarkTheme(false))
         assertFalse(baseState.copy(themeMode = AppCompatDelegate.MODE_NIGHT_NO).resolvedDarkTheme(true))
+    }
+
+    @Test
+    fun `home backdrop keys round-trip and an unknown key falls back to the default`() {
+        HomeBackdropStyle.entries.forEach { assertEquals(it, HomeBackdropStyle.fromKey(it.key)) }
+        assertEquals(HomeBackdropStyle.DEFAULT, HomeBackdropStyle.fromKey("removed-style"))
+        assertEquals(HomeBackdropStyle.DEFAULT.key, SettingsKeys.HOME_BACKDROP.default)
     }
 }

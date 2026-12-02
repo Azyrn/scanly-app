@@ -29,6 +29,13 @@
     </plurals>
     <string name="scr_home_question">ماذا تريد أن تمسح؟</string>
     <string name="scr_home_update_available">يتوفر تحديث</string>
+    <string name="scr_home_update_downloading">جارٍ تنزيل التحديث</string>
+    <string name="scr_home_update_ready">تم تنزيل التحديث</string>
+    <string name="scr_home_update_restart">إعادة التشغيل</string>
+    <string name="scr_home_update_whats_new">ما الجديد</string>
+    <string name="scr_home_update_version">الإصدار %1$s</string>
+    <string name="scr_home_update_now">تحديث</string>
+    <string name="scr_home_update_later">لاحقًا</string>
     <string name="scr_home_scan_document">مسح مستند</string>
     <string name="scr_home_scan_document_subtitle">قص تلقائي وتحسين وتصدير PDF</string>
     <string name="scr_home_image_to_text">صورة إلى نص</string>

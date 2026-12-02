@@ -54,6 +54,11 @@
     <string name="set_off">बंद</string>
     <string name="set_pure_black_title">पूरा काला M3</string>
     <string name="set_pure_black_subtitle">OLED डिस्प्ले पर बैटरी बचाएं</string>
+    <string name="set_section_home_background">होम बैकग्राउंड</string>
+    <string name="set_backdrop_off">बंद</string>
+    <string name="set_backdrop_shapes">आकृतियाँ</string>
+    <string name="set_backdrop_aurora">ऑरोरा</string>
+    <string name="set_backdrop_waves">लहरें</string>
     <string name="set_palette_cerulean_wave">सेरुलियन वेव</string>
     <string name="set_palette_lavender_volt">लैवेंडर वोल्ट</string>
     <string name="set_palette_amethyst_haze">एमिथिस्ट हेज़</string>
