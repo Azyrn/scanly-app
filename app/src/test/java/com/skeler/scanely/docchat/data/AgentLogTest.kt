@@ -5,12 +5,10 @@ import com.skeler.scanely.core.network.ApiJson
 import com.skeler.scanely.core.network.LocalWorker
 import com.skeler.scanely.core.network.TolerantJson
 import com.skeler.scanely.testing.EnglishStrings
-import java.io.File
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.MediaType.Companion.toMediaType
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -25,10 +23,10 @@ class AgentLogTest {
 
     @After fun tearDown() = worker.close()
 
-    /** What the gateway sent for recorded Claude Code turns (worker/test/fixtures/gateway-rows.json), as the Worker relays rows. */
+    /** Rows of recorded agent turns. `contracts/agent-rows.json` is pinned to the Worker's own recording by its tests. */
     private fun recordedRows(name: String): List<AgentRow> {
-        val all = Json.parseToJsonElement(File("../worker/test/fixtures/gateway-rows.json").readText()) as JsonObject
-        val events = (all[name] as JsonArray).map { it as JsonObject }.filter { it["type"]!!.jsonPrimitive.content == "row" }
+        val all = Json.parseToJsonElement(javaClass.getResource("/agent-rows.json")!!.readText()) as JsonObject
+        val events = (all[name] as JsonArray).map { it as JsonObject }
         val log = events.fold(AgentLog()) { log, event ->
             log.merged(listOf(TolerantJson.decodeFromString(AgentRow.serializer(), event.toString())), replace = false)
         }

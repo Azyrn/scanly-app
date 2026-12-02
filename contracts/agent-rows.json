@@ -1,0 +1,246 @@
+{
+ "subagent": [
+  {
+   "id": 3,
+   "at": 1792182802948,
+   "type": "row",
+   "row": "toolu_01ANnLhrhTYaHrpoZLomoWFq",
+   "parent": null,
+   "kind": "tool",
+   "tool": "Agent",
+   "arg": "Run echo command",
+   "state": "running"
+  },
+  {
+   "id": 5,
+   "at": 1792182802949,
+   "type": "row",
+   "row": "toolu_01ANnLhrhTYaHrpoZLomoWFq",
+   "parent": null,
+   "kind": "tool",
+   "tool": "Agent",
+   "arg": "Run echo command",
+   "state": "running"
+  },
+  {
+   "id": 7,
+   "at": 1792182802949,
+   "type": "row",
+   "row": "toolu_01DvRzgkjbycAnj6Z6qQcRRE",
+   "parent": "toolu_01ANnLhrhTYaHrpoZLomoWFq",
+   "kind": "tool",
+   "tool": "Bash",
+   "arg": "echo from-sub",
+   "state": "running",
+   "description": "Echo test string"
+  },
+  {
+   "id": 8,
+   "at": 1792182802949,
+   "type": "row",
+   "row": "toolu_01DvRzgkjbycAnj6Z6qQcRRE",
+   "parent": "toolu_01ANnLhrhTYaHrpoZLomoWFq",
+   "kind": "tool",
+   "tool": "Bash",
+   "arg": "echo from-sub",
+   "state": "done",
+   "description": "Echo test string",
+   "outcome": "output",
+   "text": "from-sub",
+   "lines": 1,
+   "chars": 8
+  },
+  {
+   "id": 9,
+   "at": 1792182802949,
+   "type": "row",
+   "row": "thinking-1",
+   "parent": null,
+   "kind": "thinking",
+   "state": "done",
+   "ms": 902
+  },
+  {
+   "id": 11,
+   "at": 1792182802949,
+   "type": "row",
+   "row": "note-2",
+   "parent": null,
+   "kind": "note",
+   "state": "done",
+   "text": "done. The subagent is still running in the background, so I don't have its `from-sub` output yet.",
+   "lines": 1,
+   "chars": 97
+  },
+  {
+   "id": 12,
+   "at": 1792182802950,
+   "type": "row",
+   "row": "note-3",
+   "parent": "toolu_01ANnLhrhTYaHrpoZLomoWFq",
+   "kind": "note",
+   "state": "done",
+   "text": "The command `echo from-sub` returned exactly: `from-sub`",
+   "lines": 1,
+   "chars": 56
+  },
+  {
+   "id": 13,
+   "at": 1792182802950,
+   "type": "row",
+   "row": "toolu_01ANnLhrhTYaHrpoZLomoWFq",
+   "parent": null,
+   "kind": "tool",
+   "tool": "Agent",
+   "arg": "Run echo command",
+   "state": "done",
+   "outcome": "agent",
+   "text": "The command `echo from-sub` returned exactly: `from-sub`",
+   "lines": 1,
+   "chars": 56
+  }
+ ],
+ "long-output": [
+  {
+   "id": 3,
+   "at": 1792182802969,
+   "type": "row",
+   "row": "toolu_018DCBc4NHcFzn9M5tmPhE2g",
+   "parent": null,
+   "kind": "tool",
+   "tool": "Bash",
+   "arg": "python3 -c \"for i in range(400): print('row', i, 'x' * 120)\"",
+   "state": "running",
+   "description": "Print 400 numbered rows of padding text"
+  },
+  {
+   "id": 5,
+   "at": 1792182802970,
+   "type": "row",
+   "row": "toolu_018DCBc4NHcFzn9M5tmPhE2g",
+   "parent": null,
+   "kind": "tool",
+   "tool": "Bash",
+   "arg": "python3 -c \"for i in range(400): print('row', i, 'x' * 120)\"",
+   "state": "done",
+   "description": "Print 400 numbered rows of padding text",
+   "outcome": "output",
+   "text": "row 0 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nrow 1 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nrow 2 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nrow 3 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nrow 4 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nrow 5 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nrow 6 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nrow 7 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nrow 8 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nrow 9 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nrow 10 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nrow 11 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nrow 12 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nrow 13 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nrow 14 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nrow 15 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nrow 16 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nrow 17 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nrow 18 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nrow 19 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nrow 20 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nrow 21 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nrow 22 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nrow 23 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nrow 24 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nrow 25 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nrow 26 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nrow 27 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nrow 28 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nrow 29 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nrow 30 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "lines": 234,
+   "chars": 51490,
+   "cut": {
+    "lines": 203,
+    "chars": 47533
+   },
+   "full": true
+  },
+  {
+   "id": 8,
+   "at": 1792182802974,
+   "type": "row",
+   "row": "thinking-1",
+   "parent": null,
+   "kind": "thinking",
+   "state": "done",
+   "ms": 342
+  }
+ ],
+ "error": [
+  {
+   "id": 3,
+   "at": 1792182803003,
+   "type": "row",
+   "row": "toolu_01Rge3PB2WfstvtaNZ5kJvWG",
+   "parent": null,
+   "kind": "tool",
+   "tool": "Bash",
+   "arg": "python3 -c 'import nosuchmodule'",
+   "state": "running",
+   "description": "Import a nonexistent Python module to test error"
+  },
+  {
+   "id": 5,
+   "at": 1792182803003,
+   "type": "row",
+   "row": "toolu_01V6L5iEhkX12Ph6UwvRbm2e",
+   "parent": null,
+   "kind": "tool",
+   "tool": "Read",
+   "arg": "missing.txt",
+   "state": "running"
+  },
+  {
+   "id": 7,
+   "at": 1792182803003,
+   "type": "row",
+   "row": "toolu_01Rge3PB2WfstvtaNZ5kJvWG",
+   "parent": null,
+   "kind": "tool",
+   "tool": "Bash",
+   "arg": "python3 -c 'import nosuchmodule'",
+   "state": "error",
+   "description": "Import a nonexistent Python module to test error",
+   "outcome": "output",
+   "text": "Exit code 1\nTraceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n    import nosuchmodule\nModuleNotFoundError: No module named 'nosuchmodule'",
+   "lines": 5,
+   "chars": 161
+  },
+  {
+   "id": 9,
+   "at": 1792182803003,
+   "type": "row",
+   "row": "toolu_01V6L5iEhkX12Ph6UwvRbm2e",
+   "parent": null,
+   "kind": "tool",
+   "tool": "Read",
+   "arg": "missing.txt",
+   "state": "error",
+   "outcome": "output",
+   "text": "File does not exist. Note: your current working directory is /work.",
+   "lines": 1,
+   "chars": 67
+  }
+ ],
+ "permission-denied": [
+  {
+   "id": 3,
+   "at": 1792182803016,
+   "type": "row",
+   "row": "toolu_0179nJ4e3cMkmgZYLhvvAqVQ",
+   "parent": null,
+   "kind": "tool",
+   "tool": "Bash",
+   "arg": "curl -sS https://example.com",
+   "state": "running",
+   "description": "Fetch example.com once with curl"
+  },
+  {
+   "id": 5,
+   "at": 1792182803016,
+   "type": "row",
+   "row": "toolu_0179nJ4e3cMkmgZYLhvvAqVQ",
+   "parent": null,
+   "kind": "tool",
+   "tool": "Bash",
+   "arg": "curl -sS https://example.com",
+   "state": "denied",
+   "description": "Fetch example.com once with curl"
+  },
+  {
+   "id": 6,
+   "at": 1792182803016,
+   "type": "row",
+   "row": "toolu_0179nJ4e3cMkmgZYLhvvAqVQ",
+   "parent": null,
+   "kind": "tool",
+   "tool": "Bash",
+   "arg": "curl -sS https://example.com",
+   "state": "denied",
+   "description": "Fetch example.com once with curl",
+   "outcome": "output",
+   "text": "Permission to use Bash with command curl -sS https://example.com has been denied.",
+   "lines": 1,
+   "chars": 81
+  }
+ ]
+}
