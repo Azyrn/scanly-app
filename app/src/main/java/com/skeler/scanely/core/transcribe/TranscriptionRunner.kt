@@ -75,13 +75,28 @@ class TranscriptionRunner @Inject constructor(
     val state: StateFlow<State> = _state.asStateFlow()
     private var job: Job? = null
 
+    /**
+     * The current run has published its outcome (or was cancelled) and only its return is left. A run
+     * publishes before its coroutine ends, so a Try again in that gap used to see the job still active
+     * and be dropped silently; now it waits for that job instead. While a run is still working this is
+     * false, so a second tap is ignored and one recording is never sent twice at once.
+     */
+    @Volatile
+    private var settled = true
+
     private class Unsaved(val source: Source, val transcript: TranscriptDto, val audio: File)
     private var unsaved: Unsaved? = null
 
     fun start(source: Source, options: TranscribeOptions) {
         // A paid transcript waiting on a save is saved or discarded first, never billed again.
-        if (job?.isActive == true || unsaved != null) return
-        job = scope.launch { run(source, options) }
+        if (unsaved != null) return
+        val previous = job
+        if (previous?.isActive == true && !settled) return
+        settled = false
+        job = scope.launch {
+            previous?.join()
+            run(source, options)
+        }
     }
 
     /** Only honoured before the upload finishes; after that the work is paid for. */
@@ -89,7 +104,7 @@ class TranscriptionRunner @Inject constructor(
         val working = _state.value as? State.Working ?: return
         if (!working.cancellable) return
         job?.cancel()
-        _state.value = State.Idle
+        settle(State.Idle)
     }
 
     /** Clears a finished or failed state once the screen has acted on it. */
@@ -108,8 +123,13 @@ class TranscriptionRunner @Inject constructor(
     /** Saves the held transcript again. No network: it was transcribed and billed already. */
     fun retrySave(): Job? {
         val pending = unsaved ?: return null
-        if (job?.isActive == true) return null
-        return scope.launch { keep(pending.source, pending.transcript, pending.audio) }.also { job = it }
+        val previous = job
+        if (previous?.isActive == true && !settled) return null
+        settled = false
+        return scope.launch {
+            previous?.join()
+            keep(pending.source, pending.transcript, pending.audio)
+        }.also { job = it }
     }
 
     private suspend fun run(source: Source, options: TranscribeOptions) {
@@ -156,9 +176,11 @@ class TranscriptionRunner @Inject constructor(
         } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
             unsaved = Unsaved(source, transcript, audio)
             entitlements.refresh()
-            _state.value = State.SaveFailed(
-                AiResult.Error(
-                    context.getString(R.string.tx_save_failed, e.message ?: e.javaClass.simpleName)
+            settle(
+                State.SaveFailed(
+                    AiResult.Error(
+                        context.getString(R.string.tx_save_failed, e.message ?: e.javaClass.simpleName)
+                    )
                 )
             )
             return
@@ -166,7 +188,7 @@ class TranscriptionRunner @Inject constructor(
         unsaved = null
         if (source is Source.Recorded) source.file.delete()
         entitlements.refresh()
-        _state.value = State.Done(saved.id)
+        settle(State.Done(saved.id))
     }
 
     private class Limits(val maxUpload: Long, val maxAudioMs: Long)
@@ -241,7 +263,13 @@ class TranscriptionRunner @Inject constructor(
 
     private fun fail(error: AiResult.Error) {
         // A recording is kept on failure so the user can try again without re-recording.
-        _state.value = State.Failed(error)
+        settle(State.Failed(error))
+    }
+
+    /** Publishes a run's outcome, marking it [settled] first so whoever sees the outcome may start again. */
+    private fun settle(outcome: State) {
+        settled = true
+        _state.value = outcome
     }
 
     /**
