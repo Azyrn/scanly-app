@@ -316,7 +316,7 @@ private fun BackdropTile(
                 .background(scheme.background)
                 .border(borderWidth, borderColor, shape)
         ) {
-            HomeBackdrop(style = style)
+            HomeBackdrop(style = style, preview = true)
         }
         Spacer(modifier = Modifier.height(8.dp))
         Text(

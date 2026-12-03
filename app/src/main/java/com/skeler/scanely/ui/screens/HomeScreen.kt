@@ -42,6 +42,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -54,6 +55,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
@@ -89,12 +92,14 @@ import com.skeler.scanely.ui.components.AiModeBottomSheet
 import com.skeler.scanely.ui.components.ExtractionPresetSheet
 import com.skeler.scanely.ui.components.HistoryPillButton
 import com.skeler.scanely.ui.components.HomeBackdrop
+import com.skeler.scanely.ui.components.HomeLayoutRecorder
 import com.skeler.scanely.ui.components.MAX_AI_FILES
 import com.skeler.scanely.ui.components.MainActionButton
 import com.skeler.scanely.ui.components.PageRangeDialog
 import com.skeler.scanely.ui.components.PaywallSheet
 import com.skeler.scanely.ui.components.SignInRequiredSheet
 import com.skeler.scanely.ui.components.UpdateNotesSheet
+import com.skeler.scanely.ui.components.homePillColor
 import com.skeler.scanely.ui.components.rememberMultiDocumentPicker
 import com.skeler.scanely.ui.components.rememberMultiGalleryPicker
 import com.skeler.scanely.ui.theme.harmonizedWith
@@ -105,6 +110,8 @@ import com.skeler.scanely.ui.viewmodel.UnifiedScanViewModel
 import kotlinx.coroutines.launch
 
 private const val WORDMARK = "Scanly"
+
+private const val AI_SCAN_CARD = "scan_home_ai_scan"
 
 private val CHIP_TITLE_GAP = 6.dp
 
@@ -339,8 +346,19 @@ fun HomeScreen() {
     }
 
     // The backdrop sits behind a see-through Scaffold and top bar; with it off this is the plain background.
-    Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        HomeBackdrop(style = LocalSettings.current.homeBackdrop)
+    val backdrop = LocalSettings.current.homeBackdrop
+    val scroll = rememberScrollState()
+    // The Shapes background keeps clear of the wordmark and the cards, wherever this screen puts them.
+    val layoutRecorder = remember { HomeLayoutRecorder(isHome = true) }
+    fun Modifier.recordedCard(key: String) =
+        onGloballyPositioned { layoutRecorder.card(key, it, scroll.value) }.testTag(key)
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .onPlaced(layoutRecorder::root)
+    ) {
+        HomeBackdrop(style = backdrop, layout = { layoutRecorder.layout }, scrolled = { scroll.value })
         Scaffold(
             topBar = {
                 CenterAlignedTopAppBar(
@@ -362,7 +380,9 @@ fun HomeScreen() {
                             Text(
                                 text = WORDMARK,
                                 style = titleStyle,
-                                modifier = Modifier.align(Alignment.Center)
+                                modifier = Modifier
+                                    .align(Alignment.Center)
+                                    .onGloballyPositioned(layoutRecorder::header)
                             )
 
                             val quota = paywallState.takeIf { it.isQuotaKnown }
@@ -434,7 +454,7 @@ fun HomeScreen() {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .verticalScroll(rememberScrollState())
+                        .verticalScroll(scroll)
                         .heightIn(min = maxHeight)
                         .padding(start = 24.dp, end = 24.dp, top = topPadding, bottom = 12.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -448,9 +468,10 @@ fun HomeScreen() {
                     )
 
                     val accents = rememberActionAccents()
-                    // Over a moving background a hairline edge keeps each card's outline crisp, so the eye
-                    // finds the actions first; on the plain background the cards need none.
-                    val cardEdge = if (LocalSettings.current.homeBackdrop != HomeBackdropStyle.Off) {
+                    // Over Aurora and Waves, which pass behind the cards, a hairline edge keeps each card's outline
+                    // crisp, so the eye finds the actions first. Shapes stay clear of the cards, and the plain
+                    // background has nothing to set them off from.
+                    val cardEdge = if (backdrop == HomeBackdropStyle.Aurora || backdrop == HomeBackdropStyle.Waves) {
                         BorderStroke(CARD_EDGE_WIDTH, MaterialTheme.colorScheme.onSurface.copy(alpha = CARD_EDGE_ALPHA))
                     } else {
                         null
@@ -466,7 +487,7 @@ fun HomeScreen() {
                         accentTint = accents.document,
                         contentPadding = cardPadding,
                         border = cardEdge,
-                        modifier = Modifier.testTag("scan_home_scan_document")
+                        modifier = Modifier.recordedCard("scan_home_scan_document")
                     )
 
                     MainActionButton(
@@ -477,7 +498,7 @@ fun HomeScreen() {
                         accentTint = accents.gallery,
                         contentPadding = cardPadding,
                         border = cardEdge,
-                        modifier = Modifier.testTag("scan_home_image_to_text")
+                        modifier = Modifier.recordedCard("scan_home_image_to_text")
                     )
 
                     MainActionButton(
@@ -488,10 +509,13 @@ fun HomeScreen() {
                         accentTint = accents.pdf,
                         contentPadding = cardPadding,
                         border = cardEdge,
-                        modifier = Modifier.testTag("scan_home_pdf_to_text")
+                        modifier = Modifier.recordedCard("scan_home_pdf_to_text")
                     )
 
                     if (showsAiScanCard(offeredFeatures)) {
+                        DisposableEffect(layoutRecorder) {
+                            onDispose { layoutRecorder.removeCard(AI_SCAN_CARD) }
+                        }
                         MainActionButton(
                             iconRes = R.drawable.ic_action_spark,
                             title = stringResource(R.string.cmp_ai_scan_title),
@@ -500,7 +524,7 @@ fun HomeScreen() {
                             accentTint = accents.ai,
                             contentPadding = cardPadding,
                             border = cardEdge,
-                            modifier = Modifier.testTag("scan_home_ai_scan")
+                            modifier = Modifier.recordedCard(AI_SCAN_CARD)
                         )
                     }
 
@@ -512,7 +536,7 @@ fun HomeScreen() {
                         accentTint = accents.edit,
                         contentPadding = cardPadding,
                         border = cardEdge,
-                        modifier = Modifier.testTag("scan_home_edit_pdf")
+                        modifier = Modifier.recordedCard("scan_home_edit_pdf")
                     )
 
                     MainActionButton(
@@ -523,10 +547,19 @@ fun HomeScreen() {
                         accentTint = accents.qr,
                         contentPadding = cardPadding,
                         border = cardEdge,
-                        modifier = Modifier.testTag("scan_home_scan_barcode")
+                        modifier = Modifier.recordedCard("scan_home_scan_barcode")
                     )
 
-                    HistoryPillButton(onClick = { navigator.go(Destination.History) }, border = cardEdge)
+                    HistoryPillButton(
+                        onClick = { navigator.go(Destination.History) },
+                        border = cardEdge,
+                        containerColor = if (backdrop == HomeBackdropStyle.Shapes) {
+                            homePillColor(MaterialTheme.colorScheme)
+                        } else {
+                            MaterialTheme.colorScheme.surfaceContainer
+                        },
+                        modifier = Modifier.onGloballyPositioned { layoutRecorder.pill(it, scroll.value) }
+                    )
                 }
             }
         }

@@ -35,6 +35,7 @@ fun SettingsListSection(
     title: String,
     items: List<SettingsItem>,
     modifier: Modifier = Modifier,
+    groupModifier: Modifier = Modifier,
     trailing: (@Composable () -> Unit)? = null
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
@@ -48,7 +49,7 @@ fun SettingsListSection(
             SettingsSectionHeader(text = title)
             trailing?.invoke()
         }
-        ConnectedGroup {
+        ConnectedGroup(modifier = groupModifier) {
             items.forEachIndexed { index, item ->
                 SettingsRow(item = item, position = groupPositionOf(index, items.size))
             }

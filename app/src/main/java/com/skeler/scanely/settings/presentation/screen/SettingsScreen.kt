@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.Login
@@ -61,6 +62,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -68,6 +70,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.pluralStringResource
@@ -91,6 +95,7 @@ import com.skeler.scanely.settings.presentation.LegalLinks
 import com.skeler.scanely.settings.presentation.viewmodel.SettingsViewModel
 import com.skeler.scanely.ui.components.CopyIcon
 import com.skeler.scanely.ui.components.HomeBackdrop
+import com.skeler.scanely.ui.components.HomeLayoutRecorder
 import com.skeler.scanely.ui.components.PaywallSheet
 import com.skeler.scanely.ui.components.SettingsItem
 import com.skeler.scanely.ui.components.SettingsListSection
@@ -132,11 +137,29 @@ fun SettingsScreen(
         .collectAsState(initial = TextOcrEngine.DEFAULT.id)
     val textEngine = TextOcrEngine.fromId(textEngineId)
 
+    val listState = rememberLazyListState()
+    // The Shapes background keeps above the first group here; it leaves with that group when the list scrolls.
+    val layoutRecorder = remember { HomeLayoutRecorder() }
+    var screenHeight by remember { mutableIntStateOf(0) }
+    val scrolled = {
+        if (listState.firstVisibleItemIndex == 0) listState.firstVisibleItemScrollOffset else screenHeight
+    }
+
     Scaffold(
+        modifier = Modifier.onPlaced {
+            screenHeight = it.size.height
+            layoutRecorder.root(it)
+        },
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.set_settings_title), fontWeight = FontWeight.Bold) },
+                title = {
+                    Text(
+                        stringResource(R.string.set_settings_title),
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.onGloballyPositioned(layoutRecorder::header)
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = { navigator.back() }) {
                         Icon(
@@ -154,8 +177,13 @@ fun SettingsScreen(
         }
     ) { innerPadding ->
         // Scaffold places each content child at full size, so this sits behind the list.
-        HomeBackdrop(style = LocalSettings.current.homeBackdrop)
+        HomeBackdrop(
+            style = LocalSettings.current.homeBackdrop,
+            layout = { layoutRecorder.layout },
+            scrolled = scrolled
+        )
         LazyColumn(
+            state = listState,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
@@ -167,6 +195,10 @@ fun SettingsScreen(
                 val user = currentUser
                 SettingsListSection(
                     title = stringResource(R.string.set_section_account),
+                    groupModifier = Modifier.onGloballyPositioned {
+                        // Past the first item its scroll offset is unknown; the last measured place stands.
+                        if (listState.firstVisibleItemIndex == 0) layoutRecorder.everythingBelow(it, scrolled())
+                    },
                     items = buildList {
                         if (user == null) {
                             add(

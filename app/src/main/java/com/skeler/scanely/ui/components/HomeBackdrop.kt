@@ -2,6 +2,7 @@
 
 package com.skeler.scanely.ui.components
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,17 +21,22 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asComposePath
+import androidx.compose.ui.graphics.colorspace.ColorSpaces
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
@@ -43,6 +49,8 @@ import com.skeler.scanely.settings.domain.model.HomeBackdropStyle
 import com.skeler.scanely.ui.theme.GestureDefaults
 import kotlin.math.PI
 import kotlin.math.cos
+import kotlin.math.hypot
+import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
 
@@ -57,9 +65,6 @@ private val REFERENCE_WIDTH = 400.dp
 /** Large forms in every style: a light wash of the scheme colour. */
 private const val WASH_ALPHA = 0.07f
 
-/** Small forms that stand out: the primary colour, stronger. */
-private const val ACCENT_ALPHA = 0.3f
-
 /**
  * The slowly moving background behind the home screen in the chosen [style]. It moves only while its
  * screen is resumed, and stays still when the system turns animations off.
@@ -67,9 +72,18 @@ private const val ACCENT_ALPHA = 0.3f
  * Every style is built from [DriftLayer]s: each form rasterises once into a texture, and a frame only
  * moves, turns and scales those textures. That costs the GPU next to nothing, so it runs at the display's
  * full rate; redrawing the forms every frame cost 9-13 ms a frame and had to be held to 30 Hz.
+ *
+ * The rest is for Shapes, which is placed around the content in front: [layout] is that content once
+ * measured (home's by default), [scrolled] how many px it has scrolled, and [preview] draws home's cards too.
  */
 @Composable
-fun HomeBackdrop(style: HomeBackdropStyle, modifier: Modifier = Modifier) {
+internal fun HomeBackdrop(
+    style: HomeBackdropStyle,
+    modifier: Modifier = Modifier,
+    layout: () -> HomeLayout? = { HomeLayoutRecorder.latestHome },
+    preview: Boolean = false,
+    scrolled: () -> Int = { 0 }
+) {
     if (style == HomeBackdropStyle.Off) return
     val seconds = rememberAmbientSeconds()
     val scheme = MaterialTheme.colorScheme
@@ -81,7 +95,14 @@ fun HomeBackdrop(style: HomeBackdropStyle, modifier: Modifier = Modifier) {
             seconds = seconds
         )
         when (style) {
-            HomeBackdropStyle.Shapes -> DriftingShapes(stage, scheme)
+            HomeBackdropStyle.Shapes -> {
+                val content = layout()
+                    ?: if (preview) typicalHomeLayout(constraints.maxWidth, constraints.maxHeight) else null
+                if (content != null) {
+                    EdgeShapes(stage, content, scheme, scrolled)
+                    if (preview) PreviewCards(stage, content, scheme)
+                }
+            }
             HomeBackdropStyle.Aurora -> AuroraGlows(stage, scheme)
             HomeBackdropStyle.Waves -> Swells(stage, scheme)
             HomeBackdropStyle.Off -> Unit
@@ -90,7 +111,7 @@ fun HomeBackdrop(style: HomeBackdropStyle, modifier: Modifier = Modifier) {
 }
 
 /** The box a backdrop fills, in px; [unit] is px per design dp; [t] runs one [LOOP_SECONDS] cycle per 2π. */
-private class Stage(val width: Float, val height: Float, val unit: Float, private val seconds: State<Double>) {
+private class Stage(val width: Float, val height: Float, val unit: Float, val seconds: State<Double>) {
     val t: Double get() = seconds.value * TAU / LOOP_SECONDS
 }
 
@@ -104,8 +125,9 @@ private fun rememberAmbientSeconds(): State<Double> {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val seconds = remember { mutableDoubleStateOf(System.nanoTime() / 1e9) }
     LaunchedEffect(lifecycle) {
-        if (GestureDefaults.reducedMotion(context)) return@LaunchedEffect
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            // Asked on every resume: the setting may have changed while the screen was away.
+            if (GestureDefaults.reducedMotion(context)) return@repeatOnLifecycle
             while (true) seconds.doubleValue = withFrameNanos { it } / 1e9
         }
     }
@@ -151,62 +173,130 @@ private fun DriftLayer(
     )
 }
 
-/** A shape on its own orbit, after Mornye's rewind backdrop; positions are Flutter-style alignments. */
-private class DriftingShape(
-    val polygon: RoundedPolygon,
-    val sizeDp: Float,
-    val alignX: Float,
-    val alignY: Float,
-    val orbitXDp: Float,
-    val orbitYDp: Float,
-    val speed: Double,
-    val spin: Double,
-    val accent: Boolean
-)
+/** The shapes of [placeHomeShapes], in its order: round enough to turn in place, different enough to tell apart. */
+internal val HOME_SHAPES = listOf(MaterialShapes.Cookie12Sided, MaterialShapes.Cookie9Sided)
 
-private val DRIFTING_SHAPES = listOf(
-    DriftingShape(MaterialShapes.SoftBurst, 340f, 1.6f, -1.1f, 18f, 14f, 1.0, 0.25, accent = false),
-    DriftingShape(MaterialShapes.Cookie12Sided, 260f, -1.7f, 1.15f, 14f, 20f, 1.3, -0.2, accent = false),
-    DriftingShape(MaterialShapes.Cookie9Sided, 96f, 0.95f, 0.72f, 10f, 16f, 2.0, 0.6, accent = true),
-    DriftingShape(MaterialShapes.SoftBurst, 56f, -0.85f, -0.55f, 12f, 8f, 1.7, -0.8, accent = true)
-)
+/** Seconds for a full turn of each shape; the second turns back, so the two read as separate layers. */
+private val HOME_SHAPE_TURN_SECONDS = listOf(75.0, -90.0)
 
 /** A margin round each shape keeps its tips off the texture's edge, which is not antialiased once turned. */
 private const val SHAPE_MARGIN = 0.02f
 
-/** Mornye's rewind shapes: each drifts round its orbit, turns slowly and breathes 5 %. */
+/** Scales the polygon, whose width is about 1, so that the circle its tips turn in is 1 wide. */
+internal fun RoundedPolygon.turningScale(): Float {
+    val bounds = calculateMaxBounds()
+    return 1 / (bounds[2] - bounds[0])
+}
+
+/**
+ * Large cookies cropped by the screen's edges, where [placeHomeShapes] puts them for [layout]; each turns
+ * slowly in place. A stage of another size (a settings preview) shows the same scene scaled to fit.
+ * [scrolled] px of home scrolling moves them with the cards.
+ */
 @Composable
-private fun DriftingShapes(stage: Stage, scheme: ColorScheme) {
-    DRIFTING_SHAPES.forEach { shape ->
-        val path = remember(shape) { shape.polygon.toPath().asComposePath() }
-        val color = scheme.primary.copy(alpha = if (shape.accent) ACCENT_ALPHA else WASH_ALPHA)
-        val side = shape.sizeDp * stage.unit
-        val box = side * (1 + 2 * SHAPE_MARGIN)
+private fun EdgeShapes(stage: Stage, layout: HomeLayout, scheme: ColorScheme, scrolled: () -> Int) {
+    val placed = remember(layout) { placeHomeShapes(layout) }
+    val color = remember(scheme) { homeShapeTint(scheme) }
+    val zoom = stage.zoomOf(layout)
+    val origin = stage.originOf(layout)
+    placed.forEachIndexed { index, shape ->
+        val polygon = HOME_SHAPES[index]
+        val path = remember(polygon) { polygon.toPath().asComposePath() }
+        val box = shape.size * zoom * (1 + 2 * SHAPE_MARGIN)
         DriftLayer(
             width = box,
             height = box,
-            // The large washes are faint enough for half size; the accents keep a crisp edge.
-            resolution = if (shape.accent) 1f else 0.5f,
+            resolution = 1f,
             motion = {
-                val t = stage.t
+                val turns = stage.seconds.value / HOME_SHAPE_TURN_SECONDS[index]
                 Placement(
-                    centerX = (shape.alignX + 1) / 2 * (stage.width - side) + side / 2 +
-                        (sin(t * shape.speed) * shape.orbitXDp * stage.unit).toFloat(),
-                    centerY = (shape.alignY + 1) / 2 * (stage.height - side) + side / 2 +
-                        (cos(t * shape.speed) * shape.orbitYDp * stage.unit).toFloat(),
-                    degrees = Math.toDegrees((t * shape.spin) % TAU).toFloat(),
-                    scale = (1 + 0.05 * sin(t * shape.speed * 2)).toFloat()
+                    centerX = origin.x + shape.center.x * zoom,
+                    centerY = origin.y + shape.center.y * zoom - scrolled(),
+                    degrees = shape.degrees + (turns % 1 * 360).toFloat()
                 )
             }
         ) {
-            val margin = side * SHAPE_MARGIN
-            // The polygon is normalised to a unit square; this makes it [side] wide.
-            translate(margin, margin) {
+            val side = shape.size * zoom * polygon.turningScale()
+            translate(box / 2 - polygon.centerX * side, box / 2 - polygon.centerY * side) {
                 scale(side, side, pivot = Offset.Zero) { drawPath(path, color) }
             }
         }
     }
 }
+
+/** Scales [layout]'s screen to fit into the stage; 1 on the screen itself. */
+private fun Stage.zoomOf(layout: HomeLayout) = min(width / layout.screen.width, height / layout.screen.height)
+
+/** Where [layout]'s top left corner falls when it is centred in the stage. */
+private fun Stage.originOf(layout: HomeLayout) =
+    Offset(width - layout.screen.width * zoomOf(layout), height - layout.screen.height * zoomOf(layout)) / 2f
+
+/** Home's cards and pill as plain blocks, so a preview shows what the shapes sit around. */
+@Composable
+private fun PreviewCards(stage: Stage, layout: HomeLayout, scheme: ColorScheme) {
+    Canvas(Modifier.fillMaxSize()) {
+        val zoom = stage.zoomOf(layout)
+        val origin = stage.originOf(layout)
+        fun block(bounds: Rect, color: Color, roundness: Float) = drawRoundRect(
+            color = color,
+            topLeft = origin + bounds.topLeft * zoom,
+            size = bounds.size * zoom,
+            cornerRadius = CornerRadius(bounds.height * zoom * roundness)
+        )
+        layout.cards.forEach { block(it, scheme.surfaceContainer, PREVIEW_CARD_ROUNDNESS) }
+        block(layout.pill, homePillColor(scheme), roundness = 0.5f)
+    }
+}
+
+/** A home card's corner radius as a share of its height. */
+private const val PREVIEW_CARD_ROUNDNESS = 0.32f
+
+/**
+ * The primary container at the highest alpha that still stays quiet. Dark themes take 18 %. On light ones that
+ * is next to nothing, because the container is almost as light as the background, so they may take more.
+ * Monochrome's container is far off its background and Emerald's light one far more vivid than the others', so
+ * the step off the background is capped too.
+ */
+internal fun homeShapeTint(scheme: ColorScheme): Color {
+    val dark = scheme.background.luminance() < 0.5f
+    var quiet = 0f
+    var loud = if (dark) DARK_SHAPE_ALPHA else LIGHT_SHAPE_ALPHA
+    if (!isLoud(scheme, loud, dark)) return scheme.primaryContainer.copy(alpha = loud)
+    repeat(TINT_BISECTIONS) {
+        val alpha = (quiet + loud) / 2
+        if (isLoud(scheme, alpha, dark)) loud = alpha else quiet = alpha
+    }
+    return scheme.primaryContainer.copy(alpha = quiet)
+}
+
+private fun isLoud(scheme: ColorScheme, alpha: Float, dark: Boolean): Boolean {
+    val background = scheme.background
+    val shape = scheme.primaryContainer.copy(alpha = alpha).compositeOver(background)
+    val lighter = max(shape.luminance(), background.luminance())
+    val darker = min(shape.luminance(), background.luminance())
+    // Oklab exaggerates steps near black, so on dark themes the contrast alone decides.
+    return (lighter + CONTRAST_FLARE) / (darker + CONTRAST_FLARE) > MOST_SHAPE_CONTRAST ||
+        !dark && oklabStep(shape, background) > MOST_SHAPE_STEP
+}
+
+internal fun oklabStep(a: Color, b: Color): Float {
+    val (lightA, greenRedA, blueYellowA) = a.convert(ColorSpaces.Oklab)
+    val (lightB, greenRedB, blueYellowB) = b.convert(ColorSpaces.Oklab)
+    return Offset(hypot(lightA - lightB, greenRedA - greenRedB), blueYellowA - blueYellowB).getDistance()
+}
+
+/** The extracts pill's fill: it lies on the bottom shape, which can be as light as the cards, so it is a step off them. */
+internal fun homePillColor(scheme: ColorScheme): Color =
+    scheme.onSurface.copy(alpha = 0.04f).compositeOver(scheme.surfaceContainer)
+
+private const val DARK_SHAPE_ALPHA = 0.18f
+private const val LIGHT_SHAPE_ALPHA = 0.4f
+private const val MOST_SHAPE_CONTRAST = 1.08f
+private const val MOST_SHAPE_STEP = 0.03f
+private const val TINT_BISECTIONS = 12
+
+/** The constant of the WCAG contrast ratio. */
+private const val CONTRAST_FLARE = 0.05f
 
 /** A glow of [radius] stage widths whose centre follows [x], [y] (fractions of the stage) over t. */
 private class Glow(

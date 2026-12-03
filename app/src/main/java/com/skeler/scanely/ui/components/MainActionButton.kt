@@ -87,6 +87,7 @@ fun MainActionButton(
 fun HistoryPillButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    containerColor: Color = MaterialTheme.colorScheme.surfaceContainer,
     border: BorderStroke? = null
 ) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -95,7 +96,7 @@ fun HistoryPillButton(
         onClick = onClick,
         modifier = modifier.pressScale(interactionSource),
         shape = CircleShape,
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        color = containerColor,
         border = border,
         interactionSource = interactionSource
     ) {
