@@ -84,3 +84,6 @@ Copyright 2026 Azyrn.
 Licensed under the [Apache License 2.0](LICENSE). See [NOTICE](NOTICE) for the third-party components
 and their licences. The Scanly name and logo are not covered by the licence and may not be used for
 other apps.
+
+Reusing the PDF tools? The licence lets you, as long as you keep the copyright header in each file, mark the
+files you changed, and ship a copy of the licence and the credits in NOTICE: "PDF tools by Azyrn (skeler)".

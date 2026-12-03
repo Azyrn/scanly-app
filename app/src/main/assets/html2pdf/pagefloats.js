@@ -1,3 +1,9 @@
+/*
+ * Scanly PDF tools, by Azyrn (skeler): https://github.com/Azyrn/scanly-app
+ * Copyright 2026 Azyrn (skeler)
+ * SPDX-License-Identifier: Apache-2.0
+ * Copies and modified versions must keep this notice and the credit in NOTICE (Apache-2.0, section 4).
+ */
 // Page-side placement that Blink drops: `float: top | bottom` (GCPM page floats), `float: inside |
 // outside`, `margin-inside | margin-outside` and `text-align: inside | outside`. Each element, in
 // document order, is measured onto its page (measure.js, loaded before this script); the first

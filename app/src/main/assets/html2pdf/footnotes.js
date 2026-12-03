@@ -1,3 +1,9 @@
+/*
+ * Scanly PDF tools, by Azyrn (skeler): https://github.com/Azyrn/scanly-app
+ * Copyright 2026 Azyrn (skeler)
+ * SPDX-License-Identifier: Apache-2.0
+ * Copies and modified versions must keep this notice and the credit in NOTICE (Apache-2.0, section 4).
+ */
 // CSS GCPM footnotes (`float: footnote`), which Blink doesn't implement: it prints the note inline.
 // Each note is replaced by a call (a superscript number) and moved, with its number, into a footnote
 // area at the foot of the page its call lands on, followed by a forced page break.

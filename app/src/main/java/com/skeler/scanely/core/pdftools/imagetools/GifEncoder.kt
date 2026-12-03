@@ -1,3 +1,9 @@
+/*
+ * Scanly PDF tools, by Azyrn (skeler): https://github.com/Azyrn/scanly-app
+ * Copyright 2026 Azyrn (skeler)
+ * SPDX-License-Identifier: Apache-2.0
+ * Copies and modified versions must keep this notice and the credit in NOTICE (Apache-2.0, section 4).
+ */
 package com.skeler.scanely.core.pdftools.imagetools
 
 import java.io.OutputStream

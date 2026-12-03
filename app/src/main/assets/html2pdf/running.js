@@ -1,3 +1,9 @@
+/*
+ * Scanly PDF tools, by Azyrn (skeler): https://github.com/Azyrn/scanly-app
+ * Copyright 2026 Azyrn (skeler)
+ * SPDX-License-Identifier: Apache-2.0
+ * Copies and modified versions must keep this notice and the credit in NOTICE (Apache-2.0, section 4).
+ */
 // CSS GCPM running elements (`position: running(name)`): each one is copied, with the computed
 // print styles of its root and the document's counters as they stand at it (so counter(chapter)
 // inside the copy reads as it did in place), then taken out of the flow. RunningElements.kt puts

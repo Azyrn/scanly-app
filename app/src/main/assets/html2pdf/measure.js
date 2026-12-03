@@ -1,3 +1,9 @@
+/*
+ * Scanly PDF tools, by Azyrn (skeler): https://github.com/Azyrn/scanly-app
+ * Copyright 2026 Azyrn (skeler)
+ * SPDX-License-Identifier: Apache-2.0
+ * Copies and modified versions must keep this notice and the credit in NOTICE (Apache-2.0, section 4).
+ */
 // Where pages break, measured with Blink's own fragmentation: while measuring, the body's content
 // sits in a multi-column box one page tall (width W, height H in CSS px), so each column is a page
 // and forced page breaks become column breaks. Used by footnotes.js and pagefloats.js, which move

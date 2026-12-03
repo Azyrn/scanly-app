@@ -1,3 +1,9 @@
+/*
+ * Scanly PDF tools, by Azyrn (skeler): https://github.com/Azyrn/scanly-app
+ * Copyright 2026 Azyrn (skeler)
+ * SPDX-License-Identifier: Apache-2.0
+ * Copies and modified versions must keep this notice and the credit in NOTICE (Apache-2.0, section 4).
+ */
 // CSS GCPM generated cross-reference text, which Blink drops whole: target-counter(attr(x), page),
 // target-text(attr(x)) and leader() in ::before/::after content. Defines window.__scanlyXref:
 //   insert(opts)  adds the text as real spans (page numbers as a placeholder) and an out-of-flow

@@ -1,3 +1,9 @@
+/*
+ * Scanly PDF tools, by Azyrn (skeler): https://github.com/Azyrn/scanly-app
+ * Copyright 2026 Azyrn (skeler)
+ * SPDX-License-Identifier: Apache-2.0
+ * Copies and modified versions must keep this notice and the credit in NOTICE (Apache-2.0, section 4).
+ */
 // The parts of pdfium's public C API that io.legere:pdfiumandroid doesn't expose: per-character
 // font name, flags, weight, fill colour and text matrix, and rendering a page with its text
 // removed. The functions are looked up in the libpdfium.so that the wrapper already ships and has
