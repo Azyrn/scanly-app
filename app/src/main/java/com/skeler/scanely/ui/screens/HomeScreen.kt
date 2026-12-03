@@ -80,7 +80,6 @@ import com.skeler.scanely.core.ai.AiMode
 import com.skeler.scanely.core.ai.showsAiScanCard
 import com.skeler.scanely.core.common.LocalDarkMode
 import com.skeler.scanely.core.common.LocalSettings
-import com.skeler.scanely.core.common.UriNames
 import com.skeler.scanely.core.update.PlayUpdate
 import com.skeler.scanely.core.update.PlayUpdateState
 import com.skeler.scanely.core.update.rememberPlayUpdate
@@ -100,6 +99,7 @@ import com.skeler.scanely.ui.components.PaywallSheet
 import com.skeler.scanely.ui.components.SignInRequiredSheet
 import com.skeler.scanely.ui.components.UpdateNotesSheet
 import com.skeler.scanely.ui.components.homePillColor
+import com.skeler.scanely.ui.components.rememberDisplayName
 import com.skeler.scanely.ui.components.rememberMultiDocumentPicker
 import com.skeler.scanely.ui.components.rememberMultiGalleryPicker
 import com.skeler.scanely.ui.theme.harmonizedWith
@@ -593,7 +593,7 @@ fun HomeScreen() {
 
     pendingPageRange?.let { pending ->
         PageRangeDialog(
-            fileName = UriNames.displayName(context, pending.uri) ?: stringResource(R.string.scr_home_this_pdf),
+            fileName = rememberDisplayName(pending.uri) ?: stringResource(R.string.scr_home_this_pdf),
             totalPages = pending.pageCount,
             onConfirm = { range ->
                 pendingPageRange = null

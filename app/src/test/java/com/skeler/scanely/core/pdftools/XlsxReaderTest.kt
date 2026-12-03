@@ -279,6 +279,28 @@ class XlsxReaderTest {
     }
 
     @Test
+    fun tooManyPartsIsRefusedAndEveryRejectionClosesTheZip() {
+        val file = File(dir, "many.xlsx")
+        ZipOutputStream(file.outputStream()).use { out ->
+            repeat(20_001) { out.putNextEntry(java.util.zip.ZipEntry("p/$it")); out.closeEntry() }
+        }
+        repeat(5) {
+            try {
+                XlsxReader.open(file).close()
+                fail("expected XlsxTooLargeException")
+            } catch (expected: XlsxTooLargeException) {
+                // Linux: no descriptor of this process still points at the rejected file.
+                assertEquals(0, openDescriptorsOf(file))
+            }
+        }
+    }
+
+    private fun openDescriptorsOf(file: File): Int =
+        File("/proc/self/fd").listFiles().orEmpty().count { fd ->
+            runCatching { Files.readSymbolicLink(fd.toPath()).toString() == file.canonicalPath }.getOrDefault(false)
+        }
+
+    @Test
     fun zipWithoutAWorkbookIsMalformed() {
         val file = zip("empty.xlsx", mapOf("hello.txt" to "hi"))
         assertMalformed { open(file).close() }

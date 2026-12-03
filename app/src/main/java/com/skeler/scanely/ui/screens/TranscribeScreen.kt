@@ -148,7 +148,7 @@ fun TranscribeScreen() {
     val permissions = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { _ ->
-        micDenied = !hasMic() || !viewModel.startRecording()
+        if (!hasMic()) micDenied = true else viewModel.startRecording { started -> micDenied = !started }
     }
 
     fun record() {
@@ -163,7 +163,7 @@ fun TranscribeScreen() {
             }
         }
         if (wanted.isEmpty()) {
-            micDenied = !viewModel.startRecording()
+            viewModel.startRecording { started -> micDenied = !started }
         } else {
             permissions.launch(wanted.toTypedArray())
         }
@@ -212,7 +212,7 @@ fun TranscribeScreen() {
                                 ?: AudioRecorder.State.Recording(0, false, 0f),
                             maxMinutes = state.maxAudioMinutes,
                             onTogglePause = viewModel::togglePause,
-                            onStop = viewModel::stopRecording,
+                            onStop = { viewModel.stopRecording() },
                             onDiscard = viewModel::discardRecording
                         )
                         Panel.WORKING -> WorkingPanel(

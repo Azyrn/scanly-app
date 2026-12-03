@@ -200,19 +200,30 @@ class SignatureExtractor @Inject constructor() {
         }
     }
 
-    private companion object {
-        const val MAX_EDGE = 1400
-        const val MIN_EDGE = 24
+    companion object {
+        internal const val MAX_EDGE = 1400
+
+        /**
+         * The largest power-of-two subsample of a [width]×[height] image whose longest edge stays at
+         * least [MAX_EDGE]; 1 for images already that small or of unknown size.
+         */
+        internal fun sampleSizeFor(width: Int, height: Int): Int {
+            val longest = maxOf(width, height)
+            var sample = 1
+            while (longest / (sample * 2) >= MAX_EDGE) sample *= 2
+            return sample
+        }
+        private const val MIN_EDGE = 24
 
         /** How far below the local paper level a pixel must sit before it reads as ink at all. */
-        const val INK_BIAS = 12
+        private const val INK_BIAS = 12
 
         /** Luminance span mapped onto 0..255 alpha; wider gives softer stroke edges. */
-        const val INK_RAMP = 48
-        const val SPECKLE_ALPHA = 40
-        const val CORE_INK_ALPHA = 180
-        const val MIN_BLOB_PIXELS = 24
-        const val CROP_PAD = 0.04f
+        private const val INK_RAMP = 48
+        private const val SPECKLE_ALPHA = 40
+        private const val CORE_INK_ALPHA = 180
+        private const val MIN_BLOB_PIXELS = 24
+        private const val CROP_PAD = 0.04f
     }
 }
 

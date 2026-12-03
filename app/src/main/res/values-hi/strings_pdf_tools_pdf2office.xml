@@ -12,6 +12,10 @@
         <item quantity="one">%d स्कैन किया गया पेज तस्वीर के रूप में जोड़ा गया।</item>
         <item quantity="other">%d स्कैन किए गए पेज तस्वीरों के रूप में जोड़े गए।</item>
     </plurals>
+    <plurals name="pdf2office_scanned_searchable">
+        <item quantity="one">%d स्कैन पेज तस्वीर ही रहा; उसका टेक्स्ट पढ़ा गया, ताकि उसे खोजा और कॉपी किया जा सके।</item>
+        <item quantity="other">%d स्कैन पेज तस्वीरें ही रहे; उनका टेक्स्ट पढ़ा गया, ताकि उसे खोजा और कॉपी किया जा सके।</item>
+    </plurals>
     <plurals name="pdf2office_dense_pages">
         <item quantity="one">बहुत घना %d पेज सादी लाइनों के रूप में बदला गया।</item>
         <item quantity="other">बहुत घने %d पेज सादी लाइनों के रूप में बदले गए।</item>

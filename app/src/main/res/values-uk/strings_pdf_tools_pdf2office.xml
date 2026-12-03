@@ -18,6 +18,12 @@
         <item quantity="many">%d відсканованих сторінок додано як зображення.</item>
         <item quantity="other">%d відскановані сторінки додано як зображення.</item>
     </plurals>
+    <plurals name="pdf2office_scanned_searchable">
+        <item quantity="one">%d відскановану сторінку збережено картинкою з текстом для пошуку й копіювання.</item>
+        <item quantity="few">%d відскановані сторінки збережено картинками з текстом для пошуку й копіювання.</item>
+        <item quantity="many">%d відсканованих сторінок збережено картинками з текстом для пошуку й копіювання.</item>
+        <item quantity="other">%d відсканованої сторінки збережено картинками з текстом для пошуку й копіювання.</item>
+    </plurals>
     <plurals name="pdf2office_dense_pages">
         <item quantity="one">%d щільну сторінку перетворено у рядки.</item>
         <item quantity="few">%d щільні сторінки перетворено у рядки.</item>

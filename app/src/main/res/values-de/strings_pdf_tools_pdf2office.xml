@@ -16,6 +16,10 @@
         <item quantity="one">%d gescannte Seite wurde als Bild eingefügt.</item>
         <item quantity="other">%d gescannte Seiten wurden als Bilder eingefügt.</item>
     </plurals>
+    <plurals name="pdf2office_scanned_searchable">
+        <item quantity="one">%d gescannte Seite bleibt ein Bild; ihr Text ist gelesen, durchsuchbar und kopierbar.</item>
+        <item quantity="other">%d gescannte Seiten bleiben Bilder; ihr Text ist gelesen, durchsuchbar und kopierbar.</item>
+    </plurals>
     <plurals name="pdf2office_dense_pages">
         <item quantity="one">%d sehr dichte Seite als Zeilen umgewandelt.</item>
         <item quantity="other">%d sehr dichte Seiten als Zeilen umgewandelt.</item>

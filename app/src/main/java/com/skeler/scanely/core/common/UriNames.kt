@@ -3,8 +3,13 @@ package com.skeler.scanely.core.common
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 object UriNames {
+
+    suspend fun displayNameOffMain(context: Context, uri: Uri): String? =
+        withContext(Dispatchers.IO) { displayName(context, uri) }
 
     fun displayName(context: Context, uri: Uri): String? = runCatching {
         context.contentResolver.query(

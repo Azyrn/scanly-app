@@ -12,8 +12,7 @@
     <!-- Result notes -->
     <string name="pdf2office_simplified_word">Layout was simplified: text, headings, lists and tables are editable, but fonts, columns, drawings and pictures were not carried over.</string>
     <string name="pdf2office_simplified_powerpoint">Layout was simplified: text is editable where it was on the page, but fonts, drawings and pictures were not carried over.</string>
-    <!-- English only until the end-of-project translation pass (user decision 2026-10-28) -->
-    <plurals name="pdf2office_scanned_searchable" tools:ignore="MissingTranslation">
+    <plurals name="pdf2office_scanned_searchable">
         <item quantity="one">%d scanned page was kept as a picture, with its text read so you can search and copy it.</item>
         <item quantity="other">%d scanned pages were kept as pictures, with their text read so you can search and copy it.</item>
     </plurals>

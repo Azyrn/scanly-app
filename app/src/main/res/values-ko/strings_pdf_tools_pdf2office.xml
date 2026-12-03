@@ -11,6 +11,9 @@
     <plurals name="pdf2office_scanned_as_images">
         <item quantity="other">스캔한 페이지 %d개는 이미지로 추가됐어요.</item>
     </plurals>
+    <plurals name="pdf2office_scanned_searchable">
+        <item quantity="other">스캔한 페이지 %d개는 이미지로 두고, 텍스트를 읽어 검색하고 복사할 수 있게 했어요.</item>
+    </plurals>
     <plurals name="pdf2office_dense_pages">
         <item quantity="other">아주 빽빽한 페이지 %d개는 일반 줄로 변환됐어요.</item>
     </plurals>

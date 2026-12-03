@@ -49,6 +49,8 @@ import com.skeler.scanely.ui.components.ExportContent
 import com.skeler.scanely.ui.components.ExportMenu
 import com.skeler.scanely.ui.components.SaveIcon
 import com.skeler.scanely.ui.components.TEXT_EXPORT_FORMATS
+import com.skeler.scanely.ui.components.TextExportFormat
+import com.skeler.scanely.ui.components.rememberBackgroundValue
 import com.skeler.scanely.ui.components.rememberTextExporter
 import com.skeler.scanely.ui.components.unavailableFormats
 
@@ -66,7 +68,7 @@ fun TextComposeScreen() {
 
     // What you typed is what you get: this screen has no Markdown view.
     val preview = remember(text) { ExportContent(text) }
-    val disabledFormats = remember(preview) { unavailableFormats(preview) }
+    val disabledFormats = rememberBackgroundValue(preview, setOf(TextExportFormat.CSV)) { unavailableFormats(preview) }
 
     val counts = remember(text) {
         val words = text.trim().split(Regex("\\s+")).count { it.isNotBlank() }

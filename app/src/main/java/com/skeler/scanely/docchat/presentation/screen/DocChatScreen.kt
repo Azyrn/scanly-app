@@ -62,6 +62,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -77,6 +78,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.skeler.scanely.R
+import com.skeler.scanely.core.text.MdBlock
 import com.skeler.scanely.docchat.data.AgentLog
 import com.skeler.scanely.docchat.data.AiTextBody
 import com.skeler.scanely.docchat.data.AskAnswer
@@ -567,6 +569,7 @@ private fun MessageList(
     bottomInset: Dp = 0.dp
 ) {
     val listState = rememberLazyListState()
+    val parsedReplies = rememberParsedReplies(content.messages)
     val scope = rememberCoroutineScope()
     // Finished replies whose log is unfolded.
     var openLogs by rememberSaveable { mutableStateOf(listOf<String>()) }
@@ -584,23 +587,31 @@ private fun MessageList(
             // Full height, so messages scroll on behind the translucent composer instead of stopping at a
             // band of background above it (the user's call, 2026-11-24, reversing ce12cac).
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = bottomInset + 12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(LIST_GAP),
             modifier = Modifier.fillMaxSize()
         ) {
             val newestId = content.messages.lastOrNull()?.id
             content.messages.asReversed().forEach { message ->
+                val designId = (message.body as? FileBody)?.designId
+                val context = ReplyContext(
+                    isLatest = message.id == newestId,
+                    isRevisionTarget = designId != null && designId == content.revisionId,
+                    canRevise = content.canRevise,
+                    chatIsWorking = content.working,
+                    hasThumbnail = designId in content.thumbnails
+                )
+                val text = message.body as? AiTextBody
+                val reply = parsedReplies[message.id]?.takeIf { text != null && it.text == text.text }
+                // A long reply's blocks are items of their own, so only those on screen are composed.
+                val split = text != null && reply != null && reply.blocks.size > SPLIT_REPLY_BLOCKS
+                if (split) splitReplyItems(message.id, text, reply, context, actions)
                 item(key = message.id, contentType = message.contentType()) {
-                    val designId = (message.body as? FileBody)?.designId
                     MessageRow(
                         message = message,
                         isLive = message.id in content.active,
-                        context = ReplyContext(
-                            isLatest = message.id == newestId,
-                            isRevisionTarget = designId != null && designId == content.revisionId,
-                            canRevise = content.canRevise,
-                            chatIsWorking = content.working,
-                            hasThumbnail = designId in content.thumbnails
-                        ),
+                        context = context,
+                        reply = reply,
+                        split = split,
                         actions = actions,
                         // No placement animation: when the keyboard opens the list shrinks, and animating
                         // every message to its new place first draws them below the list (a blank frame,
@@ -636,6 +647,43 @@ private fun MessageList(
             }
         }
     }
+}
+
+/**
+ * The blocks after a long reply's first, and its choices, as list items in the list's reversed order
+ * (the bottom first). The head item keeps the message's own key, so scrolling and animation still
+ * address the message by its id.
+ */
+private fun LazyListScope.splitReplyItems(
+    id: String,
+    body: AiTextBody,
+    reply: ParsedReply,
+    context: ReplyContext,
+    actions: ChatActions
+) {
+    if (showsChoices(body, context)) {
+        item(key = "$id/choices", contentType = "reply-choices") {
+            Box(Modifier.replyGap()) { ReplyChoices(body, context, actions) }
+        }
+    }
+    replyBlockItems(id, reply.blocks.subList(1, reply.blocks.size), firstIndex = 1)
+}
+
+/** [blocks] (the reply's blocks from [firstIndex] on) one item each, bottom first for the reversed list. */
+internal fun LazyListScope.replyBlockItems(id: String, blocks: List<MdBlock>, firstIndex: Int) {
+    items(blocks.size, key = { "$id/block/${firstIndex + blocks.lastIndex - it}" }, contentType = { "reply-block" }) {
+        MarkdownBlock(blocks[blocks.lastIndex - it], Modifier.replyText().replyGap())
+    }
+}
+
+/**
+ * A split reply's later items sit [BLOCK_GAP] below the part above, as inside one reply, not the list's
+ * [LIST_GAP]: the item reports itself that much shorter and draws that much higher.
+ */
+private fun Modifier.replyGap(): Modifier = layout { measurable, constraints ->
+    val pull = (LIST_GAP - BLOCK_GAP).roundToPx()
+    val placeable = measurable.measure(constraints)
+    layout(placeable.width, (placeable.height - pull).coerceAtLeast(0)) { placeable.place(0, -pull) }
 }
 
 @Composable
@@ -684,6 +732,11 @@ private data class ListContent(
 )
 
 private const val BOTTOM_SLOP_PX = 48
+
+internal val LIST_GAP = 12.dp
+
+/** Replies of more Markdown blocks than this compose block by block, as the list scrolls to them. */
+private const val SPLIT_REPLY_BLOCKS = 12
 
 /** The jump-to-latest button (at least a 48 dp tap target), the gap under it, and the strip the list leaves for both. */
 private val JUMP_SIZE = 48.dp

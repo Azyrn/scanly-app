@@ -210,6 +210,7 @@
     <string name="cmp_export_nothing_to_export">एक्सपोर्ट के लिए कुछ नहीं</string>
     <string name="cmp_export_no_table_data">एक्सपोर्ट के लिए टेबल डेटा नहीं</string>
     <string name="cmp_export_couldnt_save">%1$s सेव नहीं हो सका</string>
+    <string name="cmp_print_unavailable">इस फ़ोन पर प्रिंट सेवा नहीं है</string>
     <string name="cmp_doc_saved_to_downloads">%1$s, Downloads/Scanly में सेव हो गया</string>
     <string name="cmp_doc_couldnt_create">%1$s नहीं बन सका</string>
     <plurals name="cmp_doc_saved_images">

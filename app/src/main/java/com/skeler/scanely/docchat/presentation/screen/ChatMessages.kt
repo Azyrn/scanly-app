@@ -48,22 +48,22 @@ internal fun MessageRow(
     isLive: Boolean,
     context: ReplyContext,
     actions: ChatActions,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    reply: ParsedReply? = null,
+    /** The reply's later blocks and its choices are list items of their own (MessageList); draw only the head. */
+    split: Boolean = false
 ) {
     when (val body = message.body) {
         is UserBody -> UserBubble(body, modifier)
         is AiTextBody -> Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             // A log's own line ("Worked for …") is the list's item above this one (MessageList).
             if (body.log == null) FinishedThinking(message.id, body.steps)
-            AiTextBubble(body.text)
-            // Only the newest question offers its answers; an older one is history.
-            if (body.choices.isNotEmpty() && context.isLatest && !context.chatIsWorking) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    body.choices.forEach { choice ->
-                        SuggestionChip(onClick = { actions.sendChoice(choice) }, label = { Text(choice) })
-                    }
-                }
+            when {
+                split && reply != null -> MarkdownBlocks(reply.blocks.take(1), Modifier.replyText())
+                reply != null && reply.text == body.text -> MarkdownBlocks(reply.blocks, Modifier.replyText())
+                else -> AiTextBubble(body.text)
             }
+            if (!split) ReplyChoices(body, context, actions)
         }
         is WorkingBody -> WorkingReply(message.id, body, isLive, modifier)
         is FileBody, is ErrorBody -> Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -139,9 +139,26 @@ private fun AttachmentTag(icon: Painter, label: String) {
     }
 }
 
+/** Only the newest question offers its answers; an older one is history. */
+@Composable
+internal fun ReplyChoices(body: AiTextBody, context: ReplyContext, actions: ChatActions) {
+    if (showsChoices(body, context)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            body.choices.forEach { choice ->
+                SuggestionChip(onClick = { actions.sendChoice(choice) }, label = { Text(choice) })
+            }
+        }
+    }
+}
+
+internal fun showsChoices(body: AiTextBody, context: ReplyContext): Boolean =
+    body.choices.isNotEmpty() && context.isLatest && !context.chatIsWorking
+
+internal fun Modifier.replyText(): Modifier = fillMaxWidth().padding(end = 32.dp)
+
 @Composable
 internal fun AiTextBubble(text: String, modifier: Modifier = Modifier) {
-    MarkdownText(text, modifier.fillMaxWidth().padding(end = 32.dp))
+    MarkdownText(text, modifier.replyText())
 }
 
 private val BUBBLE_MAX_WIDTH = 320.dp

@@ -16,6 +16,7 @@ import com.skeler.scanely.core.transcribe.TranscriptionPrefs
 import com.skeler.scanely.core.transcribe.TranscriptionRunner
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -105,12 +106,17 @@ class TranscribeViewModel @Inject constructor(
         entitlements.refresh()
     }
 
+    /** The pick being named and probed; a newer pick, a recording or a clear cancels it. */
+    private var picking: Job? = null
+
     fun onFilePicked(uri: Uri) {
-        val title = UriNames.displayName(context, uri)?.substringBeforeLast('.')?.takeIf { it.isNotBlank() }
-            ?: context.getString(R.string.cmp_transcribe_default_title)
-        val source = TranscriptionRunner.Source.Picked(uri, title)
-        local.value = LocalState(pending = PendingAudio(source, 0, probed = false))
-        viewModelScope.launch {
+        picking?.cancel()
+        picking = viewModelScope.launch {
+            val title = UriNames.displayNameOffMain(context, uri)?.substringBeforeLast('.')
+                ?.takeIf { it.isNotBlank() }
+                ?: context.getString(R.string.cmp_transcribe_default_title)
+            val source = TranscriptionRunner.Source.Picked(uri, title)
+            local.value = LocalState(pending = PendingAudio(source, 0, probed = false))
             try {
                 val probe = preparer.probe(uri)
                 local.update {
@@ -126,23 +132,27 @@ class TranscribeViewModel @Inject constructor(
         }
     }
 
-    fun startRecording(): Boolean {
+    /** [onResult] gets false when the microphone could not be opened. */
+    fun startRecording(onResult: (Boolean) -> Unit) {
+        picking?.cancel()
         local.value = LocalState()
-        return recorder.start()
+        viewModelScope.launch { onResult(recorder.start()) }
     }
 
     fun togglePause() {
         val recording = recorder.state.value as? AudioRecorder.State.Recording ?: return
-        if (recording.paused) recorder.resume() else recorder.pause()
+        viewModelScope.launch { if (recording.paused) recorder.resume() else recorder.pause() }
     }
 
-    fun discardRecording() = recorder.discard()
+    fun discardRecording() {
+        viewModelScope.launch { recorder.discard() }
+    }
 
-    fun stopRecording() {
+    fun stopRecording() = viewModelScope.launch {
         val elapsed = (recorder.state.value as? AudioRecorder.State.Recording)?.elapsedMs ?: 0L
         val file: File = recorder.stop() ?: run {
             local.value = LocalState(pickError = context.getString(R.string.cmp_transcribe_nothing_recorded))
-            return
+            return@launch
         }
         val title = context.getString(
             R.string.cmp_transcribe_recording_title,
@@ -152,6 +162,7 @@ class TranscribeViewModel @Inject constructor(
     }
 
     fun clearPending() {
+        picking?.cancel()
         (local.value.pending?.source as? TranscriptionRunner.Source.Recorded)?.file?.delete()
         local.value = LocalState()
         runner.acknowledge()

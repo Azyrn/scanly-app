@@ -151,12 +151,8 @@ class ChatSync @Inject internal constructor(
         )
     }
 
-    private suspend fun mergeMessages(chatId: String, remote: List<RemoteMessage>) {
-        val rows = remote.mapNotNull { message ->
-            if (takesRemoteMessage(dao.message(message.id), message, chatId)) message.toEntity(chatId) else null
-        }
-        dao.upsertMessages(rows)
-    }
+    private suspend fun mergeMessages(chatId: String, remote: List<RemoteMessage>) =
+        mergeRemoteMessages(dao, chatId, remote)
 
     /** The cache is one account's. Clearing it is safe: the server holds everything that was sent. */
     private suspend fun onAccount(uid: String?) = mutex.withLock {
@@ -185,6 +181,20 @@ class ChatSync @Inject internal constructor(
         const val PUSH_DELAY_MS = 3_000L
     }
 }
+
+/** The local copies are read [MESSAGE_LOOKUP_CHUNK] ids per SELECT rather than one SELECT per message. */
+internal suspend fun mergeRemoteMessages(dao: ChatDao, chatId: String, remote: List<RemoteMessage>) {
+    val rows = remote.chunked(MESSAGE_LOOKUP_CHUNK).flatMap { chunk ->
+        val local = dao.messagesByIds(chunk.map { it.id }.distinct()).associateBy { it.id }
+        chunk.mapNotNull { message ->
+            if (takesRemoteMessage(local[message.id], message, chatId)) message.toEntity(chatId) else null
+        }
+    }
+    dao.upsertMessages(rows)
+}
+
+/** Well under SQLite's oldest bind-variable limit of 999. */
+internal const val MESSAGE_LOOKUP_CHUNK = 500
 
 /** A local edit not yet sent is kept only if it is newer; it is pushed on the next sync. */
 internal fun takesRemoteChat(local: ChatEntity?, remote: RemoteChat): Boolean =

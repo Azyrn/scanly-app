@@ -191,6 +191,7 @@
     <string name="cmp_export_nothing_to_export">내보낼 내용이 없어요</string>
     <string name="cmp_export_no_table_data">내보낼 표 데이터가 없어요</string>
     <string name="cmp_export_couldnt_save">%1$s 저장 실패</string>
+    <string name="cmp_print_unavailable">인쇄 서비스가 없습니다</string>
     <string name="cmp_doc_saved_to_downloads">%1$s 저장됨: Downloads/Scanly</string>
     <string name="cmp_doc_couldnt_create">%1$s 만들기 실패</string>
     <plurals name="cmp_doc_saved_images">

@@ -122,6 +122,7 @@ import com.skeler.scanely.core.pdfeditor.model.LineStyle
 import com.skeler.scanely.core.pdfeditor.model.OfficialFont
 import com.skeler.scanely.core.pdfeditor.model.PdfEdit
 import com.skeler.scanely.core.pdfeditor.model.ShapeKind
+import com.skeler.scanely.core.pdfeditor.signature.SignatureExtractor
 import com.skeler.scanely.navigation.Destination
 import com.skeler.scanely.navigation.LocalNavigator
 import com.skeler.scanely.ui.components.PaywallSheet
@@ -1232,9 +1233,19 @@ private fun SignatureRow(
     }
 }
 
+/**
+ * Decodes a captured signature page subsampled by a power of two that keeps its longest edge at or
+ * above [SignatureExtractor.MAX_EDGE], so the extractor's own downscale still sets the final size and
+ * ink quality while a camera-resolution page never sits in memory at full size.
+ */
 internal suspend fun decodeBitmap(context: android.content.Context, uri: Uri): Bitmap? = withContext(Dispatchers.IO) {
     runCatching {
-        context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it) }
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+        val options = BitmapFactory.Options().apply {
+            inSampleSize = SignatureExtractor.sampleSizeFor(bounds.outWidth, bounds.outHeight)
+        }
+        context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) }
     }.getOrNull()
 }
 

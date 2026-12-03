@@ -18,6 +18,12 @@
         <item quantity="many">%d отсканированных страниц добавлены как изображения.</item>
         <item quantity="other">%d отсканированных страниц добавлены как изображения.</item>
     </plurals>
+    <plurals name="pdf2office_scanned_searchable">
+        <item quantity="one">%d сканированная страница — картинка с текстом для поиска и копирования.</item>
+        <item quantity="few">%d сканированные страницы — картинки с текстом для поиска и копирования.</item>
+        <item quantity="many">%d сканированных страниц — картинки с текстом для поиска и копирования.</item>
+        <item quantity="other">%d сканированной страницы — картинки с текстом для поиска и копирования.</item>
+    </plurals>
     <plurals name="pdf2office_dense_pages">
         <item quantity="one">%d плотная страница: простые строки.</item>
         <item quantity="few">%d плотные страницы: простые строки.</item>

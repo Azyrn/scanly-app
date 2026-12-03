@@ -22,11 +22,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.core.net.toUri
 import com.skeler.scanely.R
-import com.skeler.scanely.core.common.UriNames
 import com.skeler.scanely.core.pdftools.PdfTool
 import com.skeler.scanely.core.pdftools.PdfToolKey
 import com.skeler.scanely.core.pdftools.ToolInput
@@ -41,6 +39,7 @@ import com.skeler.scanely.core.pdftools.stamp.WatermarkPlacement
 import com.skeler.scanely.core.pdftools.stamp.WatermarkRotation
 import com.skeler.scanely.core.pdftools.stamp.WatermarkSize
 import com.skeler.scanely.ui.components.OpenContent
+import com.skeler.scanely.ui.components.rememberDisplayName
 import com.skeler.scanely.ui.pdftools.OPTIONS_ROW_GAP
 import com.skeler.scanely.ui.pdftools.OptionsBody
 import com.skeler.scanely.ui.pdftools.PrimaryActionButton
@@ -116,13 +115,12 @@ class WatermarkToolSpec @Inject constructor(private val job: WatermarkJob) : Too
 
 @Composable
 private fun ImagePicker(imageUri: String?, onPicked: (String) -> Unit) {
-    val context = LocalContext.current
     val launcher = rememberLauncherForActivityResult(OpenContent()) { uri ->
         uri?.let { onPicked(it.toString()) }
     }
-    val name = remember(imageUri) {
-        imageUri?.let { UriNames.displayName(context, it.toUri()) ?: it.toUri().lastPathSegment.orEmpty() }
-    }
+    val uri = remember(imageUri) { imageUri?.toUri() }
+    val resolved = rememberDisplayName(uri)
+    val name = uri?.let { resolved ?: it.lastPathSegment.orEmpty() }
     OptionsBody(
         if (name != null) {
             stringResource(R.string.pdf_stamp_watermark_image_chosen, name)

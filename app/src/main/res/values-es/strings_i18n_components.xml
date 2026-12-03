@@ -271,6 +271,7 @@
     <string name="cmp_export_nothing_to_export">Nada que exportar</string>
     <string name="cmp_export_no_table_data">Sin datos de tabla</string>
     <string name="cmp_export_couldnt_save">No se guardó %1$s</string>
+    <string name="cmp_print_unavailable">No hay servicio de impresión</string>
 
     <!-- ui/viewmodel/DocumentScanViewModel.kt -->
     <string name="cmp_doc_saved_to_downloads">%1$s guardado en Downloads/Scanly</string>

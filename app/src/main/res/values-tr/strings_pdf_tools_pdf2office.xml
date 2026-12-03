@@ -16,6 +16,10 @@
         <item quantity="one">%d taranmış sayfa resim olarak eklendi.</item>
         <item quantity="other">%d taranmış sayfa resim olarak eklendi.</item>
     </plurals>
+    <plurals name="pdf2office_scanned_searchable">
+        <item quantity="one">%d taranmış sayfa resim olarak kaldı; metni okundu, aranabilir ve kopyalanabilir.</item>
+        <item quantity="other">%d taranmış sayfa resim olarak kaldı; metinleri okundu, aranabilir ve kopyalanabilir.</item>
+    </plurals>
     <plurals name="pdf2office_dense_pages">
         <item quantity="one">%d çok yoğun sayfa düz satırlar olarak dönüştürüldü.</item>
         <item quantity="other">%d çok yoğun sayfa düz satırlar olarak dönüştürüldü.</item>

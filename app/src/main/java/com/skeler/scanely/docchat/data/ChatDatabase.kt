@@ -155,6 +155,10 @@ interface ChatDao {
     @Query("SELECT * FROM messages WHERE id = :id")
     suspend fun message(id: String): MessageEntity?
 
+    /** Callers keep [ids] under SQLite's bind-variable limit (999 before SQLite 3.32). */
+    @Query("SELECT * FROM messages WHERE id IN (:ids)")
+    suspend fun messagesByIds(ids: List<String>): List<MessageEntity>
+
     @Query("SELECT * FROM messages WHERE kind = :kind")
     suspend fun messagesOfKind(kind: String): List<MessageEntity>
 

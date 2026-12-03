@@ -17,6 +17,11 @@
         <item quantity="many">%d páginas escaneadas se añadieron como imágenes.</item>
         <item quantity="other">%d páginas escaneadas se añadieron como imágenes.</item>
     </plurals>
+    <plurals name="pdf2office_scanned_searchable">
+        <item quantity="one">%d página escaneada quedó como imagen, con su texto leído para buscarlo y copiarlo.</item>
+        <item quantity="many">%d páginas escaneadas quedaron como imágenes, con su texto leído para buscarlo y copiarlo.</item>
+        <item quantity="other">%d páginas escaneadas quedaron como imágenes, con su texto leído para buscarlo y copiarlo.</item>
+    </plurals>
     <plurals name="pdf2office_dense_pages">
         <item quantity="one">%d página muy densa, en líneas simples.</item>
         <item quantity="many">%d páginas muy densas, en líneas simples.</item>

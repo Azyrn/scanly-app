@@ -15,6 +15,9 @@
     <plurals name="pdf2office_scanned_as_images">
         <item quantity="other">已将 %d 个扫描页面作为图片添加。</item>
     </plurals>
+    <plurals name="pdf2office_scanned_searchable">
+        <item quantity="other">%d 个扫描页面保留为图片，并已识别其中文字，可搜索和复制。</item>
+    </plurals>
     <plurals name="pdf2office_dense_pages">
         <item quantity="other">%d 个内容非常密集的页面已按普通文本行转换。</item>
     </plurals>

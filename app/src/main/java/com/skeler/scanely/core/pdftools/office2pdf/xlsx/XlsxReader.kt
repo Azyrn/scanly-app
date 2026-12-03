@@ -49,9 +49,9 @@ internal class XlsxReader private constructor(
     private lateinit var formatter: NumberFormatter
 
     init {
-        val all = zip.entries().toList()
-        if (all.size > MAX_ENTRIES) throw XlsxTooLargeException("too many parts")
-        entries = all.associateBy { it.name.trimStart('/').lowercase() }
+        // The central directory's count, before anything is allocated per entry.
+        if (zip.size() > MAX_ENTRIES) throw XlsxTooLargeException("too many parts")
+        entries = zip.entries().toList().associateBy { it.name.trimStart('/').lowercase() }
     }
 
     private fun load() {
@@ -229,15 +229,18 @@ internal class XlsxReader private constructor(
             checkCancel: () -> Unit = {},
             cursorFactory: (InputStream) -> XmlCursor = ::PullXmlCursor
         ): XlsxReader {
-            val reader = XlsxReader(ZipFile(file), cursorFactory, checkCancel)
+            val zip = ZipFile(file)
+            var reader: XlsxReader? = null
             var loaded = false
             try {
+                reader = XlsxReader(zip, cursorFactory, checkCancel)
                 reader.load()
                 loaded = true
             } finally {
-                if (!loaded) reader.close()
+                // The constructor can refuse the zip (too many parts) before any reader owns it.
+                if (!loaded) reader?.close() ?: runCatching { zip.close() }
             }
-            return reader
+            return checkNotNull(reader)
         }
 
         /** A relationship target, relative to the source part's folder unless it starts with '/'. */

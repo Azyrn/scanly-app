@@ -36,8 +36,12 @@ internal class DocxLayout(
     private var footnotes = Footnotes(DocxDocument(emptyList(), notes), tables)
     private val placed = FloatLayout(tables)
 
-    suspend fun render(document: DocxDocument, out: OutputStream, onProgress: (Float?) -> Unit) {
-        val pdf = PdfDocument()
+    suspend fun render(
+        document: DocxDocument,
+        out: OutputStream,
+        onProgress: (Float?) -> Unit,
+        pdf: PdfDocument = PdfDocument()
+    ) {
         try {
             paragraphs.shrinkSpaces = document.shrinkSpaces
             footnotes = Footnotes(document, tables)
@@ -45,10 +49,17 @@ internal class DocxLayout(
             val flow = PageFlow(pdf, maxPages, headers::draw) { box ->
                 footnotes.separator(box.contentWidth, box.contentHeight * IMAGE_PAGE_SHARE)
             }
+            var laidOut = false
             try {
                 renderSections(document, flow, onProgress)
+                laidOut = true
             } catch (ignored: PageLimitReached) {
                 notes.pageLimitReached = true
+                laidOut = true
+            } finally {
+                // Cancelled or failed mid-page: end the open page as it is (no notes, no further pages).
+                // Closing with a page open throws "Current page not finished!" over the real exception.
+                if (!laidOut) runCatching { flow.abandon() }
             }
             flow.close()
             pdf.writeTo(out)
@@ -416,6 +427,13 @@ internal class PageFlow(
         }
         page = null
         this.filledUp = filledUp
+    }
+
+    /** Ends the open page without drawing its footnotes or starting another, for a run that stops early. */
+    fun abandon() {
+        val open = page ?: return
+        page = null
+        pdf.finishPage(open)
     }
 
     /** A document with no content still becomes a one-page PDF rather than an unreadable empty one. */

@@ -19,8 +19,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
@@ -32,11 +37,16 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.skeler.scanely.core.text.MarkdownParser
 import com.skeler.scanely.core.text.MdBlock
+import com.skeler.scanely.docchat.data.AiTextBody
+import com.skeler.scanely.docchat.data.ChatMessage
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * An answer written in Markdown, drawn as such: the app's own parser (the one PDF and HTML export
@@ -45,10 +55,63 @@ import com.skeler.scanely.core.text.MdBlock
  */
 @Composable
 internal fun MarkdownText(text: String, modifier: Modifier = Modifier) {
-    val blocks = remember(text) { MarkdownParser.parse(text) }
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    // Measured on the test phone (debug build): 2,000 chars take ~3 ms to parse, 10,000 ~10 ms. Only a
+    // short answer is parsed here; a longer one is parsed off the main thread, holding its place with
+    // invisible, line-bounded text for the frame or two that takes, so no raw Markdown flashes.
+    val blocks = if (text.length <= SYNC_PARSE_CHARS) {
+        remember(text) { MarkdownParser.parse(text) }
+    } else {
+        produceState<List<MdBlock>?>(null, text) {
+            value = withContext(Dispatchers.Default) { MarkdownParser.parse(text) }
+        }.value
+    }
+    if (blocks == null) {
+        Text(
+            text,
+            style = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
+            maxLines = PLACEHOLDER_LINES,
+            overflow = TextOverflow.Ellipsis,
+            modifier = modifier.alpha(0f)
+        )
+    } else {
+        MarkdownBlocks(blocks, modifier)
+    }
+}
+
+@Composable
+internal fun MarkdownBlocks(blocks: List<MdBlock>, modifier: Modifier = Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(BLOCK_GAP)) {
         blocks.forEach { block -> Block(block) }
     }
+}
+
+/** A reply's text with its Markdown blocks, parsed off the main thread by [rememberParsedReplies]. */
+@Immutable
+internal class ParsedReply(val text: String, val blocks: List<MdBlock>)
+
+/**
+ * The parsed Markdown of every text reply in [messages], by message id. Parsing runs on
+ * Dispatchers.Default whenever a reply is new or its text changed; until then a reply has no entry.
+ */
+@Composable
+internal fun rememberParsedReplies(messages: List<ChatMessage>): Map<String, ParsedReply> {
+    val parsed = remember { mutableStateMapOf<String, ParsedReply>() }
+    LaunchedEffect(messages) {
+        val texts = messages.mapNotNull { m -> (m.body as? AiTextBody)?.let { m.id to it.text } }.toMap()
+        parsed.keys.retainAll(texts.keys)
+        val todo = texts.filter { (id, text) -> parsed[id]?.text != text }
+        if (todo.isEmpty()) return@LaunchedEffect
+        val done = withContext(Dispatchers.Default) {
+            todo.mapValues { (_, text) -> ParsedReply(text, MarkdownParser.parse(text)) }
+        }
+        parsed.putAll(done)
+    }
+    return parsed
+}
+
+@Composable
+internal fun MarkdownBlock(block: MdBlock, modifier: Modifier = Modifier) {
+    Box(modifier) { Block(block) }
 }
 
 @Composable
@@ -182,6 +245,9 @@ private fun inline(source: String): AnnotatedString {
 }
 
 private const val INDENT_SPACES = 2
+private const val SYNC_PARSE_CHARS = 500
+private const val PLACEHOLDER_LINES = 12
+internal val BLOCK_GAP = 8.dp
 private const val MAX_LEVEL = 3
 private val LIST_INDENT = 16.dp
 private val MARKER_WIDTH = 18.dp

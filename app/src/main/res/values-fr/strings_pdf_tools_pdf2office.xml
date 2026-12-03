@@ -17,6 +17,11 @@
         <item quantity="many">%d pages numérisées ont été ajoutées sous forme d\'images.</item>
         <item quantity="other">%d pages numérisées ont été ajoutées sous forme d\'images.</item>
     </plurals>
+    <plurals name="pdf2office_scanned_searchable">
+        <item quantity="one">%d page numérisée reste une image ; son texte a été lu pour être cherché et copié.</item>
+        <item quantity="many">%d pages numérisées restent des images ; leur texte a été lu pour être cherché et copié.</item>
+        <item quantity="other">%d pages numérisées restent des images ; leur texte a été lu pour être cherché et copié.</item>
+    </plurals>
     <plurals name="pdf2office_dense_pages">
         <item quantity="one">%d page très dense, convertie en texte brut.</item>
         <item quantity="many">%d pages très denses converties en texte brut.</item>

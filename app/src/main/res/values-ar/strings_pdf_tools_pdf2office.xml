@@ -20,6 +20,14 @@
         <item quantity="many">أُضيفت %d صفحة ممسوحة ضوئيًا كصورة.</item>
         <item quantity="other">أُضيفت %d صفحة ممسوحة ضوئيًا كصورة.</item>
     </plurals>
+    <plurals name="pdf2office_scanned_searchable">
+        <item quantity="zero">بقيت %d صفحة ممسوحة صورةً بنص قابل للبحث والنسخ.</item>
+        <item quantity="one">بقيت %d صفحة ممسوحة صورةً بنص قابل للبحث والنسخ.</item>
+        <item quantity="two">بقيت %d صفحتان ممسوحتان صورتين بنص قابل للبحث والنسخ.</item>
+        <item quantity="few">بقيت %d صفحات ممسوحة صورًا بنص قابل للبحث والنسخ.</item>
+        <item quantity="many">بقيت %d صفحة ممسوحة صورًا بنص قابل للبحث والنسخ.</item>
+        <item quantity="other">بقيت %d صفحة ممسوحة صورًا بنص قابل للبحث والنسخ.</item>
+    </plurals>
     <plurals name="pdf2office_dense_pages">
         <item quantity="zero">حُوّلت %d صفحة كثيفة جدًا كأسطر نصية بسيطة.</item>
         <item quantity="one">حُوّلت %d صفحة كثيفة جدًا كأسطر نصية بسيطة.</item>

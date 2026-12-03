@@ -253,6 +253,7 @@
     <string name="cmp_export_nothing_to_export">Aktarılacak şey yok</string>
     <string name="cmp_export_no_table_data">Aktarılacak tablo yok</string>
     <string name="cmp_export_couldnt_save">%1$s kaydedilemedi</string>
+    <string name="cmp_print_unavailable">Yazdırma hizmeti yok</string>
 
     <!-- ui/viewmodel/DocumentScanViewModel.kt -->
     <string name="cmp_doc_saved_to_downloads">%1$s kaydedildi: Downloads/Scanly</string>

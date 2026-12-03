@@ -69,6 +69,8 @@ import com.skeler.scanely.ui.components.ResultsSectionHeader
 import com.skeler.scanely.ui.components.ScanActionCard
 import com.skeler.scanely.ui.components.ScanResultSkeleton
 import com.skeler.scanely.ui.components.TEXT_EXPORT_FORMATS
+import com.skeler.scanely.ui.components.TextExportFormat
+import com.skeler.scanely.ui.components.rememberBackgroundValue
 import com.skeler.scanely.ui.components.rememberExtractedTextState
 import com.skeler.scanely.ui.components.rememberTextExporter
 import com.skeler.scanely.ui.components.unavailableFormats
@@ -102,7 +104,7 @@ fun UnifiedResultsScreen() {
             blocks = uiState.textBlocks
         )
     }
-    val disabledFormats = remember(preview) { unavailableFormats(preview) }
+    val disabledFormats = rememberBackgroundValue(preview, setOf(TextExportFormat.CSV)) { unavailableFormats(preview) }
 
     val textState = rememberExtractedTextState(visibleText)
     val onCopyExtracted = {

@@ -64,7 +64,22 @@ internal fun rendersAsMarkdown(content: ExportContent): Boolean =
             MARKDOWN_HEADING.containsMatchIn(trimmed)
     }
 
+/**
+ * The rows of the last content parsed: export availability parses them (off the main thread) and a CSV
+ * export of the same content then reuses them instead of parsing again. Any change to the content —
+ * text, Markdown flag, blocks or table source — is a different key, so it is parsed afresh.
+ */
+private object LastTableRows {
+    @Volatile
+    var entry: Pair<ExportContent, List<List<String>>>? = null
+}
+
 internal fun tableRows(content: ExportContent): List<List<String>> {
+    LastTableRows.entry?.let { (key, rows) -> if (key == content) return rows }
+    return parseTableRows(content).also { LastTableRows.entry = content to it }
+}
+
+private fun parseTableRows(content: ExportContent): List<List<String>> {
     val structured = content.tableSource
         ?.takeIf { !content.isMarkdown && it.isNotBlank() }
         ?.let { TextTables.rows(it, asMarkdown = true) }
@@ -113,17 +128,18 @@ fun rememberTextExporter(sourceUri: Uri? = null): (ExportContent, TextExportForm
             toast(context, resources.getString(R.string.cmp_export_nothing_to_export))
             return@exporter
         }
-        val rows = if (format == TextExportFormat.CSV) tableRows(content) else emptyList()
-        if (format == TextExportFormat.CSV && rows.isEmpty()) {
-            toast(context, resources.getString(R.string.cmp_export_no_table_data))
+        if (format != TextExportFormat.CSV) {
+            pending = PendingExport(content, format, emptyList(), originalName ?: FilenameSuggester.suggest(text))
             return@exporter
         }
-        pending = PendingExport(
-            content = content,
-            format = format,
-            rows = rows,
-            suggestedName = originalName ?: FilenameSuggester.suggest(text)
-        )
+        scope.launch {
+            val rows = computeForDisplay { tableRows(content) }
+            if (rows.isEmpty()) {
+                toast(context, resources.getString(R.string.cmp_export_no_table_data))
+            } else {
+                pending = PendingExport(content, format, rows, originalName ?: FilenameSuggester.suggest(text))
+            }
+        }
     }
 }
 

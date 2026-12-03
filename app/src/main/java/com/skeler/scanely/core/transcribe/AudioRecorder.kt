@@ -29,6 +29,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.UUID
 import javax.inject.Inject
@@ -60,7 +61,12 @@ class AudioRecorder @Inject constructor(
     private val _state = MutableStateFlow<State>(State.Idle)
     val state: StateFlow<State> = _state.asStateFlow()
 
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    // MediaRecorder's prepare/start/stop/release block (stop waits for the encoder to drain), so every
+    // call runs here, one at a time and in the order made: a stop tapped right after start runs after it.
+    private val serial = Dispatchers.IO.limitedParallelism(1)
+    private val scope = CoroutineScope(SupervisorJob() + serial)
+
+    @Volatile
     private var recorder: MediaRecorder? = null
     private var output: File? = null
     private var ticker: Job? = null
@@ -70,7 +76,9 @@ class AudioRecorder @Inject constructor(
     val isRecording: Boolean get() = recorder != null
 
     /** Starts recording. The caller must already hold RECORD_AUDIO. */
-    fun start(): Boolean {
+    suspend fun start(): Boolean = withContext(serial) { startNow() }
+
+    private fun startNow(): Boolean {
         if (recorder != null) return true
         val file = File(File(context.cacheDir, "transcribe").apply { mkdirs() }, "rec-${UUID.randomUUID()}.m4a")
         val created = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -106,20 +114,20 @@ class AudioRecorder @Inject constructor(
         }
     }
 
-    fun pause() {
-        val r = recorder ?: return
-        val current = _state.value as? State.Recording ?: return
-        if (current.paused) return
+    suspend fun pause(): Unit = withContext(serial) {
+        val r = recorder ?: return@withContext
+        val current = _state.value as? State.Recording ?: return@withContext
+        if (current.paused) return@withContext
         runCatching { r.pause() }.onSuccess {
             accumulatedMs += SystemClock.elapsedRealtime() - resumedAt
             _state.value = current.copy(paused = true, level = 0f)
         }
     }
 
-    fun resume() {
-        val r = recorder ?: return
-        val current = _state.value as? State.Recording ?: return
-        if (!current.paused) return
+    suspend fun resume(): Unit = withContext(serial) {
+        val r = recorder ?: return@withContext
+        val current = _state.value as? State.Recording ?: return@withContext
+        if (!current.paused) return@withContext
         runCatching { r.resume() }.onSuccess {
             resumedAt = SystemClock.elapsedRealtime()
             _state.value = current.copy(paused = false)
@@ -127,7 +135,9 @@ class AudioRecorder @Inject constructor(
     }
 
     /** Stops and returns the finished file, or null if nothing usable was captured. */
-    fun stop(): File? {
+    suspend fun stop(): File? = withContext(serial) { stopNow() }
+
+    private fun stopNow(): File? {
         val r = recorder ?: return null
         val file = output
         val finished = runCatching { r.stop() }.isSuccess
@@ -141,8 +151,8 @@ class AudioRecorder @Inject constructor(
     }
 
     /** Stops and throws the recording away. */
-    fun discard() {
-        stop()?.delete()
+    suspend fun discard() {
+        withContext(serial) { stopNow()?.delete() }
     }
 
     private fun cleanUp() {

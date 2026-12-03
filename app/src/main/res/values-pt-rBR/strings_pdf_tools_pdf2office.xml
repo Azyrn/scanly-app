@@ -17,6 +17,11 @@
         <item quantity="many">%d páginas digitalizadas foram adicionadas como imagens.</item>
         <item quantity="other">%d páginas digitalizadas foram adicionadas como imagens.</item>
     </plurals>
+    <plurals name="pdf2office_scanned_searchable">
+        <item quantity="one">%d página digitalizada ficou como imagem, com o texto lido para busca e cópia.</item>
+        <item quantity="many">%d páginas digitalizadas ficaram como imagens, com o texto lido para busca e cópia.</item>
+        <item quantity="other">%d páginas digitalizadas ficaram como imagens, com o texto lido para busca e cópia.</item>
+    </plurals>
     <plurals name="pdf2office_dense_pages">
         <item quantity="one">%d página muito densa virou linhas simples.</item>
         <item quantity="many">%d páginas muito densas viraram linhas simples.</item>
