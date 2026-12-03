@@ -1,5 +1,6 @@
 package com.skeler.scanely.navigation
 
+import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.AnimationVector
@@ -13,6 +14,8 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.ui.unit.IntOffset
+import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavController
 import kotlin.math.pow
 
 val EaseOutExpo = Easing { fraction ->
@@ -48,6 +51,30 @@ fun gallerySlideExit(): ExitTransition = slideOutHorizontally(
     animationSpec = tapSlide,
     targetOffsetX = { -axisDistance(it) }
 )
+
+/*
+ * NavHost hands AnimatedContent a new transition lambda on every composition, but AnimatedContent
+ * keeps the lambda it had when the current push began and asks it again when a back gesture
+ * retargets that push before it has settled. That old lambda still sees "no back gesture", so it
+ * answers with the push motion: the screen being left slides out to the left, stays opaque, and
+ * holds there for as long as the finger is down. The back stack is read live, so it tells the
+ * truth: in a real push the top entry is the incoming screen, and during a back gesture it is
+ * still the outgoing one.
+ */
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.isBackGestureOverPush(
+    navController: NavController
+): Boolean = initialState.id != targetState.id &&
+    navController.currentBackStackEntry?.id == initialState.id
+
+fun AnimatedContentTransitionScope<NavBackStackEntry>.pushEnter(
+    navController: NavController
+): EnterTransition =
+    if (isBackGestureOverPush(navController)) galleryPredictivePopEnter() else gallerySlideEnter()
+
+fun AnimatedContentTransitionScope<NavBackStackEntry>.pushExit(
+    navController: NavController
+): ExitTransition =
+    if (isBackGestureOverPush(navController)) galleryPredictivePopExit() else gallerySlideExit()
 
 fun galleryPopEnter(): EnterTransition = popEnter(tapSlide)
 

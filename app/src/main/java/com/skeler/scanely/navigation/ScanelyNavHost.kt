@@ -95,8 +95,8 @@ fun ScanelyNavHost(
     NavHost(
         navController = navController,
         startDestination = Destination.Home,
-        enterTransition = { gallerySlideEnter() },
-        exitTransition = { gallerySlideExit() },
+        enterTransition = { pushEnter(navController) },
+        exitTransition = { pushExit(navController) },
         popEnterTransition = { galleryPopEnter() },
         popExitTransition = { galleryPopExit() },
         predictivePopEnterTransition = { galleryPredictivePopEnter() },
