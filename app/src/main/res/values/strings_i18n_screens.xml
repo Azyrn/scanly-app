@@ -207,6 +207,7 @@
         <item quantity="other">Key terms can be up to %1$d characters.</item>
     </plurals>
     <string name="cp_connected">Connected. This endpoint is ready to save.</string>
+    <string name="cp_storage_unavailable">The endpoint could not be saved securely on this phone. Unlock the device and try again.</string>
     <string name="cp_saved">Saved. Scans will use this endpoint.</string>
     <string name="cp_removed">Endpoint removed.</string>
     <string name="ai_err_cancelled">Cancelled</string>
@@ -215,6 +216,7 @@
     <string name="ai_nothing_to_translate">Nothing to translate yet.</string>
     <string name="ai_err_no_text_batch">No text extracted from any file</string>
     <string name="ai_err_extraction_unavailable">Scanly couldn\'t load that extraction type. Try again, or turn your own endpoint off in Settings to use %1$s.</string>
+    <string name="ai_err_custom_configuration">Your custom endpoint needs to be configured again. Check the address and key in Settings, then test and save it.</string>
     <string name="ai_err_custom_needs_pro">Your own endpoint needs Pro, and your plan couldn\'t be confirmed. Try again, or turn the endpoint off in Settings to use Scanly credits.</string>
     <string name="ai_err_read_file">Failed to read file</string>
     <string name="ai_err_no_text">No text could be read from this file.</string>

@@ -15,8 +15,10 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
+import retrofit2.Invocation
 import retrofit2.Retrofit
 import java.util.concurrent.TimeUnit
 import javax.inject.Qualifier
@@ -48,6 +50,7 @@ object ChatModule {
             lazyCallFactory {
                 base.get().derive()
                     .addInterceptor(authInterceptor)
+                    .addNetworkInterceptor(ownTurnRedirects)
                     .connectTimeout(CONNECT_SECONDS, TimeUnit.SECONDS)
                     .callTimeout(CALL_SECONDS, TimeUnit.SECONDS)
                     .build()
@@ -85,6 +88,17 @@ object ChatModule {
         .addConverterFactory(ApiJson.asConverterFactory("application/json".toMediaType()))
         .build()
         .create(ChatSyncApi::class.java)
+
+    internal val ownTurnRedirects = Interceptor { chain ->
+        val request = chain.request()
+        val response = chain.proceed(request)
+        val turn = request.tag(Invocation::class.java)?.arguments()?.firstOrNull() as? AgentTurnRequest
+        if (turn?.ownModel != null && response.isRedirect) {
+            response.newBuilder().removeHeader("Location").build()
+        } else {
+            response
+        }
+    }
 
     private const val CONNECT_SECONDS = 15L
     private const val CALL_SECONDS = 60L

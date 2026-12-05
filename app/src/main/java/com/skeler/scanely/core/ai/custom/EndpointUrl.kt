@@ -1,5 +1,6 @@
 package com.skeler.scanely.core.ai.custom
 
+import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 /**
@@ -26,42 +27,43 @@ internal object EndpointUrl {
 
         // A bare host defaults to https; localhost is the one place plain http is the norm, and
         // guessing https there would fail every self-hosted setup.
+        val url = parseUrl(trimmed) ?: return null
+        return when (protocol) {
+            ProviderProtocol.OPENAI -> v1Url(url, "chat/completions")
+            ProviderProtocol.ANTHROPIC -> v1Url(url, "messages")
+            ProviderProtocol.GEMINI -> geminiUrl(url, model)
+        }.toString()
+    }
+
+    private fun parseUrl(trimmed: String): HttpUrl? {
         val scheme = if (looksLocal(trimmed)) "http" else "https"
         val absolute = if (HAS_SCHEME.containsMatchIn(trimmed)) trimmed else "$scheme://$trimmed"
         val url = absolute.toHttpUrlOrNull() ?: return null
-        if (url.host.isBlank()) return null
+        if (url.username.isNotEmpty() || url.password.isNotEmpty() || url.fragment != null) return null
 
-        return when (protocol) {
-            ProviderProtocol.OPENAI -> openAiPath(url.toString())
-            ProviderProtocol.ANTHROPIC -> anthropicPath(url.toString())
-            ProviderProtocol.GEMINI -> geminiPath(url.toString(), model)
-        }
+        return url
     }
 
-    private fun openAiPath(url: String): String = when {
-        url.endsWith(OPENAI_PATH) -> url
-        url.trimEnd('/').endsWith("/v1") -> "$url$OPENAI_PATH"
-        else -> url
+    private fun v1Url(url: HttpUrl, route: String): HttpUrl {
+        val path = url.encodedPath.trimEnd('/')
+        return if (path.endsWith("/v1")) url.newBuilder().encodedPath("$path/$route").build() else url
     }
 
-    private fun anthropicPath(url: String): String = when {
-        url.endsWith(ANTHROPIC_PATH) -> url
-        url.trimEnd('/').endsWith("/v1") -> "$url/messages"
-        else -> url
-    }
+    private val geminiSuffix = Regex("/(v1beta|v1)(?:/models(?:/[^/]+:generateContent)?)?$")
 
-    /**
-     * Gemini names the model in the path, so the model field and the URL cannot be independent.
-     * Whatever the user pastes, the model they typed is the one that gets called.
-     */
-    private fun geminiPath(url: String, model: String): String {
+    private fun geminiUrl(url: HttpUrl, model: String): HttpUrl {
         if (model.isBlank()) return url
-        val base = url.substringBefore("/v1beta").substringBefore("/v1/").trimEnd('/')
-        val existing = Regex("/(v1beta|v1)/models/[^:/]+:generateContent").find(url)
-        if (existing != null) {
-            return url.replace(existing.value, "/${existing.groupValues[1]}/models/$model:generateContent")
-        }
-        return "$base/v1beta/models/$model:generateContent"
+        val path = url.encodedPath.trimEnd('/')
+        val suffix = geminiSuffix.find(path)
+        val base = path.removeSuffix(suffix?.value.orEmpty())
+        val version = suffix?.groupValues?.get(1) ?: "v1beta"
+        return url.newBuilder().encodedPath("$base/$version/models").addPathSegment("$model:generateContent").build()
+    }
+
+    fun geminiAssistantUrl(url: HttpUrl): String {
+        val path = url.encodedPath.trimEnd('/')
+        val base = path.replace(geminiSuffix, "")
+        return url.newBuilder().encodedPath("$base/v1beta/openai/chat/completions").build().toString()
     }
 
     fun hostOf(url: String): String = url.toHttpUrlOrNull()?.host.orEmpty()
@@ -70,27 +72,23 @@ internal object EndpointUrl {
     fun looksLikeCloudflare(raw: String): Boolean =
         raw.contains("api.cloudflare.com", ignoreCase = true)
 
-    /**
-     * Loopback and RFC1918 addresses. These are the only hosts the app permits over plain http
-     * (see `network_security_config.xml`), because a self-hosted model server on your own LAN
-     * rarely has a certificate.
-     */
     fun looksLocal(raw: String): Boolean {
-        val host = raw.trim()
-            .removePrefix("http://").removePrefix("https://")
-            .substringBefore('/').substringBefore(':')
-            .lowercase()
-        if (host == "localhost" || host.endsWith(".local")) return true
+        val value = raw.trim()
+        val absolute = if (HAS_SCHEME.containsMatchIn(value)) value else "http://$value"
+        val host = absolute.toHttpUrlOrNull()?.host?.trimEnd('.') ?: return false
+        if (host == "localhost" || LOCAL_SUFFIXES.any(host::endsWith)) return true
+        if (':' in host) return host == "::" || host == "::1" || LOCAL_IPV6_PREFIXES.any(host::startsWith)
         return PRIVATE_IP.matches(host)
     }
 
-    private const val OPENAI_PATH = "/chat/completions"
-    private const val ANTHROPIC_PATH = "/messages"
     private val HAS_SCHEME = Regex("^[a-zA-Z][a-zA-Z0-9+.-]*://")
 
+    private val LOCAL_SUFFIXES = listOf(".localhost", ".local", ".internal")
+    private val LOCAL_IPV6_PREFIXES = listOf("fc", "fd", "fe8", "fe9", "fea", "feb")
     private val PRIVATE_IP = Regex(
         "^(127\\.\\d+\\.\\d+\\.\\d+" +
             "|10\\.\\d+\\.\\d+\\.\\d+" +
+            "|169\\.254\\.\\d+\\.\\d+" +
             "|192\\.168\\.\\d+\\.\\d+" +
             "|172\\.(1[6-9]|2\\d|3[01])\\.\\d+\\.\\d+)$"
     )

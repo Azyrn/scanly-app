@@ -232,6 +232,7 @@
         <item quantity="other">Терміни — до %1$d символу.</item>
     </plurals>
     <string name="cp_connected">Підключено. Можна зберегти.</string>
+    <string name="cp_storage_unavailable">Не вдалося безпечно зберегти точку на телефоні. Розблокуйте його й спробуйте знову.</string>
     <string name="cp_saved">Збережено. Скани йтимуть через неї.</string>
     <string name="cp_removed">Точку видалено.</string>
     <string name="ai_err_cancelled">Скасовано</string>
@@ -240,6 +241,7 @@
     <string name="ai_nothing_to_translate">Нічого перекладати.</string>
     <string name="ai_err_no_text_batch">Текст не витягнуто з файлів</string>
     <string name="ai_err_extraction_unavailable">Не вдалося завантажити тип витягування. Повторіть або вимкніть власну точку в налаштуваннях для %1$s.</string>
+    <string name="ai_err_custom_configuration">Налаштуйте власну точку ще раз. У налаштуваннях перевірте адресу й ключ, потім протестуйте й збережіть її.</string>
     <string name="ai_err_custom_needs_pro">Для власної точки потрібен Pro, а план не підтвердився. Повторіть або вимкніть її в налаштуваннях, щоб витрачати кредити Scanly.</string>
     <string name="ai_err_read_file">Помилка читання</string>
     <string name="ai_err_no_text">Не вдалося прочитати текст із файлу.</string>

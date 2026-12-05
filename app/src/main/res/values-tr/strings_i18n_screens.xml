@@ -206,6 +206,7 @@
         <item quantity="other">Terimler en fazla %1$d karakter olabilir.</item>
     </plurals>
     <string name="cp_connected">Bağlandı. Bu uç nokta kaydedilmeye hazır.</string>
+    <string name="cp_storage_unavailable">Uç nokta bu telefona güvenle kaydedilemedi. Cihazın kilidini açıp tekrar deneyin.</string>
     <string name="cp_saved">Kaydedildi. Taramalar bu uçta çalışır.</string>
     <string name="cp_removed">Uç nokta kaldırıldı.</string>
     <string name="ai_err_cancelled">İptal edildi</string>
@@ -214,6 +215,7 @@
     <string name="ai_nothing_to_translate">Çevrilecek bir şey yok.</string>
     <string name="ai_err_no_text_batch">Hiçbir dosyadan metin çıkmadı</string>
     <string name="ai_err_extraction_unavailable">Scanly bu çıkarma türünü yükleyemedi. Yeniden deneyin ya da %1$s için Ayarlar\'dan kendi uç noktanızı kapatın.</string>
+    <string name="ai_err_custom_configuration">Kendi uç noktanızı yeniden ayarlayın. Ayarlar’da adresi ve anahtarı kontrol edin, ardından test edip kaydedin.</string>
     <string name="ai_err_custom_needs_pro">Kendi uç noktanız Pro gerektirir ve planınız doğrulanamadı. Yeniden deneyin ya da Scanly kredisi için Ayarlar\'dan kapatın.</string>
     <string name="ai_err_read_file">Dosya okunamadı</string>
     <string name="ai_err_no_text">Bu dosyadan metin okunamadı.</string>

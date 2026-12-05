@@ -118,9 +118,13 @@ class DocChatRunner @Inject internal constructor(
         scope.launch {
             val request = repository.request(replyId) ?: return@launch
             val now = System.currentTimeMillis()
-            if (now - request.keyCreatedAt >= KEY_WINDOW_MS) {
-                repository.saveRequest(request.copy(requestKey = UUID.randomUUID().toString(), keyCreatedAt = now))
+            val failure = repository.message(replyId)?.body as? ErrorBody
+            val nextKey = failure?.ownModelRetryKey ?: if (now - request.keyCreatedAt >= KEY_WINDOW_MS) {
+                UUID.randomUUID().toString()
+            } else {
+                null
             }
+            if (nextKey != null) repository.saveRequest(request.copy(requestKey = nextKey, keyCreatedAt = now))
             repository.update(replyId, WorkingBody(startedAt = now))
             launch(replyId)
         }
@@ -375,6 +379,9 @@ class DocChatRunner @Inject internal constructor(
         const val KEY_WINDOW_MS = 23 * 60 * 60 * 1000L
     }
 }
+
+internal val ErrorBody.ownModelRetryKey: String?
+    get() = if (code == "own_model_error") agentTurnId?.let { "retry-$it" } else null
 
 /**
  * A failed design as the reply the chat shows: a question (409 / 422, nothing billed), or an

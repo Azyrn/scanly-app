@@ -277,7 +277,7 @@ private fun EndpointFields(state: CustomProviderUiState, viewModel: CustomProvid
         )
 
         OutlinedSecureTextField(
-            state = rememberSyncedTextFieldState(state.credentials.apiKey, viewModel::setApiKey),
+            state = rememberSyncedTextFieldState(state.credentials.apiKey, viewModel::setApiKey, saveable = false),
             label = { Text(stringResource(R.string.set_api_key_label)) },
             enabled = state.canEdit,
             textObfuscationMode = if (keyVisible) {

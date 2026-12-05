@@ -258,6 +258,7 @@
         <item quantity="other">المصطلحات الرئيسية حتى %1$d حرف.</item>
     </plurals>
     <string name="cp_connected">تم الاتصال. نقطة الاتصال هذه جاهزة للحفظ.</string>
+    <string name="cp_storage_unavailable">تعذّر حفظ نقطة الاتصال بأمان على هذا الهاتف. افتح قفل الجهاز وحاول مجددًا.</string>
     <string name="cp_saved">تم الحفظ. سيستخدم المسح هذا العنوان.</string>
     <string name="cp_removed">تمت إزالة نقطة الاتصال.</string>
     <string name="ai_err_cancelled">أُلغي</string>
@@ -266,6 +267,7 @@
     <string name="ai_nothing_to_translate">لا يوجد ما يُترجم بعد.</string>
     <string name="ai_err_no_text_batch">لم يُستخرج أي نص من أي ملف</string>
     <string name="ai_err_extraction_unavailable">تعذّر على Scanly تحميل نوع الاستخراج هذا. حاول مرة أخرى، أو أوقف نقطة الاتصال الخاصة بك من الإعدادات لاستخدام %1$s.</string>
+    <string name="ai_err_custom_configuration">أعد إعداد نقطة الاتصال الخاصة بك. تحقّق من العنوان والمفتاح في الإعدادات، ثم اختبر الاتصال واحفظه.</string>
     <string name="ai_err_custom_needs_pro">تحتاج نقطة الاتصال الخاصة بك إلى Pro، وتعذّر تأكيد خطتك. حاول مرة أخرى، أو أوقفها من الإعدادات لاستخدام أرصدة Scanly.</string>
     <string name="ai_err_read_file">فشلت قراءة الملف</string>
     <string name="ai_err_no_text">تعذّرت قراءة أي نص من هذا الملف.</string>

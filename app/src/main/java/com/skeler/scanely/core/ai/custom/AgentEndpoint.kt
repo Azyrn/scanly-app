@@ -34,9 +34,9 @@ internal object AgentEndpoint {
             ProviderProtocol.ANTHROPIC -> OwnModelDto(ANTHROPIC, config.url, config.model, auth)
             ProviderProtocol.GEMINI -> OwnModelDto(
                 OPENAI,
-                url.newBuilder().encodedPath(GEMINI_OPENAI_PATH).query(null).build().toString(),
+                EndpointUrl.geminiAssistantUrl(url),
                 config.model,
-                mapOf("Authorization" to "Bearer ${config.apiKey}")
+                if (config.authStyle == AuthStyle.GOOG_API_KEY) AuthStyle.BEARER.headersFor(config.apiKey, "") else auth
             )
         }
         return Result.Usable(model)
@@ -44,9 +44,6 @@ internal object AgentEndpoint {
 
     private const val OPENAI = "openai"
     private const val ANTHROPIC = "anthropic"
-
-    /** Gemini's OpenAI-compatible chat route, which takes tools and a bearer key. */
-    private const val GEMINI_OPENAI_PATH = "/v1beta/openai/chat/completions"
 }
 
 /** `ownModel` on an assistant turn; [headers] carries the key. Never logged. */

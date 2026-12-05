@@ -232,6 +232,7 @@
         <item quantity="other">Термин — не больше %1$d символа.</item>
     </plurals>
     <string name="cp_connected">Подключено. Эндпоинт готов к сохранению.</string>
+    <string name="cp_storage_unavailable">Не удалось безопасно сохранить эндпоинт на телефоне. Разблокируйте его и повторите.</string>
     <string name="cp_saved">Сохранено. Сканы идут на эндпоинт.</string>
     <string name="cp_removed">Эндпоинт удалён.</string>
     <string name="ai_err_cancelled">Отменено</string>
@@ -240,6 +241,7 @@
     <string name="ai_nothing_to_translate">Пока нечего переводить.</string>
     <string name="ai_err_no_text_batch">Текст не извлечён из файлов</string>
     <string name="ai_err_extraction_unavailable">Не удалось загрузить тип извлечения. Повторите или выключите свой эндпоинт, чтобы использовать %1$s.</string>
+    <string name="ai_err_custom_configuration">Настройте свой эндпоинт заново. Проверьте адрес и ключ в настройках, затем протестируйте и сохраните его.</string>
     <string name="ai_err_custom_needs_pro">Своему эндпоинту нужен Pro, план не подтвердился. Повторите или выключите эндпоинт, чтобы тратить кредиты Scanly.</string>
     <string name="ai_err_read_file">Файл не прочитан</string>
     <string name="ai_err_no_text">Текст в файле не найден.</string>

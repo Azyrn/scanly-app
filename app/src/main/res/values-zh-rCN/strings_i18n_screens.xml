@@ -193,6 +193,7 @@
         <item quantity="other">每个关键词最多 %1$d 个字符。</item>
     </plurals>
     <string name="cp_connected">已连接。此接口已可保存。</string>
+    <string name="cp_storage_unavailable">无法在此手机上安全保存接口。请解锁设备后重试。</string>
     <string name="cp_saved">已保存。扫描将使用此接口。</string>
     <string name="cp_removed">接口已移除。</string>
     <string name="ai_err_cancelled">已取消</string>
@@ -201,6 +202,7 @@
     <string name="ai_nothing_to_translate">暂无可翻译的内容。</string>
     <string name="ai_err_no_text_batch">未能从任何文件中提取文字</string>
     <string name="ai_err_extraction_unavailable">Scanly 无法加载该提取类型。请重试，或在“设置”中关闭你自己的接口以使用 %1$s。</string>
+    <string name="ai_err_custom_configuration">请重新配置自定义接口。在“设置”中检查地址和密钥，然后测试并保存接口。</string>
     <string name="ai_err_custom_needs_pro">你自己的接口需要 Pro，但无法确认你的套餐。请重试，或在“设置”中关闭该接口以使用 Scanly 点数。</string>
     <string name="ai_err_read_file">读取文件失败</string>
     <string name="ai_err_no_text">无法读取此文件中的文字。</string>

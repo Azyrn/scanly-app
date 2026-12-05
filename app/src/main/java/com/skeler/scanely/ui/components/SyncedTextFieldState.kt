@@ -6,6 +6,7 @@ import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 
@@ -15,8 +16,12 @@ import androidx.compose.runtime.snapshotFlow
  * loaded from storage — flows back into the field.
  */
 @Composable
-fun rememberSyncedTextFieldState(value: String, onValueChange: (String) -> Unit): TextFieldState {
-    val field = rememberTextFieldState(value)
+fun rememberSyncedTextFieldState(
+    value: String,
+    onValueChange: (String) -> Unit,
+    saveable: Boolean = true
+): TextFieldState {
+    val field = if (saveable) rememberTextFieldState(value) else remember { TextFieldState(value) }
     val currentValue by rememberUpdatedState(value)
     val currentOnValueChange by rememberUpdatedState(onValueChange)
     LaunchedEffect(field) {

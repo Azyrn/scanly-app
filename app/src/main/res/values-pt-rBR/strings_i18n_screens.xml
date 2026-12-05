@@ -219,6 +219,7 @@
         <item quantity="other">Termos-chave: até %1$d caracteres.</item>
     </plurals>
     <string name="cp_connected">Conectado. Endpoint pronto para salvar.</string>
+    <string name="cp_storage_unavailable">Não foi possível salvar o endpoint com segurança neste celular. Desbloqueie-o e tente de novo.</string>
     <string name="cp_saved">Salvo. Scans usarão este endpoint.</string>
     <string name="cp_removed">Endpoint removido.</string>
     <string name="ai_err_cancelled">Cancelado</string>
@@ -227,6 +228,7 @@
     <string name="ai_nothing_to_translate">Nada para traduzir ainda.</string>
     <string name="ai_err_no_text_batch">Nenhum texto em arquivos</string>
     <string name="ai_err_extraction_unavailable">Extração indisponível. Tente de novo ou desative seu endpoint para usar %1$s.</string>
+    <string name="ai_err_custom_configuration">Reconfigure seu endpoint. Confira o endereço e a chave nas Configurações, depois teste e salve.</string>
     <string name="ai_err_custom_needs_pro">Seu endpoint exige Pro e o plano não foi confirmado. Tente de novo ou desative-o para usar créditos Scanly.</string>
     <string name="ai_err_read_file">Erro ao ler arquivo</string>
     <string name="ai_err_no_text">Sem texto legível neste arquivo.</string>

@@ -2,19 +2,24 @@ package com.skeler.scanely.docchat.data
 
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import com.skeler.scanely.core.ai.FatalAiException
+import com.skeler.scanely.core.ai.custom.OwnModelDto
 import com.skeler.scanely.core.network.ApiJson
 import com.skeler.scanely.core.network.LocalWorker
 import com.skeler.scanely.testing.EnglishStrings
+import com.sun.net.httpserver.HttpServer
 import kotlinx.coroutines.runBlocking
 import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
+import retrofit2.HttpException
 import retrofit2.Retrofit
 import retrofit2.http.Header
+import java.net.InetSocketAddress
 
 /** The agent's routing rule, its steps, and following a turn against a local Worker. */
 class AgentTurnTest {
@@ -42,13 +47,64 @@ class AgentTurnTest {
         hasPhoto = hasPhoto, requestKey = "k", keyCreatedAt = 0
     )
 
+    private val own = OwnModelDto("openai", "https://endpoint.example/chat", "m", mapOf("x-api-key" to "private"))
+
+    @Test fun `own turn starts preserve the custom daily cap refusal`() = runBlocking {
+        val message = "You reached today's limit of 100 custom-endpoint turns."
+        worker.route("/v1/agent/turns") { 429 to """{"error":{"code":"rate_limited","message":"$message"}}""" }
+        try {
+            client.start(AgentTurnRequest("c", "hi", emptyList(), ownModel = own), "key")
+            fail("expected a refusal")
+        } catch (error: FatalAiException) {
+            assertEquals("rate_limited", error.result.code)
+            assertEquals(message, error.result.message)
+        }
+    }
+
+    @Test fun `only a confirmed terminal own-model error unconditionally needs a fresh operation key`() {
+        val failed = ErrorBody("bad key", code = "own_model_error", agentTurnId = "accepted")
+        assertEquals("retry-accepted", failed.ownModelRetryKey)
+        assertEquals(null, failed.copy(code = null).ownModelRetryKey)
+        assertEquals(null, failed.copy(agentTurnId = null).ownModelRetryKey)
+    }
+
+    @Test fun `an own turn body cannot follow a redirect`() = runBlocking {
+        val redirect = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        redirect.createContext("/") {
+            it.responseHeaders.add("Location", "${worker.baseUrl}relocated")
+            it.sendResponseHeaders(307, -1)
+            it.close()
+        }
+        redirect.start()
+        try {
+            worker.route("/relocated") { 202 to """{"turnId":"t","deadlineSeconds":10}""" }
+            val api = Retrofit.Builder().baseUrl("http://127.0.0.1:${redirect.address.port}/")
+                .client(OkHttpClient.Builder().addNetworkInterceptor(ChatModule.ownTurnRedirects).build())
+                .addConverterFactory(ApiJson.asConverterFactory("application/json".toMediaType())).build()
+                .create(ChatSyncApi::class.java)
+            val turn = AgentTurnRequest("c", "hi", emptyList(), ownModel = own)
+            try {
+                api.startAgentTurn(turn, "k")
+                fail("expected redirect to be refused")
+            } catch (error: HttpException) {
+                assertEquals(307, error.code())
+            }
+            assertTrue(worker.log.isEmpty())
+            assertEquals("t", api.startAgentTurn(turn.copy(ownModel = null), "k").turnId)
+        } finally {
+            redirect.stop(0)
+        }
+    }
+
     @Test fun `starting a turn sends the operation key`() {
         val method = ChatSyncApi::class.java.declaredMethods.single { it.name == "startAgentTurn" }
-        assertTrue(method.parameterAnnotations.flatten().filterIsInstance<Header>().any { it.value == "X-Idempotency-Key" })
+        assertTrue(
+            method.parameterAnnotations.flatten().filterIsInstance<Header>().any { it.value == "X-Idempotency-Key" }
+        )
     }
 
     @Test
-    fun `every turn goes to the agent - words, pictures to rebuild, PDFs, scans and changes - except an old template request`() {
+    fun `words, pictures, PDFs, scans and changes go to the agent except legacy templates`() {
         assertTrue(request().agentEligible())
         assertTrue(request(priorDesignId = "f").agentEligible())
         assertTrue(request(priorDesignId = "d").agentEligible())
@@ -104,7 +160,9 @@ class AgentTurnTest {
             ).joinToString("") { "data: $it\n\n" }
         }
         worker.route("/v1/agent/turns/t1") {
-            200 to """{"state":"done","text":"Here it is.","files":[{"id":"f1","name":"report.docx","format":"docx","size":10}],"pagesBilled":3,"steps":[{"step":"thinking","at":1}]}"""
+            val file = """{"id":"f1","name":"report.docx","format":"docx","size":10}"""
+            val steps = """[{"step":"thinking","at":1}]"""
+            200 to """{"state":"done","text":"Here it is.","files":[$file],"pagesBilled":3,"steps":$steps}"""
         }
         val steps = mutableListOf<String>()
         val files = mutableListOf<String>()
@@ -134,12 +192,13 @@ class AgentTurnTest {
     }
 
     @Test
-    fun `a web turn's question and its close come on the stream, and an event this version does not know ends nothing`() =
+    fun `web approval opens and closes on stream despite an unknown event`() =
         runBlocking {
             val id = "a".repeat(32)
             worker.route("/v1/agent/turns/t3/events") {
                 200 to listOf(
-                    """{"type":"approval","approval":{"id":"$id","host":"site.example","url":"https://site.example/x?q=1",""" +
+                    """{"type":"approval","approval":{"id":"$id","host":"site.example",""" +
+                        """"url":"https://site.example/x?q=1",""" +
                         """"why":"new_url","warn":"query","expiresInMs":120000}}""",
                     """{"type":"something_later","x":1}""",
                     """{"type":"approval_closed","approvalId":"$id","decision":"denied"}""",
@@ -221,7 +280,8 @@ class AgentTurnTest {
     @Test
     fun `a refused start is final and keeps the server's reason`() = runBlocking {
         worker.route("/v1/agent/turns") {
-            429 to """{"error":{"code":"rate_limited","message":"You reached today's limit of 30 assistant messages."}}"""
+            val message = "You reached today's limit of 30 assistant messages."
+            429 to """{"error":{"code":"rate_limited","message":"$message"}}"""
         }
         try {
             client.start(AgentTurnRequest("c", "hi", emptyList()), request().requestKey)

@@ -372,13 +372,16 @@ internal fun newTurn(
     agentEnabled: Boolean,
     agentEligible: Boolean
 ): NewTurn = when (choice) {
-    is EndpointChoice.Own -> when (val endpoint = AgentEndpoint.from(choice.config)) {
-        AgentEndpoint.Result.NotReachableFromServer -> NewTurn.Refused(R.string.chat_own_model_local)
-        is AgentEndpoint.Result.Usable ->
-            if (agentEnabled) NewTurn.Agent(endpoint.model) else NewTurn.Refused(R.string.chat_own_model_needs_agent)
-    }
+    is EndpointChoice.Own -> ownTurn(AgentEndpoint.from(choice.config), agentEnabled)
+    EndpointChoice.NeedsConfiguration -> NewTurn.Refused(R.string.ai_err_custom_configuration)
     EndpointChoice.NeedsPro -> NewTurn.Refused(R.string.ai_err_custom_needs_pro)
     EndpointChoice.Scanly -> if (agentEnabled && agentEligible) NewTurn.Agent(ownModel = null) else NewTurn.Designer
+}
+
+private fun ownTurn(endpoint: AgentEndpoint.Result, agentEnabled: Boolean): NewTurn = when (endpoint) {
+    AgentEndpoint.Result.NotReachableFromServer -> NewTurn.Refused(R.string.chat_own_model_local)
+    is AgentEndpoint.Result.Usable ->
+        if (agentEnabled) NewTurn.Agent(endpoint.model) else NewTurn.Refused(R.string.chat_own_model_needs_agent)
 }
 
 /**

@@ -8,10 +8,10 @@ import com.skeler.scanely.core.ai.custom.AuthStyle
 import com.skeler.scanely.core.ai.custom.ConnectionFailure
 import com.skeler.scanely.core.ai.custom.ConnectionTestResult
 import com.skeler.scanely.core.ai.custom.CustomProviderTester
+import com.skeler.scanely.core.ai.custom.EndpointSettings
+import com.skeler.scanely.core.ai.custom.ProviderCredentials
 import com.skeler.scanely.core.ai.custom.ProviderProtocol
 import com.skeler.scanely.core.billing.ProEntitlementGate
-import com.skeler.scanely.settings.data.SettingsKeys
-import com.skeler.scanely.settings.domain.repository.SettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,20 +20,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.io.IOException
 import javax.inject.Inject
-
-data class ProviderCredentials(
-    val url: String = "",
-    val apiKey: String = "",
-    val model: String = "",
-    val protocol: ProviderProtocol = ProviderProtocol.DEFAULT,
-    val authStyle: AuthStyle = AuthStyle.DEFAULT,
-    val customAuthHeader: String = ""
-) {
-    val isComplete: Boolean
-        get() = url.isNotBlank() && apiKey.isNotBlank() && model.isNotBlank() &&
-            (authStyle != AuthStyle.CUSTOM || customAuthHeader.isNotBlank())
-}
 
 data class CustomProviderUiState(
     val credentials: ProviderCredentials = ProviderCredentials(),
@@ -64,7 +52,7 @@ data class CustomProviderUiState(
 @HiltViewModel
 class CustomProviderViewModel @Inject constructor(
     @param:ApplicationContext private val context: Context,
-    private val settings: SettingsRepository,
+    private val settings: EndpointSettings,
     private val tester: CustomProviderTester,
     proEntitlementGate: ProEntitlementGate
 ) : ViewModel() {
@@ -74,25 +62,17 @@ class CustomProviderViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            val stored = ProviderCredentials(
-                url = settings.getString(SettingsKeys.CUSTOM_PROVIDER_URL).first(),
-                apiKey = settings.getString(SettingsKeys.CUSTOM_PROVIDER_KEY).first(),
-                model = settings.getString(SettingsKeys.CUSTOM_PROVIDER_MODEL).first(),
-                protocol = ProviderProtocol.fromName(
-                    settings.getString(SettingsKeys.CUSTOM_PROVIDER_PROTOCOL).first()
-                ),
-                authStyle = AuthStyle.fromName(
-                    settings.getString(SettingsKeys.CUSTOM_PROVIDER_AUTH_STYLE).first()
-                ),
-                customAuthHeader =
-                settings.getString(SettingsKeys.CUSTOM_PROVIDER_AUTH_HEADER).first()
-            )
-            val wasVerified = settings.getBoolean(SettingsKeys.CUSTOM_PROVIDER_VERIFIED).first()
+            val stored = settings.snapshot.first()
             _state.update {
                 it.copy(
-                    credentials = stored,
-                    isEnabled = settings.getBoolean(SettingsKeys.CUSTOM_PROVIDER_ENABLED).first(),
-                    verifiedFor = stored.takeIf { _ -> wasVerified && stored.isComplete }
+                    credentials = stored.credentials,
+                    isEnabled = stored.enabled,
+                    verifiedFor = stored.credentials.takeIf { stored.verified && it.isComplete },
+                    message = if (stored.enabled && !stored.credentials.isComplete) {
+                        context.getString(R.string.ai_err_custom_configuration)
+                    } else {
+                        null
+                    }
                 )
             }
         }
@@ -164,40 +144,32 @@ class CustomProviderViewModel @Inject constructor(
         if (!current.canSave) return
 
         viewModelScope.launch {
-            val credentials = current.credentials
-            settings.setString(SettingsKeys.CUSTOM_PROVIDER_URL, credentials.url.trim())
-            settings.setString(SettingsKeys.CUSTOM_PROVIDER_KEY, credentials.apiKey.trim())
-            settings.setString(SettingsKeys.CUSTOM_PROVIDER_MODEL, credentials.model.trim())
-            settings.setString(SettingsKeys.CUSTOM_PROVIDER_PROTOCOL, credentials.protocol.name)
-            settings.setString(SettingsKeys.CUSTOM_PROVIDER_AUTH_STYLE, credentials.authStyle.name)
-            settings.setString(
-                SettingsKeys.CUSTOM_PROVIDER_AUTH_HEADER,
-                credentials.customAuthHeader.trim()
-            )
-            settings.setBoolean(SettingsKeys.CUSTOM_PROVIDER_VERIFIED, true)
-            settings.setBoolean(SettingsKeys.CUSTOM_PROVIDER_ENABLED, true)
+            if (!saveCredentials(current.credentials)) return@launch
             _state.update { it.copy(isEnabled = true, message = context.getString(R.string.cp_saved)) }
         }
     }
 
+    private suspend fun saveCredentials(credentials: ProviderCredentials): Boolean = try {
+        settings.save(credentials)
+        true
+    } catch (_: IOException) {
+        _state.update { it.copy(message = context.getString(R.string.cp_storage_unavailable)) }
+        false
+    }
+
     fun setEnabled(enabled: Boolean) {
-        if (enabled && !(_state.value.isPro && _state.value.isVerified)) return
+        val current = _state.value
+        if (enabled && !(current.isPro && current.isVerified)) return
         viewModelScope.launch {
-            settings.setBoolean(SettingsKeys.CUSTOM_PROVIDER_ENABLED, enabled)
+            if (enabled && !saveCredentials(current.credentials)) return@launch
+            if (!enabled) settings.disable()
             _state.update { it.copy(isEnabled = enabled) }
         }
     }
 
     fun clear() {
         viewModelScope.launch {
-            settings.setString(SettingsKeys.CUSTOM_PROVIDER_URL, "")
-            settings.setString(SettingsKeys.CUSTOM_PROVIDER_KEY, "")
-            settings.setString(SettingsKeys.CUSTOM_PROVIDER_MODEL, "")
-            settings.setString(SettingsKeys.CUSTOM_PROVIDER_PROTOCOL, ProviderProtocol.DEFAULT.name)
-            settings.setString(SettingsKeys.CUSTOM_PROVIDER_AUTH_STYLE, AuthStyle.DEFAULT.name)
-            settings.setString(SettingsKeys.CUSTOM_PROVIDER_AUTH_HEADER, "")
-            settings.setBoolean(SettingsKeys.CUSTOM_PROVIDER_VERIFIED, false)
-            settings.setBoolean(SettingsKeys.CUSTOM_PROVIDER_ENABLED, false)
+            settings.clear()
             _state.value = CustomProviderUiState(
                 isPro = _state.value.isPro,
                 message = context.getString(R.string.cp_removed)

@@ -1,11 +1,12 @@
 package com.skeler.scanely.core.ai
 
 import com.skeler.scanely.core.ai.custom.CustomProviderResolver
+import com.skeler.scanely.core.ai.custom.EndpointSettings
+import com.skeler.scanely.core.ai.custom.EndpointSnapshot
+import com.skeler.scanely.core.ai.custom.ProviderCredentials
 import com.skeler.scanely.core.billing.EntitlementRepository
 import com.skeler.scanely.core.billing.ProEntitlementGate
 import com.skeler.scanely.core.network.NetworkObserver
-import com.skeler.scanely.settings.data.SettingsKeys
-import com.skeler.scanely.settings.domain.repository.SettingsRepository
 import com.skeler.scanely.testing.EnglishStrings
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
@@ -24,25 +25,22 @@ import org.mockito.invocation.InvocationOnMock
 class CustomEndpointNeedsProTest {
     private var scanlyCalls = 0
 
-    private val settings = mock(SettingsRepository::class.java) { call: InvocationOnMock ->
-        val key = call.arguments.firstOrNull() as? SettingsKeys
-        when (call.method.name) {
-            "getBoolean" -> flowOf(key == SettingsKeys.CUSTOM_PROVIDER_ENABLED || key == SettingsKeys.CUSTOM_PROVIDER_VERIFIED)
-            "getString" -> flowOf(
-                when (key) {
-                    SettingsKeys.CUSTOM_PROVIDER_URL -> "https://llm.example.com/v1"
-                    SettingsKeys.CUSTOM_PROVIDER_KEY -> "sk-test"
-                    SettingsKeys.CUSTOM_PROVIDER_MODEL -> "model-1"
-                    else -> key?.let { it.default as? String }.orEmpty()
-                }
-            )
+    private var pro = false
+    private var stored = EndpointSnapshot(
+        ProviderCredentials("https://llm.example.com/v1", "sk-test", "model-1"),
+        true,
+        true
+    )
+    private val settings = mock(EndpointSettings::class.java) { call: InvocationOnMock ->
+        when {
+            call.method.name.startsWith("getSnapshot") -> flowOf(stored)
+            call.method.name == "getEnabled" -> flowOf(stored.enabled)
             else -> null
         }
     }
 
-    /** Pro not confirmed in time. */
     private val gate = mock(ProEntitlementGate::class.java) { call: InvocationOnMock ->
-        if (call.method.name == "awaitPro") false else null
+        if (call.method.name == "awaitPro") pro else null
     }
 
     private val executor = mock(BackendExecutor::class.java) { call: InvocationOnMock ->
@@ -64,11 +62,19 @@ class CustomEndpointNeedsProTest {
         mock(EntitlementRepository::class.java)
     )
 
-    @Test fun `own endpoint on and Pro unconfirmed - the request is refused, never billed to Scanly credits`() = runBlocking {
+    @Test fun `an enabled endpoint with unconfirmed Pro refuses the request`() = runBlocking {
         val result = service.translateText("Bonjour", "English")
         assertEquals("no Scanly request", 0, scanlyCalls)
         assertTrue("refused with a reason: $result", result is AiResult.Error)
         val message = (result as AiResult.Error).message
         assertTrue(message, message.contains("Pro") && message.contains("Settings"))
+    }
+
+    @Test fun `an enabled endpoint with lost credentials refuses the request`() = runBlocking {
+        pro = true
+        stored = stored.copy(credentials = ProviderCredentials())
+        val result = service.translateText("Bonjour", "English")
+        assertEquals(0, scanlyCalls)
+        assertTrue(result is AiResult.Error)
     }
 }

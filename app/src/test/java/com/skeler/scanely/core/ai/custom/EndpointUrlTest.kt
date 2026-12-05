@@ -8,6 +8,20 @@ import org.junit.Test
 class EndpointUrlTest {
 
     @Test
+    fun `Gemini route construction keeps the selected host prefix and query`() {
+        assertEquals(
+            "https://v1beta.example.com/tenant/v1beta/models/m:generateContent?region=eu",
+            EndpointUrl.normalize("https://v1beta.example.com/tenant?region=eu", ProviderProtocol.GEMINI, "m")
+        )
+        assertEquals(
+            "https://a.example/v1/chat/completions?version=1",
+            EndpointUrl.normalize("https://a.example/v1?version=1")
+        )
+        assertNull(EndpointUrl.normalize("https://key@example.com/v1"))
+        assertNull(EndpointUrl.normalize("https://example.com/v1#fragment"))
+    }
+
+    @Test
     fun `a scheme-less endpoint is made absolute rather than left relative`() {
         // The invariant that matters: a relative URL would be resolved against the client's base
         // URL, sending the user's key to the wrong host.
@@ -74,6 +88,7 @@ class EndpointUrlTest {
 
     @Test
     fun `only loopback and RFC1918 ranges count as local`() {
+        assertEquals("http://[::1]:11434/v1/chat/completions", EndpointUrl.normalize("[::1]:11434/v1"))
         assertTrue(EndpointUrl.looksLocal("localhost:11434"))
         assertTrue(EndpointUrl.looksLocal("127.0.0.1"))
         assertTrue(EndpointUrl.looksLocal("10.0.2.2"))

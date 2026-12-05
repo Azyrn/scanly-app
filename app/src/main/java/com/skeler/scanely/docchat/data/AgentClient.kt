@@ -44,6 +44,7 @@ class AgentClient @Inject constructor(
     suspend fun start(request: AgentTurnRequest, requestKey: String): AgentTurnAccepted = try {
         api.startAgentTurn(request, requestKey)
     } catch (e: HttpException) {
+        if (request.ownModel != null && e.code() == HTTP_TOO_MANY_REQUESTS) e.response()?.let { throw failureOf(it) }
         throw e.toAiException(context)
     }
 
@@ -250,7 +251,7 @@ class AgentClient @Inject constructor(
         } ?: throw TransientAiException(context.getString(R.string.ai_err_assistant_working))
 
     /** The turn ran once; its failure is final, and the server said what it billed. */
-    private fun failureOf(response: retrofit2.Response<ResponseBody>): FatalAiException {
+    private fun failureOf(response: retrofit2.Response<*>): FatalAiException {
         val error = HttpException(response).backendError()
         val failure = backendFailure(context, response.code(), error)
         return failure as? FatalAiException ?: FatalAiException(
@@ -267,6 +268,7 @@ class AgentClient @Inject constructor(
         const val DATA_PREFIX = "data:"
         const val PDF_MAGIC = "%PDF-"
         const val HTTP_ACCEPTED = 202
+        const val HTTP_TOO_MANY_REQUESTS = 429
         const val HTTP_CONFLICT = 409
         const val POLL_MS = 3_000L
         const val DEADLINE_SLACK_S = 60

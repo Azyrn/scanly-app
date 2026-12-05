@@ -206,6 +206,7 @@
         <item quantity="other">Stichwörter: höchstens %1$d Zeichen.</item>
     </plurals>
     <string name="cp_connected">Verbunden. Bereit zum Speichern.</string>
+    <string name="cp_storage_unavailable">Endpunkt ließ sich auf diesem Handy nicht sicher speichern. Entsperren und erneut versuchen.</string>
     <string name="cp_saved">Gespeichert. Scans nutzen ihn.</string>
     <string name="cp_removed">Endpunkt entfernt.</string>
     <string name="ai_err_cancelled">Abbruch</string>
@@ -214,6 +215,7 @@
     <string name="ai_nothing_to_translate">Noch nichts zu übersetzen.</string>
     <string name="ai_err_no_text_batch">Kein Text aus Dateien extrahiert</string>
     <string name="ai_err_extraction_unavailable">Extraktion nicht geladen. Erneut versuchen oder eigenen Endpunkt ausschalten, um %1$s zu nutzen.</string>
+    <string name="ai_err_custom_configuration">Eigenen Endpunkt neu einrichten. Adresse und Schlüssel in den Einstellungen prüfen, dann testen und speichern.</string>
     <string name="ai_err_custom_needs_pro">Eigener Endpunkt braucht Pro, Plan nicht bestätigt. Erneut versuchen oder Endpunkt ausschalten, um Scanly-Credits zu nutzen.</string>
     <string name="ai_err_read_file">Datei nicht lesbar</string>
     <string name="ai_err_no_text">Kein Text aus dieser Datei lesbar.</string>

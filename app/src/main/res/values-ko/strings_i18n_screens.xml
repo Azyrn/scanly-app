@@ -182,6 +182,7 @@
         <item quantity="other">핵심 용어는 최대 %1$d자까지 가능해요.</item>
     </plurals>
     <string name="cp_connected">연결됨. 저장할 준비가 됐어요.</string>
+    <string name="cp_storage_unavailable">이 휴대전화에 엔드포인트를 안전하게 저장할 수 없어요. 잠금을 풀고 다시 시도하세요.</string>
     <string name="cp_saved">저장됨. 이 엔드포인트를 사용해요.</string>
     <string name="cp_removed">엔드포인트 삭제됨.</string>
     <string name="ai_err_cancelled">취소됨</string>
@@ -190,6 +191,7 @@
     <string name="ai_nothing_to_translate">아직 번역할 내용이 없어요.</string>
     <string name="ai_err_no_text_batch">어떤 파일에도 텍스트가 없어요</string>
     <string name="ai_err_extraction_unavailable">Scanly가 이 추출 유형을 불러오지 못했어요. 다시 시도하거나, 설정에서 사용자 엔드포인트를 끄고 %1$s을(를) 사용하세요.</string>
+    <string name="ai_err_custom_configuration">사용자 엔드포인트를 다시 설정해야 해요. 설정에서 주소와 키를 확인한 뒤 테스트하고 저장하세요.</string>
     <string name="ai_err_custom_needs_pro">사용자 엔드포인트에는 Pro가 필요한데 요금제를 확인하지 못했어요. 다시 시도하거나, 설정에서 엔드포인트를 끄고 Scanly 크레딧을 사용하세요.</string>
     <string name="ai_err_read_file">파일을 읽지 못했어요</string>
     <string name="ai_err_no_text">이 파일에서 텍스트를 읽을 수 없어요.</string>

@@ -18,7 +18,11 @@ class NewTurnTest {
     @Test
     fun `an own endpoint runs the agent on the user's model, template requests included`() {
         for (eligible in listOf(true, false)) {
-            val next = newTurn(own("https://api.groq.com/openai/v1/chat/completions"), agentEnabled = true, agentEligible = eligible)
+            val next = newTurn(
+                own("https://api.groq.com/openai/v1/chat/completions"),
+                agentEnabled = true,
+                agentEligible = eligible
+            )
             assertTrue(next is NewTurn.Agent)
             assertEquals("my-model", (next as NewTurn.Agent).ownModel?.model)
         }
@@ -34,12 +38,19 @@ class NewTurnTest {
             NewTurn.Refused(R.string.chat_own_model_local),
             newTurn(own("http://192.168.1.20:11434/v1/chat/completions"), agentEnabled = true, agentEligible = true)
         )
+        assertEquals(
+            NewTurn.Refused(R.string.ai_err_custom_configuration),
+            newTurn(EndpointChoice.NeedsConfiguration, true, true)
+        )
         assertEquals(NewTurn.Refused(R.string.ai_err_custom_needs_pro), newTurn(EndpointChoice.NeedsPro, true, true))
     }
 
     @Test
     fun `without an own endpoint nothing changes`() {
-        assertEquals(NewTurn.Agent(ownModel = null), newTurn(EndpointChoice.Scanly, agentEnabled = true, agentEligible = true))
+        assertEquals(
+            NewTurn.Agent(ownModel = null),
+            newTurn(EndpointChoice.Scanly, agentEnabled = true, agentEligible = true)
+        )
         assertEquals(NewTurn.Designer, newTurn(EndpointChoice.Scanly, agentEnabled = true, agentEligible = false))
         assertEquals(NewTurn.Designer, newTurn(EndpointChoice.Scanly, agentEnabled = false, agentEligible = true))
     }
