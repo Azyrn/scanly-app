@@ -167,12 +167,12 @@
     <string name="chat_step_previewing">Просмотр страниц</string>
     <string name="chat_step_delivering">Отправка файла</string>
     <string name="chat_agent_done">Готово. Ваши файлы ниже.</string>
-    <string name="chat_agent_failed">Ассистент не справился. Сообщение сохранено, повторите.</string>
+    <string name="chat_agent_failed">Агент не справился. Сообщение сохранено, повторите.</string>
     <string name="chat_agent_about_file">(О файле %1$s.)</string>
     <string name="chat_agent_delivered">Готово: %1$s</string>
     <string name="chat_approval_title">Открыть этот сайт?</string>
     <string name="chat_approval_new_url">Этой ссылки нет в сообщении и поиске, нужно ваше разрешение.</string>
-    <string name="chat_approval_page_link">Ассистент нашёл эту ссылку на открытой странице. Нужно ваше разрешение.</string>
+    <string name="chat_approval_page_link">Агент нашёл эту ссылку на открытой странице. Нужно ваше разрешение.</string>
     <string name="chat_approval_warn_query">Ссылка с данными после \"?\". Не доверяете сайту — «Запретить»: он может получить часть чата.</string>
     <string name="chat_approval_warn_long">Ссылка необычно длинная. Не доверяете сайту — «Запретить»: он может получить часть чата.</string>
     <string name="chat_approval_countdown">Без ответа %1$s — отказ.</string>

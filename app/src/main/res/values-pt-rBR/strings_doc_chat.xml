@@ -163,12 +163,12 @@
     <string name="chat_step_previewing">Vendo as páginas</string>
     <string name="chat_step_delivering">Entregando arquivo</string>
     <string name="chat_agent_done">Pronto. Arquivos abaixo.</string>
-    <string name="chat_agent_failed">O assistente falhou. Mensagem mantida; tente de novo.</string>
+    <string name="chat_agent_failed">O agente falhou. Mensagem mantida; tente de novo.</string>
     <string name="chat_agent_about_file">(Sobre o arquivo %1$s.)</string>
     <string name="chat_agent_delivered">Entregue %1$s</string>
     <string name="chat_approval_title">Abrir este site?</string>
-    <string name="chat_approval_new_url">Este link não está na sua mensagem nem na busca. O assistente precisa da sua permissão.</string>
-    <string name="chat_approval_page_link">O assistente achou este link em uma página. Precisa da sua permissão.</string>
+    <string name="chat_approval_new_url">Este link não está na sua mensagem nem na busca. O agente precisa da sua permissão.</string>
+    <string name="chat_approval_page_link">O agente achou este link em uma página. Precisa da sua permissão.</string>
     <string name="chat_approval_warn_query">Link com dados após o “?”. Se não confia no site, toque em Negar: ele pode receber parte deste chat.</string>
     <string name="chat_approval_warn_long">Link incomumente longo. Se não confia no site, toque em Negar: ele pode receber parte deste chat.</string>
     <string name="chat_approval_countdown">Sem resposta em %1$s: não.</string>

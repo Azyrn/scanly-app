@@ -122,7 +122,7 @@
     <string name="set_test_connection">Bağlantıyı test et</string>
     <string name="set_remove_endpoint">Uç noktayı kaldır</string>
     <string name="set_use_for_ai_title">Yapay zekâda kullan</string>
-    <string name="set_use_for_ai_verified">Tarama, veri çıkarma, çeviri ve AI ile Belge uç noktanızı kullanır. Sesten Metne her zaman Scanly AI kullanır.</string>
+    <string name="set_use_for_ai_verified">Tarama, veri çıkarma, çeviri ve Belge Ajanı uç noktanızı kullanır. Sesten Metne her zaman Scanly AI kullanır.</string>
     <string name="set_use_for_ai_unverified">Önce doğrulayın.</string>
 
     <!-- AuthScreen.kt / AuthViewModel.kt -->

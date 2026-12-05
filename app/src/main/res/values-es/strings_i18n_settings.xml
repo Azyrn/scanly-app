@@ -124,7 +124,7 @@
     <string name="set_test_connection">Probar conexión</string>
     <string name="set_remove_endpoint">Quitar endpoint</string>
     <string name="set_use_for_ai_title">Usar para IA</string>
-    <string name="set_use_for_ai_verified">Escaneos, extracción, traducción y Documentos con IA usan tu endpoint, no Scanly AI. Audio a texto siempre usa Scanly AI.</string>
+    <string name="set_use_for_ai_verified">Escaneos, extracción, traducción y Agente de documentos usan tu endpoint, no Scanly AI. Audio a texto siempre usa Scanly AI.</string>
     <string name="set_use_for_ai_unverified">Verifica el endpoint.</string>
 
     <!-- AuthScreen.kt / AuthViewModel.kt -->

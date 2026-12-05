@@ -225,9 +225,9 @@
     <string name="ai_err_design_no_id">デザイナーから ID のない書類が返されました。</string>
     <string name="ai_err_design_building">書類はまだ作成中です。しばらく待ってください。</string>
     <string name="ai_err_design_failed">デザインに失敗しました。</string>
-    <string name="ai_err_assistant_empty">アシスタントの返信が空でした。</string>
-    <string name="ai_err_assistant_working">アシスタントは作業中です。しばらくしてから開き直してください。</string>
-    <string name="ai_err_assistant_failed">アシスタントが失敗しました。</string>
+    <string name="ai_err_assistant_empty">エージェントの返信が空でした。</string>
+    <string name="ai_err_assistant_working">エージェントは作業中です。しばらくしてから開き直してください。</string>
+    <string name="ai_err_assistant_failed">エージェントが失敗しました。</string>
     <string name="lic_enter_key">ライセンスキーを入力</string>
     <string name="lic_check_failed">そのキーを確認できませんでした。</string>
     <string name="lic_sign_in_first">サインインしてからキーを引き換え</string>
@@ -260,6 +260,6 @@
     <string name="ocr_setup_pending">テキスト認識を準備中です。1分ほどオンラインのままにして、再度お試しください。</string>
     <string name="ocr_scan_failed">このファイルを読み取れませんでした。スキャンに失敗しただけで、白紙ではありません。別のファイルを選んでください。</string>
     <string name="pay_upgrade_notice">上位プランには %1$s/upgrade で、同じアカウントでサインインしてください。現在のプランが変わります。料金ページで別のプランを購入すると、2つ目のサブスクリプションが開始され、こちらと並行して請求されます。</string>
-    <string name="chat_own_model_local">エンドポイントがこの端末のネットワーク上か http です。書類作成は Scanly のサーバーで動くため、インターネット上の https アドレスが必要です。送信していません。</string>
-    <string name="chat_own_model_needs_agent">ご自分のモデルでの書類作成には書類アシスタントが必要ですが、現在オフです。Scanly AI を使うには設定でエンドポイントをオフにしてください。</string>
+    <string name="chat_own_model_local">エンドポイントがこの端末のネットワーク上か http です。書類エージェントは Scanly のサーバーで動くため、インターネット上の https アドレスが必要です。送信していません。</string>
+    <string name="chat_own_model_needs_agent">書類エージェントは現在オフのため、ご自分のモデルは使えません。Scanly AI を使うには設定でエンドポイントをオフにしてください。</string>
 </resources>

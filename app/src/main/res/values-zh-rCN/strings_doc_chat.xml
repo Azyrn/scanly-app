@@ -155,12 +155,12 @@
     <string name="chat_step_previewing">正在查看页面</string>
     <string name="chat_step_delivering">正在交付文件</string>
     <string name="chat_agent_done">完成。你的文件在下方。</string>
-    <string name="chat_agent_failed">助手无法完成。你的消息已保留，请重试。</string>
+    <string name="chat_agent_failed">智能体无法完成。你的消息已保留，请重试。</string>
     <string name="chat_agent_about_file">（关于文件 %1$s。）</string>
     <string name="chat_agent_delivered">已交付 %1$s</string>
     <string name="chat_approval_title">打开此网站？</string>
-    <string name="chat_approval_new_url">此链接不在你的消息或搜索结果中，因此助手需要你的许可才能打开它。</string>
-    <string name="chat_approval_page_link">助手在它打开的页面上找到了此链接，需要你的许可才能打开。</string>
+    <string name="chat_approval_new_url">此链接不在你的消息或搜索结果中，因此智能体需要你的许可才能打开它。</string>
+    <string name="chat_approval_page_link">智能体在它打开的页面上找到了此链接，需要你的许可才能打开。</string>
     <string name="chat_approval_warn_query">此链接在“?”之后附带了额外数据。如果你不信任此网站，请点击“拒绝”：它可能会收到本次聊天的部分内容。</string>
     <string name="chat_approval_warn_long">此链接异常长。如果你不信任此网站，请点击“拒绝”：它可能会收到本次聊天的部分内容。</string>
     <string name="chat_approval_countdown">%1$s 内未作答即视为拒绝。</string>

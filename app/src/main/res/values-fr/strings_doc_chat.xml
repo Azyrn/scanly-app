@@ -163,12 +163,12 @@
     <string name="chat_step_previewing">Examen des pages</string>
     <string name="chat_step_delivering">Envoi du fichier</string>
     <string name="chat_agent_done">Terminé. Fichiers ci-dessous.</string>
-    <string name="chat_agent_failed">Échec de l\'assistant. Message conservé ; réessayez.</string>
+    <string name="chat_agent_failed">Échec de l\'agent. Message conservé ; réessayez.</string>
     <string name="chat_agent_about_file">(Fichier : %1$s.)</string>
     <string name="chat_agent_delivered">%1$s livré</string>
     <string name="chat_approval_title">Ouvrir ce site web ?</string>
-    <string name="chat_approval_new_url">Lien absent de votre message et des résultats : l\'assistant a besoin de votre accord pour l\'ouvrir.</string>
-    <string name="chat_approval_page_link">Lien trouvé sur une page ouverte : l\'assistant a besoin de votre accord.</string>
+    <string name="chat_approval_new_url">Lien absent de votre message et des résultats : l\'agent a besoin de votre accord pour l\'ouvrir.</string>
+    <string name="chat_approval_page_link">Lien trouvé sur une page ouverte : l\'agent a besoin de votre accord.</string>
     <string name="chat_approval_warn_query">Données après le « ? ». Site non fiable ? Touchez Refuser : il pourrait recevoir une partie de la conversation.</string>
     <string name="chat_approval_warn_long">Lien très long. Site douteux ? Touchez Refuser : il pourrait recevoir une partie de la conversation.</string>
     <string name="chat_approval_countdown">Sans réponse en %1$s : non.</string>

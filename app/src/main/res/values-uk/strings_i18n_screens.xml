@@ -264,9 +264,9 @@
     <string name="ai_err_design_no_id">Дизайнер надіслав документ без ID.</string>
     <string name="ai_err_design_building">Ваш документ ще створюється. Спробуйте за мить.</string>
     <string name="ai_err_design_failed">Помилка дизайну. Повторіть.</string>
-    <string name="ai_err_assistant_empty">Асистент відповів порожньо.</string>
-    <string name="ai_err_assistant_working">Асистент ще працює. Відкрийте цей чат трохи пізніше.</string>
-    <string name="ai_err_assistant_failed">Помилка асистента. Повторіть.</string>
+    <string name="ai_err_assistant_empty">Агент відповів порожньо.</string>
+    <string name="ai_err_assistant_working">Агент ще працює. Відкрийте цей чат трохи пізніше.</string>
+    <string name="ai_err_assistant_failed">Помилка агента. Повторіть.</string>
     <string name="lic_enter_key">Введіть ключ ліцензії.</string>
     <string name="lic_check_failed">Не вдалося перевірити ключ.</string>
     <string name="lic_sign_in_first">Увійдіть, потім активуйте ключ.</string>
@@ -306,5 +306,5 @@
     <string name="ocr_scan_failed">Не вдалося прочитати файл. Це збій скану, а не порожня сторінка. Спробуйте знову або виберіть інший файл.</string>
     <string name="pay_upgrade_notice">Щоб перейти на вищий план, відкрийте %1$s/upgrade і увійдіть у той самий обліковий запис: план зміниться. Інша покупка на сторінці цін створить другу підписку, що оплачується разом із цією.</string>
     <string name="chat_own_model_local">Точка в мережі телефона або на http. Документи робить сервер Scanly, потрібна https-адреса в інтернеті. Нічого не надіслано.</string>
-    <string name="chat_own_model_needs_agent">Документам на вашій моделі потрібен асистент, а він зараз вимкнений. Вимкніть точку в налаштуваннях, щоб працював Scanly AI.</string>
+    <string name="chat_own_model_needs_agent">Агент документів зараз вимкнений і не може працювати на вашій моделі. Вимкніть точку в налаштуваннях, щоб працював Scanly AI.</string>
 </resources>

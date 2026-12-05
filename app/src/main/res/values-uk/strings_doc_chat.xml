@@ -167,7 +167,7 @@
     <string name="chat_step_previewing">Дивимося сторінки</string>
     <string name="chat_step_delivering">Надсилаємо файл</string>
     <string name="chat_agent_done">Готово. Ваші файли нижче.</string>
-    <string name="chat_agent_failed">Помічник не завершив. Повідомлення збережено, повторіть.</string>
+    <string name="chat_agent_failed">Агент не завершив. Повідомлення збережено, повторіть.</string>
     <string name="chat_agent_about_file">(Про файл %1$s.)</string>
     <string name="chat_agent_delivered">Надіслано %1$s</string>
     <string name="chat_approval_title">Відкрити сайт?</string>

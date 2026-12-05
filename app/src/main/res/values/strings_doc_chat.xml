@@ -160,12 +160,12 @@
     <string name="chat_step_previewing">Looking at the pages</string>
     <string name="chat_step_delivering">Delivering the file</string>
     <string name="chat_agent_done">Done. Your files are below.</string>
-    <string name="chat_agent_failed">The assistant couldn\'t finish. Your message is kept; try again.</string>
+    <string name="chat_agent_failed">The agent couldn\'t finish. Your message is kept; try again.</string>
     <string name="chat_agent_about_file">(About the file %1$s.)</string>
     <string name="chat_agent_delivered">Delivered %1$s</string>
     <string name="chat_approval_title">Open this website?</string>
-    <string name="chat_approval_new_url">This link isn\'t in your message or the search results, so the assistant needs your OK to open it.</string>
-    <string name="chat_approval_page_link">The assistant found this link on a page it opened and needs your OK to open it.</string>
+    <string name="chat_approval_new_url">This link isn\'t in your message or the search results, so the agent needs your OK to open it.</string>
+    <string name="chat_approval_page_link">The agent found this link on a page it opened and needs your OK to open it.</string>
     <string name="chat_approval_warn_query">This link carries extra data after the \"?\". If you don\'t trust this site, tap Deny: it could receive part of this chat.</string>
     <string name="chat_approval_warn_long">This link is unusually long. If you don\'t trust this site, tap Deny: it could receive part of this chat.</string>
     <string name="chat_approval_countdown">No answer in %1$s means no.</string>

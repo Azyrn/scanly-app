@@ -238,9 +238,9 @@
     <string name="ai_err_design_no_id">Designer lieferte Dokument ohne ID.</string>
     <string name="ai_err_design_building">Dokument wird noch erstellt. Gleich erneut versuchen.</string>
     <string name="ai_err_design_failed">Designer fehlgeschlagen.</string>
-    <string name="ai_err_assistant_empty">Leere Antwort vom Assistenten.</string>
-    <string name="ai_err_assistant_working">Assistent arbeitet noch. Chat gleich erneut öffnen.</string>
-    <string name="ai_err_assistant_failed">Assistent fehlgeschlagen.</string>
+    <string name="ai_err_assistant_empty">Leere Antwort vom Agenten.</string>
+    <string name="ai_err_assistant_working">Agent arbeitet noch. Chat gleich erneut öffnen.</string>
+    <string name="ai_err_assistant_failed">Agent fehlgeschlagen.</string>
     <string name="lic_enter_key">Lizenzschlüssel angeben.</string>
     <string name="lic_check_failed">Schlüssel nicht prüfbar.</string>
     <string name="lic_sign_in_first">Erst anmelden, dann einlösen.</string>
@@ -276,5 +276,5 @@
     <string name="ocr_scan_failed">Scanly konnte diese Datei nicht lesen. Das heißt nicht, dass die Seite leer ist. Erneut versuchen oder andere Datei wählen.</string>
     <string name="pay_upgrade_notice">Für einen größeren Tarif öffne %1$s/upgrade und melde dich mit demselben Konto an – so ändert sich dein Tarif. Ein weiterer Kauf auf der Preisseite startet ein zweites Abo.</string>
     <string name="chat_own_model_local">Dein Endpunkt liegt im Netz dieses Geräts oder nutzt http. Dokumente laufen auf Scanlys Server und brauchen eine https-Adresse im Internet. Nichts gesendet.</string>
-    <string name="chat_own_model_needs_agent">Dokumente mit deinem Modell brauchen den Dokument-Assistenten, der gerade aus ist. Schalte den Endpunkt aus, um Scanly AI zu nutzen.</string>
+    <string name="chat_own_model_needs_agent">Der Dokument-Agent ist gerade aus und kann dein Modell nicht nutzen. Schalte den Endpunkt aus, um Scanly AI zu nutzen.</string>
 </resources>

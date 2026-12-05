@@ -159,12 +159,12 @@
     <string name="chat_step_previewing">Sayfalara bakılıyor</string>
     <string name="chat_step_delivering">Teslim ediliyor</string>
     <string name="chat_agent_done">Tamam. Dosyalarınız aşağıda.</string>
-    <string name="chat_agent_failed">Asistan işi tamamlayamadı. Mesajınız saklandı; yeniden deneyin.</string>
+    <string name="chat_agent_failed">Ajan işi tamamlayamadı. Mesajınız saklandı; yeniden deneyin.</string>
     <string name="chat_agent_about_file">(%1$s dosyasıyla ilgili.)</string>
     <string name="chat_agent_delivered">%1$s iletildi</string>
     <string name="chat_approval_title">Site açılsın mı?</string>
-    <string name="chat_approval_new_url">Bu bağlantı mesajınızda ya da arama sonuçlarında yok, asistanın açması için onayınız gerekir.</string>
-    <string name="chat_approval_page_link">Asistan, açtığı bir sayfada bu bağlantıyı buldu ve açabilmesi için onayınız gerekiyor.</string>
+    <string name="chat_approval_new_url">Bu bağlantı mesajınızda ya da arama sonuçlarında yok, ajanın açması için onayınız gerekir.</string>
+    <string name="chat_approval_page_link">Ajan, açtığı bir sayfada bu bağlantıyı buldu ve açabilmesi için onayınız gerekiyor.</string>
     <string name="chat_approval_warn_query">Bu bağlantı \"?\" sonrası ek veri taşıyor. Bu siteye güvenmiyorsanız Reddet\'e dokunun: sohbetin bir kısmını alabilir.</string>
     <string name="chat_approval_warn_long">Bu bağlantı olağandışı uzun. Güvenmiyorsanız Reddet\'e dokunun: sohbetin bir kısmını alabilir.</string>
     <string name="chat_approval_countdown">%1$s yanıtsız kalırsa hayır.</string>

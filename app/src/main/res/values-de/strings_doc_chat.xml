@@ -159,12 +159,12 @@
     <string name="chat_step_previewing">Seiten ansehen</string>
     <string name="chat_step_delivering">Datei bereitstellen</string>
     <string name="chat_agent_done">Fertig. Deine Dateien unten.</string>
-    <string name="chat_agent_failed">Assistent fehlgeschlagen. Nachricht bleibt; erneut versuchen.</string>
+    <string name="chat_agent_failed">Agent fehlgeschlagen. Nachricht bleibt; erneut versuchen.</string>
     <string name="chat_agent_about_file">(Zur Datei %1$s.)</string>
     <string name="chat_agent_delivered">%1$s geliefert</string>
     <string name="chat_approval_title">Website öffnen?</string>
-    <string name="chat_approval_new_url">Der Link stammt nicht aus deiner Nachricht oder der Suche. Der Assistent braucht dein OK.</string>
-    <string name="chat_approval_page_link">Der Assistent fand diesen Link auf einer geöffneten Seite und braucht dein OK.</string>
+    <string name="chat_approval_new_url">Der Link stammt nicht aus deiner Nachricht oder der Suche. Der Agent braucht dein OK.</string>
+    <string name="chat_approval_page_link">Der Agent fand diesen Link auf einer geöffneten Seite und braucht dein OK.</string>
     <string name="chat_approval_warn_query">Nach dem \"?\" folgen Daten. Wenn du der Seite nicht traust, tippe auf Ablehnen: Sie könnte Teile dieses Chats erhalten.</string>
     <string name="chat_approval_warn_long">Sehr langer Link. Traust du der Seite nicht, tippe auf Ablehnen: Sie könnte Teile des Chats erhalten.</string>
     <string name="chat_approval_countdown">Ohne Antwort in %1$s: Nein.</string>

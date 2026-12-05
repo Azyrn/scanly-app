@@ -128,12 +128,12 @@
     <string name="chat_step_previewing">페이지 확인 중</string>
     <string name="chat_step_delivering">파일 전달 중</string>
     <string name="chat_agent_done">완료. 파일은 아래에 있어요.</string>
-    <string name="chat_agent_failed">어시스턴트가 완료하지 못했어요. 메시지는 남았어요. 다시 시도하세요.</string>
+    <string name="chat_agent_failed">에이전트가 완료하지 못했어요. 메시지는 남았어요. 다시 시도하세요.</string>
     <string name="chat_agent_about_file">(파일 %1$s 관련)</string>
     <string name="chat_agent_delivered">%1$s 전달됨</string>
     <string name="chat_approval_title">이 웹사이트를 열까요?</string>
-    <string name="chat_approval_new_url">이 링크는 메시지나 검색 결과에 없어서, 열려면 어시스턴트가 허락을 받아야 해요.</string>
-    <string name="chat_approval_page_link">어시스턴트가 연 페이지에서 이 링크를 찾았고, 열려면 허락이 필요해요.</string>
+    <string name="chat_approval_new_url">이 링크는 메시지나 검색 결과에 없어서, 열려면 에이전트가 허락을 받아야 해요.</string>
+    <string name="chat_approval_page_link">에이전트가 연 페이지에서 이 링크를 찾았고, 열려면 허락이 필요해요.</string>
     <string name="chat_approval_warn_query">이 링크에는 \"?\" 뒤에 추가 데이터가 있어요. 이 사이트를 믿을 수 없다면 거부를 누르세요. 채팅 내용 일부를 받을 수 있어요.</string>
     <string name="chat_approval_warn_long">이 링크는 유난히 길어요. 이 사이트를 믿을 수 없다면 거부를 누르세요. 채팅 내용 일부를 받을 수 있어요.</string>
     <string name="chat_approval_countdown">%1$s 안에 응답 없으면 거부.</string>

@@ -251,9 +251,9 @@
     <string name="ai_err_design_no_id">Le créateur a renvoyé un document sans ID.</string>
     <string name="ai_err_design_building">Document encore en création. Réessayez.</string>
     <string name="ai_err_design_failed">Le créateur a échoué. Réessayez.</string>
-    <string name="ai_err_assistant_empty">Réponse vide de l\'assistant.</string>
-    <string name="ai_err_assistant_working">L\'assistant travaille encore. Rouvrez dans un instant.</string>
-    <string name="ai_err_assistant_failed">L\'assistant a échoué. Réessayez.</string>
+    <string name="ai_err_assistant_empty">Réponse vide de l\'agent.</string>
+    <string name="ai_err_assistant_working">L\'agent travaille encore. Rouvrez dans un instant.</string>
+    <string name="ai_err_assistant_failed">L\'agent a échoué. Réessayez.</string>
     <string name="lic_enter_key">Entrez la clé de licence.</string>
     <string name="lic_check_failed">Clé non vérifiée. Réessayez.</string>
     <string name="lic_sign_in_first">Connectez-vous, puis activez la clé.</string>
@@ -291,5 +291,5 @@
     <string name="ocr_scan_failed">Scanly n\'a pas pu lire ce fichier. L\'analyse a échoué : la page n\'est pas forcément vide. Réessayez ou changez de fichier.</string>
     <string name="pay_upgrade_notice">Pour passer à un forfait supérieur, allez sur %1$s/upgrade avec le même compte : votre forfait change. Un autre forfait sur la page tarifaire ouvre un second abonnement, facturé en parallèle.</string>
     <string name="chat_own_model_local">Votre endpoint est sur le réseau du téléphone ou en http. Les documents se font sur le serveur Scanly : il faut une adresse https sur internet. Rien envoyé.</string>
-    <string name="chat_own_model_needs_agent">Les documents avec votre modèle passent par l\'assistant, désactivé pour l\'instant. Coupez l\'endpoint dans Réglages pour Scanly AI.</string>
+    <string name="chat_own_model_needs_agent">L\'Agent de documents est désactivé pour l\'instant et ne peut pas utiliser votre modèle. Coupez l\'endpoint dans Réglages pour Scanly AI.</string>
 </resources>

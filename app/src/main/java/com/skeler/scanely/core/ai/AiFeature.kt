@@ -20,7 +20,7 @@ enum class AiFeature(val label: String, val routing: CustomRouting) {
      * on Scanly's agent server, whose proxy calls their endpoint with their key and holds no key of
      * Scanly's, so it bills no credits. Never Scanly's model or designer instead (`AgentTurns`).
      */
-    DESIGN("Build Documents with AI", CustomRouting.YOUR_MODEL_ON_SCANLYS_AGENT),
+    DESIGN("Document Agent", CustomRouting.YOUR_MODEL_ON_SCANLYS_AGENT),
 
     /**
      * Speech to text. A custom endpoint is an OpenAI-compatible *chat* API, which takes no audio,

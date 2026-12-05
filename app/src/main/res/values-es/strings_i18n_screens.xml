@@ -251,9 +251,9 @@
     <string name="ai_err_design_no_id">El diseñador devolvió un documento sin ID.</string>
     <string name="ai_err_design_building">Tu documento aún se está creando. Reintenta luego.</string>
     <string name="ai_err_design_failed">Error del diseñador. Reintenta.</string>
-    <string name="ai_err_assistant_empty">El asistente respondió en blanco.</string>
-    <string name="ai_err_assistant_working">El asistente sigue trabajando. Vuelve al chat en un momento.</string>
-    <string name="ai_err_assistant_failed">El asistente falló. Reintenta.</string>
+    <string name="ai_err_assistant_empty">El agente respondió en blanco.</string>
+    <string name="ai_err_assistant_working">El agente sigue trabajando. Vuelve al chat en un momento.</string>
+    <string name="ai_err_assistant_failed">El agente falló. Reintenta.</string>
     <string name="lic_enter_key">Escribe tu clave.</string>
     <string name="lic_check_failed">No se pudo verificar. Reintenta.</string>
     <string name="lic_sign_in_first">Inicia sesión y canjea tu clave.</string>
@@ -291,5 +291,5 @@
     <string name="ocr_scan_failed">Scanly no pudo leer el archivo. El escaneo falló: no significa que la página esté en blanco. Reintenta u elige otro.</string>
     <string name="pay_upgrade_notice">Para cambiar a un plan superior, ve a %1$s/upgrade e inicia sesión con esta misma cuenta: se cambia el plan actual. Comprar otro en la página de precios crea una segunda suscripción, cobrada aparte.</string>
     <string name="chat_own_model_local">Tu endpoint está en la red de este teléfono o usa http. Los documentos se crean en el servidor de Scanly y necesitan una dirección https en internet. No se envió nada.</string>
-    <string name="chat_own_model_needs_agent">Crear documentos con tu modelo necesita el asistente, que ahora está apagado. Desactiva tu endpoint en Ajustes para usar Scanly AI.</string>
+    <string name="chat_own_model_needs_agent">El Agente de documentos está apagado, así que no puede usar tu modelo. Desactiva tu endpoint en Ajustes para usar Scanly AI.</string>
 </resources>

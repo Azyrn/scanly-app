@@ -132,12 +132,12 @@
     <string name="chat_step_previewing">पेज देखे जा रहे हैं</string>
     <string name="chat_step_delivering">फ़ाइल भेजी जा रही है</string>
     <string name="chat_agent_done">हो गया। आपकी फ़ाइलें नीचे हैं।</string>
-    <string name="chat_agent_failed">असिस्टेंट पूरा नहीं कर सका। आपका मैसेज रखा गया है; फिर से कोशिश करें।</string>
+    <string name="chat_agent_failed">एजेंट पूरा नहीं कर सका। आपका मैसेज रखा गया है; फिर से कोशिश करें।</string>
     <string name="chat_agent_about_file">(फ़ाइल %1$s के बारे में।)</string>
     <string name="chat_agent_delivered">%1$s भेजी गई</string>
     <string name="chat_approval_title">यह वेबसाइट खोलें?</string>
-    <string name="chat_approval_new_url">यह लिंक आपके मैसेज या सर्च नतीजों में नहीं है, इसलिए इसे खोलने के लिए असिस्टेंट को आपकी मंज़ूरी चाहिए।</string>
-    <string name="chat_approval_page_link">असिस्टेंट ने जो पेज खोला, उसमें यह लिंक मिला है और इसे खोलने के लिए आपकी मंज़ूरी चाहिए।</string>
+    <string name="chat_approval_new_url">यह लिंक आपके मैसेज या सर्च नतीजों में नहीं है, इसलिए इसे खोलने के लिए एजेंट को आपकी मंज़ूरी चाहिए।</string>
+    <string name="chat_approval_page_link">एजेंट ने जो पेज खोला, उसमें यह लिंक मिला है और इसे खोलने के लिए आपकी मंज़ूरी चाहिए।</string>
     <string name="chat_approval_warn_query">इस लिंक में \"?\" के बाद अतिरिक्त डेटा है। अगर आप इस साइट पर भरोसा नहीं करते, तो अस्वीकार करें दबाएं: यह इस चैट का कुछ हिस्सा पा सकती है।</string>
     <string name="chat_approval_warn_long">असामान्य रूप से लंबा लिंक। भरोसा नहीं तो मना करें: चैट का कुछ हिस्सा मिल सकता है।</string>
     <string name="chat_approval_countdown">%1$s में जवाब न मिलने पर मना।</string>

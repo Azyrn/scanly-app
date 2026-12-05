@@ -175,12 +175,12 @@
     <string name="chat_step_previewing">مراجعة الصفحات</string>
     <string name="chat_step_delivering">تسليم الملف</string>
     <string name="chat_agent_done">تم. ملفاتك أدناه.</string>
-    <string name="chat_agent_failed">تعذّر على المساعد إكمال المهمة. رسالتك محفوظة؛ حاول مرة أخرى.</string>
+    <string name="chat_agent_failed">تعذّر على الوكيل إكمال المهمة. رسالتك محفوظة؛ حاول مرة أخرى.</string>
     <string name="chat_agent_about_file">(بخصوص الملف %1$s.)</string>
     <string name="chat_agent_delivered">تم تسليم %1$s</string>
     <string name="chat_approval_title">هل تريد فتح هذا الموقع؟</string>
-    <string name="chat_approval_new_url">هذا الرابط ليس في رسالتك ولا في نتائج البحث، لذا يحتاج المساعد إلى موافقتك لفتحه.</string>
-    <string name="chat_approval_page_link">وجد المساعد هذا الرابط في صفحة فتحها، ويحتاج إلى موافقتك لفتحه.</string>
+    <string name="chat_approval_new_url">هذا الرابط ليس في رسالتك ولا في نتائج البحث، لذا يحتاج الوكيل إلى موافقتك لفتحه.</string>
+    <string name="chat_approval_page_link">وجد الوكيل هذا الرابط في صفحة فتحها، ويحتاج إلى موافقتك لفتحه.</string>
     <string name="chat_approval_warn_query">يحمل هذا الرابط بيانات إضافية بعد علامة «؟». إن كنت لا تثق بهذا الموقع، فاضغط رفض: قد يتلقى جزءًا من هذه المحادثة.</string>
     <string name="chat_approval_warn_long">هذا الرابط طويل بشكل غير معتاد. إن كنت لا تثق بهذا الموقع، فاضغط رفض: قد يتلقى جزءًا من هذه المحادثة.</string>
     <string name="chat_approval_countdown">عدم الرد خلال %1$s يعني الرفض.</string>

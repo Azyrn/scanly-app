@@ -264,9 +264,9 @@
     <string name="ai_err_design_no_id">Дизайнер прислал документ без ID.</string>
     <string name="ai_err_design_building">Документ всё ещё создаётся. Попробуйте через минуту.</string>
     <string name="ai_err_design_failed">Сбой дизайнера. Повторите.</string>
-    <string name="ai_err_assistant_empty">Ассистент прислал пустой ответ.</string>
-    <string name="ai_err_assistant_working">Ассистент ещё работает. Откройте этот чат через минуту.</string>
-    <string name="ai_err_assistant_failed">Сбой ассистента. Повторите.</string>
+    <string name="ai_err_assistant_empty">Агент прислал пустой ответ.</string>
+    <string name="ai_err_assistant_working">Агент ещё работает. Откройте этот чат через минуту.</string>
+    <string name="ai_err_assistant_failed">Сбой агента. Повторите.</string>
     <string name="lic_enter_key">Введите ключ.</string>
     <string name="lic_check_failed">Ключ не проверен. Повторите.</string>
     <string name="lic_sign_in_first">Войдите, затем активируйте ключ.</string>
@@ -306,5 +306,5 @@
     <string name="ocr_scan_failed">Scanly не смог прочитать файл. Это сбой, а не пустая страница. Повторите или выберите другой файл.</string>
     <string name="pay_upgrade_notice">Чтобы перейти на тариф выше, откройте %1$s/upgrade и войдите тем же аккаунтом: тариф изменится. Покупка тарифа на странице цен создаст вторую подписку.</string>
     <string name="chat_own_model_local">Эндпоинт в сети телефона или на http. Документы делает сервер Scanly, нужен https-адрес в интернете. Ничего не отправлено.</string>
-    <string name="chat_own_model_needs_agent">Документам на вашей модели нужен ассистент, а он сейчас выключен. Отключите эндпоинт в настройках, чтобы работал Scanly AI.</string>
+    <string name="chat_own_model_needs_agent">Агент документов сейчас выключен и не может работать на вашей модели. Отключите эндпоинт в настройках, чтобы работал Scanly AI.</string>
 </resources>

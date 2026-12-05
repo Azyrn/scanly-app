@@ -251,9 +251,9 @@
     <string name="ai_err_design_no_id">O designer enviou um documento sem ID.</string>
     <string name="ai_err_design_building">Documento ainda sendo criado. Tente em instantes.</string>
     <string name="ai_err_design_failed">Designer falhou. Tente de novo.</string>
-    <string name="ai_err_assistant_empty">Assistente enviou resposta vazia.</string>
-    <string name="ai_err_assistant_working">O assistente ainda trabalha. Reabra o chat em instantes.</string>
-    <string name="ai_err_assistant_failed">Assistente falhou. Tente de novo.</string>
+    <string name="ai_err_assistant_empty">Agente enviou resposta vazia.</string>
+    <string name="ai_err_assistant_working">O agente ainda trabalha. Reabra o chat em instantes.</string>
+    <string name="ai_err_assistant_failed">Agente falhou. Tente de novo.</string>
     <string name="lic_enter_key">Digite a chave.</string>
     <string name="lic_check_failed">Falha ao verificar. Tente de novo.</string>
     <string name="lic_sign_in_first">Entre e depois resgate a chave.</string>
@@ -291,5 +291,5 @@
     <string name="ocr_scan_failed">O Scanly não leu o arquivo. Isso não quer dizer página em branco. Tente de novo ou escolha outro.</string>
     <string name="pay_upgrade_notice">Para mudar para um plano maior, acesse %1$s/upgrade e entre com a mesma conta daqui: isso altera o plano atual. Comprar outro plano nos preços inicia uma segunda assinatura, cobrada junto com esta.</string>
     <string name="chat_own_model_local">Seu endpoint está na rede deste celular ou usa http. Os documentos rodam no servidor do Scanly e precisam de um endereço https na internet. Nada foi enviado.</string>
-    <string name="chat_own_model_needs_agent">Criar documentos com seu modelo precisa do assistente, que está desligado agora. Desligue o endpoint em Ajustes para usar o Scanly AI.</string>
+    <string name="chat_own_model_needs_agent">O Agente de documentos está desligado agora e não pode usar seu modelo. Desligue o endpoint em Ajustes para usar o Scanly AI.</string>
 </resources>
