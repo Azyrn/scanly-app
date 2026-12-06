@@ -151,3 +151,5 @@ jobs:
         with:
           name: debug-apk
           path: app/build/outputs/apk/debug/*.apk
+          # Nothing downloads it; at 90 days the APKs filled the private repo's Actions storage.
+          retention-days: 1
