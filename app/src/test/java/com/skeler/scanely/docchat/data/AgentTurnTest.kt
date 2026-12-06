@@ -61,6 +61,21 @@ class AgentTurnTest {
         }
     }
 
+    @Test fun `a daily cap refusal on Scanly's model reaches the user as the server wrote it`() = runBlocking {
+        val message = "You reached today's limit of 100 Document Agent messages. They come back in about 5 hours."
+        // Byte for byte what messageLimit(...).toResponse() in worker/src/agent-store.ts sends.
+        worker.route("/v1/agent/turns") {
+            429 to """{"error":{"code":"rate_limited","message":"$message","limit":100,"window":"day","resetsAt":1796601600000}}"""
+        }
+        try {
+            client.start(AgentTurnRequest("c", "hi", emptyList()), "key")
+            fail("expected a refusal")
+        } catch (error: FatalAiException) {
+            // AgentTurns.runAgentTurn writes exactly this as the reply.
+            assertEquals(ErrorBody(message, retryable = true, code = "rate_limited"), error.result.toReplyBody())
+        }
+    }
+
     @Test fun `only a confirmed terminal own-model error unconditionally needs a fresh operation key`() {
         val failed = ErrorBody("bad key", code = "own_model_error", agentTurnId = "accepted")
         assertEquals("retry-accepted", failed.ownModelRetryKey)

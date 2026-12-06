@@ -44,7 +44,9 @@ class AgentClient @Inject constructor(
     suspend fun start(request: AgentTurnRequest, requestKey: String): AgentTurnAccepted = try {
         api.startAgentTurn(request, requestKey)
     } catch (e: HttpException) {
-        if (request.ownModel != null && e.code() == HTTP_TOO_MANY_REQUESTS) e.response()?.let { throw failureOf(it) }
+        // A refused start is final and its message says when to come back. As a transient error it
+        // would reach the chat only as the generic "couldn't finish".
+        if (e.code() == HTTP_TOO_MANY_REQUESTS) e.response()?.let { throw failureOf(it) }
         throw e.toAiException(context)
     }
 
