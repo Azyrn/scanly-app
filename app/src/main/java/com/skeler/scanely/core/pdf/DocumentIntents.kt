@@ -15,7 +15,13 @@ import android.net.Uri
 import android.util.Log
 import com.skeler.scanely.R
 
-/** Opening and sharing exported files through other apps; every entry point never throws. */
+/**
+ * Opening and sharing exported files through other apps; every entry point never throws.
+ *
+ * Read access travels only as the intent's ClipData + FLAG_GRANT_READ_URI_PERMISSION, so Android
+ * grants it to the app the user picks. Never grantUriPermission to every matching app up front:
+ * that hands ID cards and scans to apps the user never chose, until reboot.
+ */
 object DocumentIntents {
 
     private const val TAG = "ScanExporter"
@@ -39,8 +45,6 @@ object DocumentIntents {
             return false
         }
 
-        grantToResolvers(context, view, uri)
-
         // The bare VIEW intent first: the system raises its own "Open with" picker when more than
         // one app matches. ACTION_CHOOSER is not resolvable on every ROM — where the intent
         // resolver has been stripped it throws ActivityNotFoundException even though the VIEW
@@ -60,7 +64,6 @@ object DocumentIntents {
             clipData = ClipData.newRawUri("Export", uri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        grantToResolvers(context, send, uri)
         if (context !is Activity) send.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
         // Sharing genuinely wants the picker, so the chooser leads here — but it falls back to the
@@ -86,7 +89,6 @@ object DocumentIntents {
             }
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        uris.forEach { grantToResolvers(context, send, it) }
         return launchChooserOrSend(context, send)
     }
 
@@ -111,18 +113,4 @@ object DocumentIntents {
         context.packageManager
             .queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)
             .isNotEmpty()
-
-    private fun grantToResolvers(context: Context, intent: Intent, uri: Uri) {
-        val resolvers = context.packageManager
-            .queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)
-        for (info in resolvers) {
-            runCatching {
-                context.grantUriPermission(
-                    info.activityInfo.packageName,
-                    uri,
-                    Intent.FLAG_GRANT_READ_URI_PERMISSION
-                )
-            }
-        }
-    }
 }
