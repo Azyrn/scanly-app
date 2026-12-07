@@ -54,6 +54,6 @@ private fun <S> AnimatedContentTransitionScope<S>.arrival(rise: Int): ContentTra
             slideInVertically(stallTolerant(tween(ENTER_MS, easing = EaseOutExpo))) { rise }
         ) togetherWith fadeOut(tween(EXIT_MS, easing = EaseOutExpo)) using null
 
-private const val ENTER_MS = 260
+private const val ENTER_MS = 150
 private const val EXIT_MS = 120
-private val RISE = 12.dp
+private val RISE = 6.dp
