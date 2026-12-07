@@ -104,7 +104,13 @@ private fun popExit(
  */
 private const val MAX_STEP_MS = 17L
 private const val HOLD_WINDOW_MS = 120L
-private const val MAX_DELAY_MS = 150L
+
+// Play time runs at 1/animator-scale of wall time, so at 0.7x a 141 ms first frame (Results, debug
+// build, 2026-12-06) is a 202 ms step: a 150 ms cap would still show the push 76 % done.
+private const val MAX_DELAY_MS = 250L
+
+/** [spec], with its first stretch held back through a stall instead of skipped; see above. */
+fun <T> stallTolerant(spec: FiniteAnimationSpec<T>): FiniteAnimationSpec<T> = StallTolerant(spec)
 
 private class StallTolerant<T>(private val inner: FiniteAnimationSpec<T>) : FiniteAnimationSpec<T> {
     override fun <V : AnimationVector> vectorize(
@@ -129,7 +135,9 @@ private class VectorizedStallTolerant<V : AnimationVector>(
             delayNanos = 0L
         }
         val step = playTimeNanos - lastPlayTimeNanos
-        if (step > MAX_STEP_NANOS && playTimeNanos - delayNanos < HOLD_WINDOW_NANOS) {
+        // The window is judged by where the clock stood before this step: judged after it, a first
+        // frame longer than the window itself was never held, and the motion appeared finished.
+        if (step > MAX_STEP_NANOS && lastPlayTimeNanos - delayNanos < HOLD_WINDOW_NANOS) {
             delayNanos = (delayNanos + step - MAX_STEP_NANOS).coerceAtMost(MAX_DELAY_NANOS)
         }
         lastPlayTimeNanos = playTimeNanos

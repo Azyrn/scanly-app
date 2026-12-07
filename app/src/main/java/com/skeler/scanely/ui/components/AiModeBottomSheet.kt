@@ -18,8 +18,13 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -38,12 +43,19 @@ fun AiModeBottomSheet(
     /** Features switched off server-side are left out; see `FeatureSwitches`. */
     offeredFeatures: Set<AiFeature> = AiFeature.entries.toSet(),
     /** Extraction is paid-only and its presets come from the server; hidden until both are true. */
-    showExtractData: Boolean = false
+    showExtractData: Boolean = false,
+    /** The sheet's own window gaining or losing focus: it loses it once a picker covers it. */
+    onWindowFocusChanged: (Boolean) -> Unit = {}
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState
     ) {
+        val windowInfo = LocalWindowInfo.current
+        val focusChanged by rememberUpdatedState(onWindowFocusChanged)
+        LaunchedEffect(windowInfo) {
+            snapshotFlow { windowInfo.isWindowFocused }.collect { focusChanged(it) }
+        }
         Column(
             modifier = Modifier.padding(bottom = 32.dp)
         ) {

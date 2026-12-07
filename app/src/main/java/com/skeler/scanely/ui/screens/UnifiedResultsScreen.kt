@@ -65,6 +65,7 @@ import com.skeler.scanely.ui.components.ExportContent
 import com.skeler.scanely.ui.components.ExtractedTextActions
 import com.skeler.scanely.ui.components.ExtractedTextSection
 import com.skeler.scanely.ui.components.PADDLE_EXPORT_FORMATS
+import com.skeler.scanely.ui.components.ResultPhaseContent
 import com.skeler.scanely.ui.components.ResultsSectionHeader
 import com.skeler.scanely.ui.components.ScanActionCard
 import com.skeler.scanely.ui.components.ScanResultSkeleton
@@ -159,129 +160,137 @@ fun UnifiedResultsScreen() {
                 )
             }
 
-            when {
-                uiState.isLoading -> {
-                    uiState.progress?.let { progress ->
-                        BatchScanProgress(
-                            progress = progress,
-                            modifier = Modifier.padding(top = 8.dp, bottom = 20.dp)
-                        )
-                    }
-                    ScanResultSkeleton(modifier = Modifier.padding(top = 8.dp))
-                }
-                uiState.failure != null -> {
-                    EmptyResultContent(failure = uiState.failure)
-                }
-                uiState.isEmpty -> {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 120.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = stringResource(R.string.scr_unified_none_detected),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center
-                        )
-                    }
-                }
-                else -> {
-                    val sections = resultsSections(
-                        hasBarcodes = barcodeActions.isNotEmpty(),
-                        hasText = uiState.hasText
-                    )
-
-                    Spacer(modifier = Modifier.height(4.dp))
-
-                    if (sections.showBarcodes) {
-                        ResultsSectionHeader(
-                            icon = Icons.Rounded.QrCode2,
-                            title = pluralStringResource(
-                                R.plurals.scr_unified_scanned_codes,
-                                barcodeActions.size,
-                                barcodeActions.size
-                            )
-                        )
-                        Spacer(modifier = Modifier.height(12.dp))
-                        barcodeActions.forEach { action ->
-                            ScanActionCard(
-                                action = action,
-                                onClick = { ActionExecutor.execute(context, action) },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(bottom = 8.dp)
+            val phase = when {
+                uiState.isLoading -> UnifiedPhase.LOADING
+                uiState.failure != null -> UnifiedPhase.FAILURE
+                uiState.isEmpty -> UnifiedPhase.EMPTY
+                else -> UnifiedPhase.CONTENT
+            }
+            ResultPhaseContent(phase = phase) { shown ->
+                when (shown) {
+                    UnifiedPhase.LOADING -> {
+                        uiState.progress?.let { progress ->
+                            BatchScanProgress(
+                                progress = progress,
+                                modifier = Modifier.padding(top = 8.dp, bottom = 20.dp)
                             )
                         }
-                        if (sections.showText) {
-                            Spacer(modifier = Modifier.height(24.dp))
-                        }
+                        ScanResultSkeleton(modifier = Modifier.padding(top = 8.dp))
                     }
-
-                    if (markdownSource != null && sections.showText) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            FilterChip(
-                                selected = !markdownMode,
-                                onClick = { markdownView = false },
-                                label = { Text(stringResource(R.string.cmp_chip_original)) }
-                            )
-                            FilterChip(
-                                selected = markdownMode,
-                                onClick = { markdownView = true },
-                                label = { Text("Markdown") }
-                            )
-                        }
-                        Spacer(modifier = Modifier.height(10.dp))
+                    UnifiedPhase.FAILURE -> {
+                        EmptyResultContent(failure = uiState.failure)
                     }
-
-                    if (sections.showText) {
-                        val hasActions = quickActions.isNotEmpty()
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
+                    UnifiedPhase.EMPTY -> {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 120.dp),
+                            contentAlignment = Alignment.Center
                         ) {
-                            ResultsSectionHeader(
-                                icon = Icons.AutoMirrored.Rounded.Notes,
-                                title = stringResource(R.string.scr_results_extracted_text)
+                            Text(
+                                text = stringResource(R.string.scr_unified_none_detected),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center
                             )
-                            // ExtractedTextActions emits one sibling per button, so it needs its
-                            // own Row — in the SpaceBetween parent the buttons would spread apart.
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                ExtractedTextActions(
-                                    state = textState,
-                                    text = visibleText,
-                                    onCopy = onCopyExtracted,
-                                    onExport = { exportText(preview, it) },
-                                    exportFormats = exportFormats,
-                                    disabledFormats = disabledFormats,
-                                    onSaveEdit = { unifiedViewModel.updateExtractedText(it) },
-                                    previewContent = preview,
-                                    compact = true,
-                                    leading = if (hasActions) {
-                                        {
-                                            ActionsButton(
-                                                actions = quickActions,
-                                                onExecute = { ActionExecutor.execute(context, it) },
-                                                compact = true
-                                            )
-                                        }
-                                    } else {
-                                        null
-                                    }
+                        }
+                    }
+                    UnifiedPhase.CONTENT -> {
+                        val sections = resultsSections(
+                            hasBarcodes = barcodeActions.isNotEmpty(),
+                            hasText = uiState.hasText
+                        )
+
+                        Spacer(modifier = Modifier.height(4.dp))
+
+                        if (sections.showBarcodes) {
+                            ResultsSectionHeader(
+                                icon = Icons.Rounded.QrCode2,
+                                title = pluralStringResource(
+                                    R.plurals.scr_unified_scanned_codes,
+                                    barcodeActions.size,
+                                    barcodeActions.size
                                 )
+                            )
+                            Spacer(modifier = Modifier.height(12.dp))
+                            barcodeActions.forEach { action ->
+                                ScanActionCard(
+                                    action = action,
+                                    onClick = { ActionExecutor.execute(context, action) },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(bottom = 8.dp)
+                                )
+                            }
+                            if (sections.showText) {
+                                Spacer(modifier = Modifier.height(24.dp))
                             }
                         }
 
-                        Spacer(modifier = Modifier.height(8.dp))
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                        Spacer(modifier = Modifier.height(12.dp))
-                        ExtractedTextSection(
-                            state = textState,
-                            text = visibleText,
-                            markdown = markdownMode
-                        )
+                        if (markdownSource != null && sections.showText) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                FilterChip(
+                                    selected = !markdownMode,
+                                    onClick = { markdownView = false },
+                                    label = { Text(stringResource(R.string.cmp_chip_original)) }
+                                )
+                                FilterChip(
+                                    selected = markdownMode,
+                                    onClick = { markdownView = true },
+                                    label = { Text("Markdown") }
+                                )
+                            }
+                            Spacer(modifier = Modifier.height(10.dp))
+                        }
+
+                        if (sections.showText) {
+                            val hasActions = quickActions.isNotEmpty()
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                ResultsSectionHeader(
+                                    icon = Icons.AutoMirrored.Rounded.Notes,
+                                    title = stringResource(R.string.scr_results_extracted_text)
+                                )
+                                // ExtractedTextActions emits one sibling per button, so it needs its
+                                // own Row — in the SpaceBetween parent the buttons would spread apart.
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    ExtractedTextActions(
+                                        state = textState,
+                                        text = visibleText,
+                                        onCopy = onCopyExtracted,
+                                        onExport = { exportText(preview, it) },
+                                        exportFormats = exportFormats,
+                                        disabledFormats = disabledFormats,
+                                        onSaveEdit = { unifiedViewModel.updateExtractedText(it) },
+                                        previewContent = preview,
+                                        compact = true,
+                                        leading = if (hasActions) {
+                                            {
+                                                ActionsButton(
+                                                    actions = quickActions,
+                                                    onExecute = { ActionExecutor.execute(context, it) },
+                                                    compact = true
+                                                )
+                                            }
+                                        } else {
+                                            null
+                                        }
+                                    )
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.height(8.dp))
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                            Spacer(modifier = Modifier.height(12.dp))
+                            ExtractedTextSection(
+                                state = textState,
+                                text = visibleText,
+                                markdown = markdownMode
+                            )
+                        }
                     }
                 }
             }
@@ -345,3 +354,5 @@ private fun ActionsButton(
         }
     }
 }
+
+private enum class UnifiedPhase { LOADING, FAILURE, EMPTY, CONTENT }

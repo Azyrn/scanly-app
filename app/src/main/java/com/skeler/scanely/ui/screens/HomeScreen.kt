@@ -52,6 +52,7 @@ import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -107,7 +108,9 @@ import com.skeler.scanely.ui.viewmodel.AiScanViewModel
 import com.skeler.scanely.ui.viewmodel.OcrViewModel
 import com.skeler.scanely.ui.viewmodel.PaywallViewModel
 import com.skeler.scanely.ui.viewmodel.UnifiedScanViewModel
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 private const val WORDMARK = "Scanly"
 
@@ -160,6 +163,7 @@ fun HomeScreen() {
     val snackbarHostState = remember { SnackbarHostState() }
     var showAiBottomSheet by remember { mutableStateOf(false) }
     var leavingAiSheet by remember { mutableStateOf(false) }
+    var aiSheetFocused by remember { mutableStateOf(true) }
     val aiSheetState = rememberBottomSheetState(
         initialValue = SheetValue.Hidden,
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
@@ -293,6 +297,8 @@ fun HomeScreen() {
     }
 
     fun onAiModeSelected(mode: AiMode) {
+        // The sheet stays up while it slides away; a second tap on it then must not act twice.
+        if (leavingAiSheet) return
         pendingAiMode = mode
         val screen = when (mode) {
             // A chat of its own: designs and revisions are turns, not a scan result.
@@ -307,7 +313,6 @@ fun HomeScreen() {
             // slide: removing it waits on the window manager (9-18 ms, perfetto 2026-11-11), which in
             // the slide's first frame was a dropped frame. Home's sheet flag is not saved, so a return
             // to Home finds it closed.
-            if (leavingAiSheet) return
             leavingAiSheet = true
             scope.launch {
                 aiSheetState.hide()
@@ -315,11 +320,28 @@ fun HomeScreen() {
             }
             return
         }
-        showAiBottomSheet = false
+        if (mode == AiMode.EXTRACT_DATA) {
+            showAiBottomSheet = false
+            showExtractionSheet = true
+            return
+        }
+        // The system picker rises over the sheet, and the sheet slides away beneath it once the
+        // picker has the window's focus. Dropping it at once left bare Home on screen for the
+        // 100-150 ms the picker takes to appear; the timeout covers a picker that never does.
+        leavingAiSheet = true
+        scope.launch {
+            try {
+                withTimeoutOrNull(PICKER_COVER_TIMEOUT_MS) {
+                    snapshotFlow { aiSheetFocused }.first { !it }
+                }
+                aiSheetState.hide()
+            } finally {
+                showAiBottomSheet = false
+                leavingAiSheet = false
+            }
+        }
         when (mode) {
-            AiMode.EXTRACT_TEXT -> aiMultiGalleryPicker()
             AiMode.EXTRACT_PDF_TEXT -> aiMultiDocumentPicker()
-            AiMode.EXTRACT_DATA -> showExtractionSheet = true
             else -> aiMultiGalleryPicker()
         }
     }
@@ -571,7 +593,8 @@ fun HomeScreen() {
             onDismiss = { showAiBottomSheet = false },
             onModeSelected = { mode -> onAiModeSelected(mode) },
             offeredFeatures = offeredFeatures,
-            showExtractData = paywallState.extractionPresets.isNotEmpty()
+            showExtractData = paywallState.extractionPresets.isNotEmpty(),
+            onWindowFocusChanged = { aiSheetFocused = it }
         )
     }
 
@@ -765,3 +788,5 @@ private fun PlayUpdateAction(update: PlayUpdate, onShowNotes: () -> Unit) {
 
 private val CARD_EDGE_WIDTH = 1.dp
 private const val CARD_EDGE_ALPHA = 0.12f
+
+private const val PICKER_COVER_TIMEOUT_MS = 1_000L

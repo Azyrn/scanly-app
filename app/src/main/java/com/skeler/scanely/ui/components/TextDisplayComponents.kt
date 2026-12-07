@@ -2,8 +2,13 @@
 
 package com.skeler.scanely.ui.components
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.EaseOutCirc
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -30,7 +35,13 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -47,6 +58,9 @@ import com.skeler.scanely.R
 import com.skeler.scanely.core.ai.AiStage
 import com.skeler.scanely.core.common.LocalReadingTextScale
 import com.skeler.scanely.core.ocr.BatchProgress
+import com.skeler.scanely.navigation.EaseOutExpo
+import com.skeler.scanely.navigation.LocalScreenArrived
+import kotlinx.coroutines.flow.first
 
 @Composable
 fun ReadableTextContent(
@@ -173,7 +187,7 @@ fun ProcessingContent(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        LoadingIndicator(modifier = Modifier.size(48.dp))
+        ArrivingLoadingIndicator()
         Spacer(modifier = Modifier.height(24.dp))
 
         Text(
@@ -195,13 +209,9 @@ fun ProcessingContent(
 
         if (stage != null) {
             Spacer(modifier = Modifier.height(12.dp))
-            val stageProgress by animateFloatAsState(
-                targetValue = (stage.ordinal + 1) / 5f,
-                animationSpec = tween(300),
-                label = "StageProgress"
-            )
+            val stageProgress = rememberCreepingStageProgress(stage)
             LinearProgressIndicator(
-                progress = { stageProgress },
+                progress = { stageProgress.value },
                 modifier = Modifier
                     .width(220.dp)
                     .clip(RoundedCornerShape(50))
@@ -256,6 +266,60 @@ fun ProcessingContent(
         }
     }
 }
+
+/**
+ * The morphing indicator, held back until the screen has slid in, then faded in.
+ *
+ * Its first composition builds seven shape morphs on the main thread: 65-100 ms in a debug build
+ * (perfetto, 2026-12-06), every instance. Composed in a push's first frame, that stall swallowed
+ * the slide. A static frame takes the stall without anyone seeing it, and the status text and
+ * progress bar beneath already answer the tap.
+ */
+@Composable
+private fun ArrivingLoadingIndicator() {
+    val arrived = LocalScreenArrived.current
+    var show by remember { mutableStateOf(arrived.value) }
+    LaunchedEffect(arrived) {
+        snapshotFlow { arrived.value }.first { it }
+        show = true
+    }
+    Box(modifier = Modifier.size(48.dp)) {
+        AnimatedVisibility(
+            visible = show,
+            enter = fadeIn(tween(INDICATOR_ENTER_MS, easing = EaseOutExpo)) +
+                scaleIn(tween(INDICATOR_ENTER_MS, easing = EaseOutExpo), initialScale = 0.9f)
+        ) {
+            LoadingIndicator(modifier = Modifier.size(48.dp))
+        }
+    }
+}
+
+/**
+ * Stage progress that never sits still: each stage jumps to its share of the bar, then creeps
+ * toward the next one, slowing as it goes, without reaching it. A determinate bar frozen at 60 %
+ * for the seconds the server reads a page looked stuck; a bar that keeps moving reads as work.
+ */
+@Composable
+private fun rememberCreepingStageProgress(stage: AiStage): State<Float> {
+    val progress = remember { Animatable(stageStart(stage)) }
+    LaunchedEffect(stage) {
+        val start = stageStart(stage)
+        // A later stage never pulls the bar back, even when the creep overshot its start.
+        if (progress.value < start) progress.animateTo(start, tween(STAGE_JUMP_MS, easing = EaseOutExpo))
+        val ceiling = start + (stageStart(stage, 1) - start) * CREEP_SHARE
+        if (progress.value < ceiling) progress.animateTo(ceiling, tween(CREEP_MS, easing = EaseOutCirc))
+    }
+    return progress.asState()
+}
+
+private fun stageStart(stage: AiStage, ahead: Int = 0): Float =
+    ((stage.ordinal + 1 + ahead) / STAGE_COUNT).coerceAtMost(1f)
+
+private const val STAGE_COUNT = 5f
+private const val STAGE_JUMP_MS = 320
+private const val CREEP_MS = 14_000
+private const val CREEP_SHARE = 0.85f
+private const val INDICATOR_ENTER_MS = 240
 
 @Composable
 fun TranslatingContent(modifier: Modifier = Modifier) {

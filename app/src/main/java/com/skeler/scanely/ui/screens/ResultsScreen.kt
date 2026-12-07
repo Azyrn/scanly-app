@@ -75,6 +75,7 @@ import com.skeler.scanely.ui.components.ExtractedTextSection
 import com.skeler.scanely.ui.components.LanguageChipRow
 import com.skeler.scanely.ui.components.PaywallSheet
 import com.skeler.scanely.ui.components.ProcessingContent
+import com.skeler.scanely.ui.components.ResultPhaseContent
 import com.skeler.scanely.ui.components.ResultsSectionHeader
 import com.skeler.scanely.ui.components.STRUCTURED_EXPORT_FORMATS
 import com.skeler.scanely.ui.components.ScanResultSkeleton
@@ -279,203 +280,221 @@ fun ResultsScreen() {
                         fontWeight = FontWeight.Medium
                     )
                 }
-                when {
-                    aiState.isProcessing -> {
-                        ProcessingContent(
-                            currentFile = aiState.currentFileIndex,
-                            totalFiles = aiState.totalFiles,
-                            stage = aiState.stage,
-                            stageMessage = aiState.stageMessage,
-                            streamingText = aiState.streamingText,
-                            onCancel = {
-                                aiViewModel.cancelProcessing()
-                                onBack()
-                            }
-                        )
-                    }
-                    isProcessing -> {
-                        ocrState.progress?.let { progress ->
-                            BatchScanProgress(
-                                progress = progress,
-                                modifier = Modifier.padding(top = 8.dp, bottom = 20.dp)
-                            )
-                        }
-                        ScanResultSkeleton(
-                            modifier = Modifier.padding(top = 8.dp),
-                            showChips = false
-                        )
-                    }
-                    isTranslating -> {
-                        TranslatingContent()
-                    }
-                    aiError != null -> {
-                        AiErrorContent(message = aiError.message, canRetry = retryableError)
-                    }
-                    displayText != null && (parsed == null || (jsonMode && jsonText == null)) -> {
-                        androidx.compose.material3.LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-                    }
-                    displayText != null && parsed != null -> {
-                        val runInfo = aiState.runInfo
-                        val freshAiSuccess = isAiResult && historyText == null && aiState.result is AiResult.Success
-                        val credential: (@Composable () -> Unit)? =
-                            if (freshAiSuccess && runInfo != null) {
-                                {
-                                    CredentialBadge(model = runInfo.model)
+                val phase = when {
+                    aiState.isProcessing -> ResultsPhase.AI_PROCESSING
+                    isProcessing -> ResultsPhase.OCR_PROCESSING
+                    isTranslating -> ResultsPhase.TRANSLATING
+                    aiError != null -> ResultsPhase.ERROR
+                    displayText != null && (parsed == null || (jsonMode && jsonText == null)) ->
+                        ResultsPhase.PREPARING_VIEW
+                    displayText != null -> ResultsPhase.CONTENT
+                    else -> ResultsPhase.EMPTY
+                }
+                // What the wait showed last: the view fading out keeps it instead of redrawing
+                // itself from a state that has already finished.
+                val processing = rememberLastWhile(aiState, aiState.isProcessing)
+                ResultPhaseContent(phase = rememberPhaseAcrossPreparation(phase)) { shown ->
+                    when (shown) {
+                        ResultsPhase.AI_PROCESSING -> {
+                            ProcessingContent(
+                                currentFile = processing.currentFileIndex,
+                                totalFiles = processing.totalFiles,
+                                stage = processing.stage,
+                                stageMessage = processing.stageMessage,
+                                streamingText = processing.streamingText,
+                                onCancel = {
+                                    aiViewModel.cancelProcessing()
+                                    onBack()
                                 }
-                            } else {
-                                null
-                            }
-
-                        if (isAiResult && isOnline) {
-                            LanguageChipRow(
-                                cachedLanguages = cachedLanguages,
-                                currentLanguage = currentLanguage,
-                                showLanguageMenu = showLanguageMenu,
-                                onShowLanguageMenu = { showLanguageMenu = true },
-                                onDismissLanguageMenu = { showLanguageMenu = false },
-                                onSelectOriginal = {
-                                    resultView = ResultView.PLAIN
-                                    aiViewModel.showOriginal()
-                                },
-                                onSelectCached = {
-                                    resultView = ResultView.PLAIN
-                                    aiViewModel.selectCachedLanguage(it)
-                                },
-                                allLanguages = languages,
-                                onNewLanguageSelected = { language ->
-                                    showLanguageMenu = false
-                                    scanViewModel.triggerAiWithRateLimit {
-                                        resultView = ResultView.PLAIN
-                                        aiViewModel.translateResult(language)
-                                    }
-                                },
-                                onComposeText = { navigator.go(Destination.TextCompose) },
-                                showMarkdown = hasMarkdown,
-                                markdownSelected = markdownMode,
-                                onSelectMarkdown = { resultView = ResultView.MARKDOWN },
-                                showJson = hasMarkdown,
-                                jsonSelected = jsonMode,
-                                onSelectJson = { resultView = ResultView.JSON },
-                                showTranslate = AiFeature.TRANSLATE in offeredFeatures
                             )
-                            Spacer(modifier = Modifier.height(10.dp))
-                        } else if (hasMarkdown) {
-                            // Offline scans have no language row; still offer the structured view.
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                FilterChip(
-                                    selected = !markdownMode && !jsonMode,
-                                    onClick = { resultView = ResultView.PLAIN },
-                                    label = { Text(stringResource(R.string.cmp_chip_original)) }
-                                )
-                                FilterChip(
-                                    selected = markdownMode,
-                                    onClick = { resultView = ResultView.MARKDOWN },
-                                    label = { Text("Markdown") }
-                                )
-                                FilterChip(
-                                    selected = jsonMode,
-                                    onClick = { resultView = ResultView.JSON },
-                                    label = { Text("JSON") }
+                        }
+                        ResultsPhase.OCR_PROCESSING -> {
+                            ocrState.progress?.let { progress ->
+                                BatchScanProgress(
+                                    progress = progress,
+                                    modifier = Modifier.padding(top = 8.dp, bottom = 20.dp)
                                 )
                             }
-                            Spacer(modifier = Modifier.height(10.dp))
+                            ScanResultSkeleton(
+                                modifier = Modifier.padding(top = 8.dp),
+                                showChips = false
+                            )
                         }
-
-                        // Both describe the scan itself, so they follow the scan and not a
-                        // translation of it, and never a row reopened from history.
-                        val scan = (aiState.result as? AiResult.Success)
-                            ?.takeIf { historyText == null && currentLanguage == null }
-                        if (scan != null) {
-                            val cards: List<@Composable () -> Unit> = listOfNotNull(
-                                scan.extraction?.let {
+                        ResultsPhase.TRANSLATING -> {
+                            TranslatingContent()
+                        }
+                        ResultsPhase.ERROR -> if (aiError != null) {
+                            AiErrorContent(message = aiError.message, canRetry = retryableError)
+                        }
+                        ResultsPhase.PREPARING_VIEW -> {
+                            androidx.compose.material3.LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                        }
+                        ResultsPhase.CONTENT -> if (displayText != null && parsed != null) {
+                            val runInfo = aiState.runInfo
+                            val freshAiSuccess = isAiResult && historyText == null && aiState.result is AiResult.Success
+                            val credential: (@Composable () -> Unit)? =
+                                if (freshAiSuccess && runInfo != null) {
                                     {
-                                        ExtractedFieldsCard(it, onCopyJson = { json -> copyToClipboard(context, json) })
+                                        CredentialBadge(model = runInfo.model)
                                     }
-                                },
-                                scan.unclear.takeIf { it.isNotEmpty() }
-                                    ?.let { { UnclearPassagesNotice(it) } },
-                                scan.links.takeIf { it.isNotEmpty() }
-                                    ?.let { { DocumentLinksCard(it) } }
-                            )
-                            cards.forEachIndexed { index, card ->
-                                card()
-                                Spacer(
-                                    modifier = Modifier.height(
-                                        if (index == cards.lastIndex) 14.dp else 8.dp
+                                } else {
+                                    null
+                                }
+
+                            if (isAiResult && isOnline) {
+                                LanguageChipRow(
+                                    cachedLanguages = cachedLanguages,
+                                    currentLanguage = currentLanguage,
+                                    showLanguageMenu = showLanguageMenu,
+                                    onShowLanguageMenu = { showLanguageMenu = true },
+                                    onDismissLanguageMenu = { showLanguageMenu = false },
+                                    onSelectOriginal = {
+                                        resultView = ResultView.PLAIN
+                                        aiViewModel.showOriginal()
+                                    },
+                                    onSelectCached = {
+                                        resultView = ResultView.PLAIN
+                                        aiViewModel.selectCachedLanguage(it)
+                                    },
+                                    allLanguages = languages,
+                                    onNewLanguageSelected = { language ->
+                                        showLanguageMenu = false
+                                        scanViewModel.triggerAiWithRateLimit {
+                                            resultView = ResultView.PLAIN
+                                            aiViewModel.translateResult(language)
+                                        }
+                                    },
+                                    onComposeText = { navigator.go(Destination.TextCompose) },
+                                    showMarkdown = hasMarkdown,
+                                    markdownSelected = markdownMode,
+                                    onSelectMarkdown = { resultView = ResultView.MARKDOWN },
+                                    showJson = hasMarkdown,
+                                    jsonSelected = jsonMode,
+                                    onSelectJson = { resultView = ResultView.JSON },
+                                    showTranslate = AiFeature.TRANSLATE in offeredFeatures
+                                )
+                                Spacer(modifier = Modifier.height(10.dp))
+                            } else if (hasMarkdown) {
+                                // Offline scans have no language row; still offer the structured view.
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    FilterChip(
+                                        selected = !markdownMode && !jsonMode,
+                                        onClick = { resultView = ResultView.PLAIN },
+                                        label = { Text(stringResource(R.string.cmp_chip_original)) }
                                     )
-                                )
+                                    FilterChip(
+                                        selected = markdownMode,
+                                        onClick = { resultView = ResultView.MARKDOWN },
+                                        label = { Text("Markdown") }
+                                    )
+                                    FilterChip(
+                                        selected = jsonMode,
+                                        onClick = { resultView = ResultView.JSON },
+                                        label = { Text("JSON") }
+                                    )
+                                }
+                                Spacer(modifier = Modifier.height(10.dp))
                             }
-                        }
 
-                        // Copy, export, print, edit and the body all follow the visible view.
-                        val visibleText = when {
-                            jsonMode -> jsonText
-                            markdownMode -> markdownSource
-                            else -> parsed.plain
-                        } ?: displayText
-                        // The JSON view exports the document, not the JSON string: Save as JSON
-                        // then matches the screen and the other formats keep their layout.
-                        val preview = remember(visibleText, markdownMode, jsonMode, paddleResult) {
-                            if (jsonMode) {
-                                ExportContent(
-                                    text = markdownSource,
-                                    isMarkdown = true,
-                                    blocks = paddleResult?.blocks.orEmpty()
+                            // Both describe the scan itself, so they follow the scan and not a
+                            // translation of it, and never a row reopened from history.
+                            val scan = (aiState.result as? AiResult.Success)
+                                ?.takeIf { historyText == null && currentLanguage == null }
+                            if (scan != null) {
+                                val cards: List<@Composable () -> Unit> = listOfNotNull(
+                                    scan.extraction?.let {
+                                        {
+                                            ExtractedFieldsCard(
+                                                it,
+                                                onCopyJson = { json -> copyToClipboard(context, json) }
+                                            )
+                                        }
+                                    },
+                                    scan.unclear.takeIf { it.isNotEmpty() }
+                                        ?.let { { UnclearPassagesNotice(it) } },
+                                    scan.links.takeIf { it.isNotEmpty() }
+                                        ?.let { { DocumentLinksCard(it) } }
                                 )
-                            } else {
-                                ExportContent(
-                                    text = visibleText,
-                                    isMarkdown = markdownMode,
-                                    tableSource = markdownSource,
-                                    blocks = paddleResult?.blocks.orEmpty()
-                                )
+                                cards.forEachIndexed { index, card ->
+                                    card()
+                                    Spacer(
+                                        modifier = Modifier.height(
+                                            if (index == cards.lastIndex) 14.dp else 8.dp
+                                        )
+                                    )
+                                }
                             }
-                        }
-                        val disabledFormats = rememberBackgroundValue(preview, setOf(TextExportFormat.CSV)) {
-                            unavailableFormats(preview)
-                        }
 
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            ResultsSectionHeader(
-                                icon = Icons.AutoMirrored.Rounded.Notes,
-                                title = stringResource(R.string.scr_results_extracted_text)
+                            // Copy, export, print, edit and the body all follow the visible view.
+                            val visibleText = when {
+                                jsonMode -> jsonText
+                                markdownMode -> markdownSource
+                                else -> parsed.plain
+                            } ?: displayText
+                            // The JSON view exports the document, not the JSON string: Save as JSON
+                            // then matches the screen and the other formats keep their layout.
+                            val preview = remember(visibleText, markdownMode, jsonMode, paddleResult) {
+                                if (jsonMode) {
+                                    ExportContent(
+                                        text = markdownSource,
+                                        isMarkdown = true,
+                                        blocks = paddleResult?.blocks.orEmpty()
+                                    )
+                                } else {
+                                    ExportContent(
+                                        text = visibleText,
+                                        isMarkdown = markdownMode,
+                                        tableSource = markdownSource,
+                                        blocks = paddleResult?.blocks.orEmpty()
+                                    )
+                                }
+                            }
+                            val disabledFormats = rememberBackgroundValue(preview, setOf(TextExportFormat.CSV)) {
+                                unavailableFormats(preview)
+                            }
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                ResultsSectionHeader(
+                                    icon = Icons.AutoMirrored.Rounded.Notes,
+                                    title = stringResource(R.string.scr_results_extracted_text)
+                                )
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    ExtractedTextActions(
+                                        state = textState,
+                                        text = visibleText,
+                                        onCopy = { copyToClipboard(context, visibleText) },
+                                        onExport = { format -> exportText(preview, format) },
+                                        exportFormats = exportFormats,
+                                        disabledFormats = disabledFormats,
+                                        // JSON is a generated view of the result, not editable text.
+                                        onSaveEdit = if (jsonMode) null else onSaveExtracted,
+                                        onPrint = { printText(preview.text, preview.isMarkdown) },
+                                        previewContent = preview,
+                                        compact = true
+                                    )
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.height(8.dp))
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                            Spacer(modifier = Modifier.height(12.dp))
+
+                            ExtractedTextSection(
+                                state = textState,
+                                text = visibleText,
+                                credential = credential,
+                                markdown = markdownMode,
+                                mono = jsonMode,
+                                images = (aiState.result as? AiResult.Success)?.images.orEmpty()
                             )
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                ExtractedTextActions(
-                                    state = textState,
-                                    text = visibleText,
-                                    onCopy = { copyToClipboard(context, visibleText) },
-                                    onExport = { format -> exportText(preview, format) },
-                                    exportFormats = exportFormats,
-                                    disabledFormats = disabledFormats,
-                                    // JSON is a generated view of the result, not editable text.
-                                    onSaveEdit = if (jsonMode) null else onSaveExtracted,
-                                    onPrint = { printText(preview.text, preview.isMarkdown) },
-                                    previewContent = preview,
-                                    compact = true
-                                )
-                            }
                         }
-
-                        Spacer(modifier = Modifier.height(8.dp))
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                        Spacer(modifier = Modifier.height(12.dp))
-
-                        ExtractedTextSection(
-                            state = textState,
-                            text = visibleText,
-                            credential = credential,
-                            markdown = markdownMode,
-                            mono = jsonMode,
-                            images = (aiState.result as? AiResult.Success)?.images.orEmpty()
-                        )
-                    }
-                    else -> {
-                        EmptyResultContent(failure = scanFailureMessage(context, ocrState.result))
+                        ResultsPhase.EMPTY -> {
+                            EmptyResultContent(failure = scanFailureMessage(context, ocrState.result))
+                        }
                     }
                 }
 
@@ -526,6 +545,38 @@ fun ResultsScreen() {
             Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.pdf_tools_back))
         }
     }
+}
+
+/** What the body of the screen is showing; each change crossfades. */
+private enum class ResultsPhase {
+    AI_PROCESSING, OCR_PROCESSING, TRANSLATING, ERROR, PREPARING_VIEW, CONTENT, EMPTY
+}
+
+private val WAITING_PHASES = setOf(
+    ResultsPhase.AI_PROCESSING,
+    ResultsPhase.OCR_PROCESSING,
+    ResultsPhase.TRANSLATING
+)
+
+/**
+ * [phase], except that a result whose view is still being prepared in the background (a frame or
+ * two of Markdown parsing) leaves the wait on screen. Shown on its own, that step flashed a blank
+ * screen with a bare progress line between the spinner and the text.
+ */
+@Composable
+private fun rememberPhaseAcrossPreparation(phase: ResultsPhase): ResultsPhase {
+    val shown = remember { arrayOf(phase) }
+    if (phase != ResultsPhase.PREPARING_VIEW || shown[0] !in WAITING_PHASES) shown[0] = phase
+    return shown[0]
+}
+
+/** [value] while [keep] holds; afterwards, the last value it held. */
+@Composable
+private fun <T> rememberLastWhile(value: T, keep: Boolean): T {
+    val last = remember { arrayOf<Any?>(value) }
+    if (keep) last[0] = value
+    @Suppress("UNCHECKED_CAST")
+    return last[0] as T
 }
 
 /** Three readings of the same result: prose, rendered Markdown, or typed JSON elements. */

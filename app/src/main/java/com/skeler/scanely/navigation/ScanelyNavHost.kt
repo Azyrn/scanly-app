@@ -1,12 +1,17 @@
 package com.skeler.scanely.navigation
 
+import androidx.compose.animation.AnimatedContentScope
+import androidx.compose.animation.EnterExitState
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavBackStackEntry
@@ -185,6 +190,18 @@ fun ScanelyNavHost(
 }
 
 /**
+ * Whether the current screen has finished sliding in: false only during its enter transition.
+ *
+ * The first frame of a push composes the whole incoming screen, and NavHost starts the slide on
+ * that frame, so anything costly composed then stalls the motion's start. A screen can hold such
+ * parts back until this turns true, when a stall lands on a still screen instead. Outside a NavHost
+ * (previews, tests) nothing is arriving, so it is true.
+ */
+val LocalScreenArrived = staticCompositionLocalOf<State<Boolean>> { ARRIVED }
+
+private val ARRIVED: State<Boolean> = derivedStateOf { true }
+
+/**
  * Every destination is opaque and swallows its own touches.
  *
  * Two screens are on screen together for the whole of a predictive-back gesture, which is as long
@@ -197,13 +214,16 @@ fun ScanelyNavHost(
  * Internal rather than private so tests exercise the real wrapper instead of a copy of it.
  */
 @Composable
-internal fun Screen(
+internal fun AnimatedContentScope.Screen(
     navController: NavHostController,
     entry: NavBackStackEntry,
     content: @Composable () -> Unit
 ) {
     val navigator = remember(entry) { Navigator(navController, entry) }
-    CompositionLocalProvider(LocalNavigator provides navigator) {
+    val arrived = remember(transition) {
+        derivedStateOf { transition.currentState == EnterExitState.Visible }
+    }
+    CompositionLocalProvider(LocalNavigator provides navigator, LocalScreenArrived provides arrived) {
         Surface(
             modifier = Modifier.fillMaxSize(),
             color = MaterialTheme.colorScheme.background
