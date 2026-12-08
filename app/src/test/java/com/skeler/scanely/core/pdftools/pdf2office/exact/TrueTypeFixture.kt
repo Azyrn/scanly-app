@@ -18,7 +18,8 @@ internal object TrueTypeFixture {
         val parts: List<GlyphPart> = emptyList()
     )
 
-    fun build(glyphs: List<Glyph>, cmap: Map<Int, Int>): ByteArray {
+    /** [cmapTable], when given, is written as the whole cmap table instead of one built from [cmap]. */
+    fun build(glyphs: List<Glyph>, cmap: Map<Int, Int>, cmapTable: ByteArray? = null): ByteArray {
         val glyf = ByteArrayOutputStream()
         val offsets = ArrayList<Int>()
         for (glyph in glyphs) {
@@ -39,7 +40,7 @@ internal object TrueTypeFixture {
         }
         offsets += glyf.size()
         val tables = sortedMapOf(
-            "cmap" to cmap(cmap),
+            "cmap" to (cmapTable ?: cmap(cmap)),
             "glyf" to glyf.toByteArray(),
             "head" to bytes {
                 writeInt(0x00010000)

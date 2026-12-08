@@ -51,6 +51,7 @@ import com.skeler.scanely.R
 import com.skeler.scanely.core.pdftools.ImportedFile
 import com.skeler.scanely.core.pdftools.ToolDocument
 import com.skeler.scanely.ui.components.rememberSyncedTextFieldState
+import com.skeler.scanely.ui.components.secretSemantics
 
 /*
  * The building blocks every tool's options screen is made of, so forty tools still look like one
@@ -193,8 +194,9 @@ fun PasswordField(
     imeAction: ImeAction = ImeAction.Done
 ) {
     var visible by remember { mutableStateOf(false) }
+    val field = rememberSyncedTextFieldState(value, onValueChange)
     OutlinedSecureTextField(
-        state = rememberSyncedTextFieldState(value, onValueChange),
+        state = field,
         label = { Text(label) },
         isError = isError,
         supportingText = supportingText?.let { { Text(it) } },
@@ -210,7 +212,7 @@ fun PasswordField(
                 )
             }
         },
-        modifier = modifier.fillMaxWidth()
+        modifier = modifier.fillMaxWidth().secretSemantics(field, hidden = !visible)
     )
 }
 

@@ -205,9 +205,7 @@
         <item quantity="one">Stichwörter: höchstens %1$d Zeichen.</item>
         <item quantity="other">Stichwörter: höchstens %1$d Zeichen.</item>
     </plurals>
-    <string name="cp_connected">Verbunden. Bereit zum Speichern.</string>
     <string name="cp_storage_unavailable">Endpunkt ließ sich auf diesem Handy nicht sicher speichern. Entsperren und erneut versuchen.</string>
-    <string name="cp_saved">Gespeichert. Scans nutzen ihn.</string>
     <string name="cp_removed">Endpunkt entfernt.</string>
     <string name="ai_err_cancelled">Abbruch</string>
     <string name="ai_err_file_access">Dateizugriff abgelaufen. Datei neu wählen.</string>

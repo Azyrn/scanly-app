@@ -5,6 +5,7 @@ import com.skeler.scanely.R
 import com.skeler.scanely.auth.domain.model.AuthUser
 import com.skeler.scanely.auth.domain.repository.AuthRepository
 import com.skeler.scanely.core.ads.RewardedAdManager
+import com.skeler.scanely.core.ai.AiFeature
 import com.skeler.scanely.core.ai.custom.CustomProviderResolver
 import com.skeler.scanely.core.billing.EntitlementRepository
 import com.skeler.scanely.core.license.DeviceId
@@ -83,7 +84,7 @@ class PaywallCallCountTest {
         `when`(ads.isAdAvailable).thenReturn(MutableStateFlow(true))
         `when`(ads.isPrivacyOptionsRequired).thenReturn(MutableStateFlow(false))
         val resolver = mock(CustomProviderResolver::class.java)
-        `when`(resolver.isSwitchedOn).thenReturn(flowOf(false))
+        `when`(resolver.usesOwnKey(AiFeature.DESIGN)).thenReturn(flowOf(false))
 
         val api = worker.api()
         entitlements = EntitlementRepository(EnglishStrings.context(), api, auth)

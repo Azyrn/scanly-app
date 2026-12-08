@@ -1,5 +1,6 @@
 package com.skeler.scanely.settings
 
+import android.os.Bundle
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
 import androidx.compose.runtime.saveable.SaveableStateRegistry
@@ -22,9 +23,18 @@ class EndpointKeyStateTest {
             }
         }
         compose.runOnIdle {
-            val saved = state.performSave().toString()
-            assertTrue(saved.contains("ordinary"))
+            val saved = flatten(state.performSave())
+            assertTrue(saved, saved.contains("ordinary"))
             assertFalse(saved.contains("endpoint-secret"))
         }
     }
+}
+
+// performSave() returns a map whose toString() names only the object, so read the values themselves.
+private fun flatten(value: Any?): String = when (value) {
+    is Map<*, *> -> value.entries.joinToString(",", "{", "}") { "${it.key}=${flatten(it.value)}" }
+    is Iterable<*> -> value.joinToString(",", "[", "]") { flatten(it) }
+    is Array<*> -> value.joinToString(",", "[", "]") { flatten(it) }
+    is Bundle -> value.keySet().joinToString(",", "{", "}") { "$it=${flatten(@Suppress("DEPRECATION") value.get(it))}" }
+    else -> value.toString()
 }

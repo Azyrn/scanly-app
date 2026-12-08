@@ -5,6 +5,7 @@ import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.media.MediaMetadataRetriever
 import android.net.Uri
+import android.provider.OpenableColumns
 import android.util.Log
 import com.skeler.scanely.R
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -60,9 +61,12 @@ class AudioPreparer @Inject constructor(
         val audio = tracks.filter { it.first.startsWith("audio/") }
         if (audio.isEmpty()) throw PrepareException(context.getString(R.string.au_err_no_audio))
         val trackUs = audio.maxOf { it.second }
+        val size = sizeOf(uri)
         Probe(
-            durationMs = if (trackUs > 0) trackUs / MICROS_PER_MS else retrieverDuration(uri),
-            sizeBytes = sizeOf(uri),
+            // A WAV's header can hold a placeholder length the platform believes; its bytes cannot.
+            durationMs = wavDuration(uri, size)
+                ?: if (trackUs > 0) trackUs / MICROS_PER_MS else retrieverDuration(uri),
+            sizeBytes = size,
             // file:// URIs (our own recordings) have no resolver type; their creator knows it.
             mimeType = context.contentResolver.getType(uri) ?: mimeTypeHint,
             hasVideo = tracks.any { it.first.startsWith("video/") }
@@ -164,9 +168,43 @@ class AudioPreparer @Inject constructor(
 
     private fun workDir(): File = File(context.cacheDir, "transcribe").apply { mkdirs() }
 
-    private fun sizeOf(uri: Uri): Long = runCatching {
-        context.contentResolver.openAssetFileDescriptor(uri, "r")?.use { it.length }
-    }.getOrNull()?.takeIf { it > 0 } ?: -1L
+    /** A WAV's length from its own header and size ([WavDuration]); null for anything else or an unknown size. */
+    private fun wavDuration(uri: Uri, size: Long): Long? {
+        if (size <= 0) return null
+        val head = runCatching {
+            context.contentResolver.openInputStream(uri)?.use { input ->
+                val buffer = ByteArray(WavDuration.HEAD_BYTES)
+                var read = 0
+                while (read < buffer.size) {
+                    val n = input.read(buffer, read, buffer.size - read)
+                    if (n < 0) break
+                    read += n
+                }
+                buffer.copyOf(read)
+            }
+        }.getOrNull() ?: return null
+        return WavDuration.durationMs(head, size)
+    }
+
+    /**
+     * The file's size, or -1 when nothing says. A document picked through the system picker opens as
+     * a descriptor with UNKNOWN_LENGTH, so its stat size, then the provider's own column, are asked too.
+     */
+    private fun sizeOf(uri: Uri): Long {
+        val resolver = context.contentResolver
+        val described = runCatching {
+            resolver.openAssetFileDescriptor(uri, "r")?.use { fd ->
+                fd.length.takeIf { it > 0 } ?: fd.parcelFileDescriptor.statSize
+            }
+        }.getOrNull()
+        if (described != null && described > 0) return described
+        val listed = runCatching {
+            resolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)?.use { cursor ->
+                if (cursor.moveToFirst() && !cursor.isNull(0)) cursor.getLong(0) else null
+            }
+        }.getOrNull()
+        return listed?.takeIf { it > 0 } ?: -1L
+    }
 
     private fun retrieverDuration(uri: Uri): Long {
         val retriever = MediaMetadataRetriever()

@@ -54,3 +54,22 @@ data class OwnModelDto(
     val model: String,
     val headers: Map<String, String>
 )
+
+/**
+ * `ownKey` on `POST /v1/transcribe` (worker/src/own-stt.ts): the key's provider speech-to-text,
+ * which Scanly's server calls with [key] for this one request. Never logged.
+ */
+@Serializable
+data class OwnSttDto(
+    val api: String,
+    val url: String,
+    val model: String,
+    val key: String
+) {
+    companion object {
+        /** Null for a key whose provider has no speech-to-text Scanly reads; its check never offers audio. */
+        internal fun from(config: CustomProviderConfig): OwnSttDto? = config.provider.speech?.let {
+            OwnSttDto(it.api, it.url, it.model, config.apiKey)
+        }
+    }
+}

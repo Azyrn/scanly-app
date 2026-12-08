@@ -67,6 +67,7 @@ import com.skeler.scanely.auth.presentation.viewmodel.AuthMode
 import com.skeler.scanely.auth.presentation.viewmodel.AuthViewModel
 import com.skeler.scanely.navigation.LocalNavigator
 import com.skeler.scanely.ui.components.rememberSyncedTextFieldState
+import com.skeler.scanely.ui.components.secretSemantics
 
 @Composable
 fun AuthScreen(
@@ -175,8 +176,9 @@ fun AuthScreen(
 
             Spacer(Modifier.height(12.dp))
 
+            val passwordField = rememberSyncedTextFieldState(state.password, authViewModel::onPasswordChange)
             OutlinedSecureTextField(
-                state = rememberSyncedTextFieldState(state.password, authViewModel::onPasswordChange),
+                state = passwordField,
                 label = { Text(stringResource(R.string.pdf_tool_password_label)) },
                 enabled = !state.isLoading,
                 textObfuscationMode = if (passwordVisible) {
@@ -213,7 +215,9 @@ fun AuthScreen(
                     focusManager.clearFocus()
                     authViewModel.submit()
                 },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .secretSemantics(passwordField, hidden = !passwordVisible)
             )
 
             if (!isSignUp) {

@@ -20,8 +20,8 @@
     <string name="set_text_recognition_title">テキスト認識</string>
     <string name="set_text_recognition_subtitle">%1$s · 文字体系と前処理</string>
     <string name="set_barcode_engine_title">バーコードスキャナー</string>
-    <string name="set_custom_endpoint_title">独自エンドポイント</string>
-    <string name="set_custom_endpoint_subtitle">独自のAIプロバイダーに接続 · Pro</string>
+    <string name="set_custom_endpoint_title">自分のAI</string>
+    <string name="set_custom_endpoint_subtitle">自分のAPIキーを使う · Pro</string>
     <string name="set_section_about">情報</string>
     <string name="set_privacy_options_title">プライバシー設定</string>
     <string name="set_privacy_options_subtitle">広告への同意設定を管理</string>
@@ -95,13 +95,10 @@
     <!-- CustomProviderScreen.kt -->
     <string name="set_pro_required_title">Pro の機能</string>
     <string name="set_pro_required_message">独自のAIプロバイダーへの接続は Scanly Pro の機能です。以下の項目は設定内容のプレビューで、Pro に登録すると入力できます。設定の「アカウント」セクションからアップグレードするか、お持ちのキーを引き換えてください。</string>
-    <string name="set_custom_intro_body">任意のAIプロバイダーに接続できます。プロトコルを選び、URL、モデル名、APIキーを入力して接続をテストしてください。</string>
-    <string name="set_custom_intro_hosts">ほとんどのホストは OpenAI 互換です（Groq、OpenAI、OpenRouter、NVIDIA NIM、Together、Fireworks など）。Claude と Gemini は独自プロトコル。ネットワーク内のセルフホストサーバーは http でも利用できます。</string>
     <plurals name="set_custom_intro_pdf_pages">
         <item quantity="other">スキャン PDF は画像で送るため、一度に最大 %1$d ページ。Office 文書には Scanly AI が必要です。</item>
     </plurals>
     <string name="set_section_protocol">形式</string>
-    <string name="set_section_endpoint">接続先</string>
     <string name="set_endpoint_url_label">接続先 URL</string>
     <string name="set_endpoint_hint_cloudflare">Cloudflare Workers AI はパスにアカウント ID を含みます。完全な URL を貼り付け。</string>
     <string name="set_endpoint_hint_openai">/v1/chat/completions で終わります。</string>
@@ -109,19 +106,11 @@
     <string name="set_endpoint_hint_gemini">ホスト名だけで十分です。モデルとパスは自動的に追加されます。</string>
     <string name="set_model_label">モデル</string>
     <string name="set_model_hint">プロバイダーの表記どおりに入力</string>
-    <string name="set_api_key_label">API キー</string>
-    <string name="set_api_key_hint">この端末にのみ保存。Scanly のサーバーには送信されません。</string>
+    <string name="set_api_key_hint">この端末で暗号化。Scanlyのサーバーはドキュメントエージェントと音声テキスト化用に中継するだけで保存しません。</string>
     <string name="set_header_name_label">ヘッダー名</string>
     <string name="set_header_name_hint">ゲートウェイがキーを受け取るヘッダーです。</string>
     <string name="set_auth_style_label">キーの送信方法</string>
-    <string name="set_endpoint_verified">確認済み。エンドポイントが正しく応答しました</string>
-    <string name="set_endpoint_unverified">未確認。保存する前に接続をテストしてください。</string>
     <string name="set_testing">テスト中…</string>
-    <string name="set_test_connection">接続をテスト</string>
-    <string name="set_remove_endpoint">接続先を削除</string>
-    <string name="set_use_for_ai_title">AI 機能に使用</string>
-    <string name="set_use_for_ai_verified">スキャン、データ抽出、翻訳、書類エージェントはこのエンドポイントを使用します。音声からテキストへは常に Scanly AI です。</string>
-    <string name="set_use_for_ai_unverified">接続を確認してください。</string>
 
     <!-- AuthScreen.kt / AuthViewModel.kt -->
     <string name="set_auth_create_title">アカウントを作成</string>

@@ -218,9 +218,7 @@
         <item quantity="many">Termos-chave: até %1$d caracteres.</item>
         <item quantity="other">Termos-chave: até %1$d caracteres.</item>
     </plurals>
-    <string name="cp_connected">Conectado. Endpoint pronto para salvar.</string>
     <string name="cp_storage_unavailable">Não foi possível salvar o endpoint com segurança neste celular. Desbloqueie-o e tente de novo.</string>
-    <string name="cp_saved">Salvo. Scans usarão este endpoint.</string>
     <string name="cp_removed">Endpoint removido.</string>
     <string name="ai_err_cancelled">Cancelado</string>
     <string name="ai_err_file_access">Acesso expirou. Escolha de novo.</string>

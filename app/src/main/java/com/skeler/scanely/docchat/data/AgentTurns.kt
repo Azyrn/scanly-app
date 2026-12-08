@@ -3,6 +3,7 @@ package com.skeler.scanely.docchat.data
 import android.content.Context
 import android.util.Base64
 import com.skeler.scanely.R
+import com.skeler.scanely.core.ai.AiFeature
 import com.skeler.scanely.core.ai.AiResult
 import com.skeler.scanely.core.ai.FatalAiException
 import com.skeler.scanely.core.ai.FeatureSwitches
@@ -51,7 +52,11 @@ class AgentTurns @Inject internal constructor(
             runAgentTurn(replyId, request, stored, startedAt, agentFile, ownModel = null)
             return true
         }
-        val next = newTurn(customProvider.choose(), features.agentEnabled.value, request.agentEligible())
+        val next = newTurn(
+            customProvider.choose(AiFeature.DESIGN),
+            features.agentEnabled.value,
+            request.agentEligible()
+        )
         return when (next) {
             is NewTurn.Agent -> {
                 runAgentTurn(replyId, request, null, startedAt, agentFile, next.ownModel)

@@ -218,9 +218,7 @@
         <item quantity="many">Termes clés : %1$d caractères maximum.</item>
         <item quantity="other">Termes clés : %1$d caractères maximum.</item>
     </plurals>
-    <string name="cp_connected">Connecté. Prêt à enregistrer.</string>
     <string name="cp_storage_unavailable">Échec du stockage sécurisé du point de terminaison. Déverrouillez le mobile et réessayez.</string>
-    <string name="cp_saved">Enregistré. Les scans l\'utiliseront.</string>
     <string name="cp_removed">Point supprimé.</string>
     <string name="ai_err_cancelled">Annulé</string>
     <string name="ai_err_file_access">Accès au fichier expiré. Sélectionnez-le.</string>

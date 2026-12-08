@@ -194,9 +194,7 @@
         <item quantity="one">मुख्य शब्द अधिकतम %1$d अक्षर तक हो सकते हैं।</item>
         <item quantity="other">मुख्य शब्द अधिकतम %1$d अक्षरों तक हो सकते हैं।</item>
     </plurals>
-    <string name="cp_connected">कनेक्ट हो गया। यह एंडपॉइंट सेव करने के लिए तैयार है।</string>
     <string name="cp_storage_unavailable">फ़ोन पर एंडपॉइंट सुरक्षित रूप से सेव नहीं हो सका। फ़ोन अनलॉक करके फिर कोशिश करें।</string>
-    <string name="cp_saved">सेव हो गया। स्कैन अब इसी एंडपॉइंट से होंगे।</string>
     <string name="cp_removed">एंडपॉइंट हटा दिया गया।</string>
     <string name="ai_err_cancelled">रद्द किया गया</string>
     <string name="ai_err_file_access">फ़ाइल का एक्सेस खत्म हो गया। फ़ाइल फिर से चुनें।</string>

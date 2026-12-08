@@ -2,8 +2,10 @@ package com.skeler.scanely.core.ai
 
 import com.skeler.scanely.core.ai.custom.CustomProviderResolver
 import com.skeler.scanely.core.ai.custom.EndpointSettings
-import com.skeler.scanely.core.ai.custom.EndpointSnapshot
+import com.skeler.scanely.core.ai.custom.KeyCapabilities
+import com.skeler.scanely.core.ai.custom.OwnKeys
 import com.skeler.scanely.core.ai.custom.ProviderCredentials
+import com.skeler.scanely.core.ai.custom.SavedKey
 import com.skeler.scanely.core.billing.EntitlementRepository
 import com.skeler.scanely.core.billing.ProEntitlementGate
 import com.skeler.scanely.core.network.NetworkObserver
@@ -26,15 +28,15 @@ class CustomEndpointNeedsProTest {
     private var scanlyCalls = 0
 
     private var pro = false
-    private var stored = EndpointSnapshot(
-        ProviderCredentials("https://llm.example.com/v1", "sk-test", "model-1"),
-        true,
-        true
+    private var key = SavedKey(
+        credentials = ProviderCredentials("https://llm.example.com/v1", "sk-test", "model-1"),
+        capabilities = KeyCapabilities(scan = true)
     )
+    private val stored get() = OwnKeys().put(key)
     private val settings = mock(EndpointSettings::class.java) { call: InvocationOnMock ->
-        when {
-            call.method.name.startsWith("getSnapshot") -> flowOf(stored)
-            call.method.name == "getEnabled" -> flowOf(stored.enabled)
+        when (call.method.name) {
+            "getKeys" -> flowOf(stored)
+            "getEnabled" -> flowOf(true)
             else -> null
         }
     }
@@ -72,9 +74,39 @@ class CustomEndpointNeedsProTest {
 
     @Test fun `an enabled endpoint with lost credentials refuses the request`() = runBlocking {
         pro = true
-        stored = stored.copy(credentials = ProviderCredentials())
+        key = key.copy(credentials = ProviderCredentials())
         val result = service.translateText("Bonjour", "English")
         assertEquals(0, scanlyCalls)
         assertTrue(result is AiResult.Error)
+    }
+
+    @Test fun `a key that cannot transcribe is refused for audio, never sent to Scanly's provider instead`() = runBlocking {
+        pro = true
+        // Stored as able to transcribe, but "Other" has no speech-to-text Scanly reads.
+        key = key.copy(capabilities = KeyCapabilities(scan = true, audio = true))
+        val result = service.transcribe(
+            java.io.File("unused.m4a"),
+            "audio/mp4",
+            com.skeler.scanely.core.transcribe.TranscribeOptions(
+                language = "en",
+                keyTerms = emptyList(),
+                speakerLabels = true,
+                formatNumbers = true,
+                keepFillerWords = false
+            ),
+            "key-1",
+            onUploadProgress = {},
+            emit = {}
+        )
+        assertEquals("no Scanly request", 0, scanlyCalls)
+        assertTrue(result is TranscriptionResult.Failure)
+    }
+
+    @Test fun `a key switched off leaves translation on Scanly, as Settings says`() = runBlocking {
+        pro = true
+        key = key.copy(enabled = false)
+        val result = service.translateText("Bonjour", "English")
+        assertEquals("Scanly answers", 1, scanlyCalls)
+        assertTrue(result is AiResult.Success)
     }
 }

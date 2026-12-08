@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ok_intro">Sağlayıcını seç, API anahtarını yapıştır ve test et. Scanly anahtarının hangi özellikleri çalıştırdığını gösterir; kalanı Scanly kredisi kullanır.</string>
+    <string name="ok_choose_provider">Sağlayıcı</string>
+    <string name="ok_provider_other">Diğer</string>
+    <string name="ok_key_label">%1$s API anahtarı</string>
+    <string name="ok_get_key">%1$s anahtarı al</string>
+    <string name="ok_other_hint">OpenAI uyumlu, Anthropic veya Gemini adresi; ağındaki Ollama veya LM Studio dahil.</string>
+    <string name="ok_model_hint">Her model seçildiğinde yeniden test edilir.</string>
+    <string name="ok_features_title">Bu anahtarın yapabildikleri</string>
+    <string name="ok_feature_scan">Yapay zekâ tarama ve çeviri</string>
+    <string name="ok_feature_agent">Belge Ajanı</string>
+    <string name="ok_feature_audio">Sesten metne</string>
+    <string name="ok_uses_key">Anahtarını kullanır. Scanly kredisi yok.</string>
+    <string name="ok_key_off">Anahtar kapalı: Scanly kredisi kullanır.</string>
+    <string name="ok_scan_no_images">Bu model resim okuyamaz: Scanly kredisi kullanır.</string>
+    <string name="ok_agent_no_tools">Bu model araç çağıramaz: Scanly kredisi kullanır.</string>
+    <string name="ok_agent_not_public">Scanly sunucusu bu adrese ulaşamaz: Scanly kredisi kullanır.</string>
+    <string name="ok_audio_scanly">Scanly kredisi kullanır.</string>
+    <string name="ok_test">Test et</string>
+    <string name="ok_change_key">Değiştir</string>
+    <string name="ok_remove_key">Kaldır</string>
+    <string name="ok_cancel_change">İptal</string>
+    <string name="ok_key_saved">Kaydedildi. Anahtarın açık.</string>
+    <string name="ok_your_keys">Anahtarların</string>
+    <string name="ok_add_key">Anahtar ekle</string>
+    <string name="ok_assign_title">Her özelliğin kullandığı</string>
+    <string name="ok_scanly_credits">Scanly kredisi</string>
+    <string name="ok_no_key_for_slot">Henüz hiçbir anahtarın bunu yapamaz.</string>
+    <string name="ok_audio_no_speech">Bu anahtarda Scanly\'nin kullanabileceği sesten metne yok: Scanly kredisi kullanır.</string>
+</resources>

@@ -21,8 +21,8 @@
     <string name="set_text_recognition_title">Metin tanıma</string>
     <string name="set_text_recognition_subtitle">%1$s · diller ve ön işleme</string>
     <string name="set_barcode_engine_title">Barkod tarayıcı motoru</string>
-    <string name="set_custom_endpoint_title">Özel uç nokta</string>
-    <string name="set_custom_endpoint_subtitle">AI sağlayıcınızı bağlayın · Pro</string>
+    <string name="set_custom_endpoint_title">Kendi yapay zekân</string>
+    <string name="set_custom_endpoint_subtitle">Kendi API anahtarın · Pro</string>
     <string name="set_section_about">Bilgi</string>
     <string name="set_privacy_options_title">Gizlilik ayarları</string>
     <string name="set_privacy_options_subtitle">Reklam tercihlerini yönetin</string>
@@ -96,14 +96,11 @@
     <!-- CustomProviderScreen.kt -->
     <string name="set_pro_required_title">Bir Pro özelliği</string>
     <string name="set_pro_required_message">Kendi yapay zekâ sağlayıcınızı bağlamak Scanly Pro\'nun bir parçası. Aşağıdaki alanlar Pro\'ya geçtiğinizde açılır. Ayarlar\'daki Hesap bölümünden yükseltin ya da sahip olduğunuz anahtarı kullanın.</string>
-    <string name="set_custom_intro_body">Herhangi bir yapay zekâ sağlayıcısını bağlayın. Protokolü seçin; uç nokta URL\'si, model adı ve API anahtarını girin, sonra bağlantıyı test edin.</string>
-    <string name="set_custom_intro_hosts">Çoğu sunucu OpenAI ile uyumlu — Groq, OpenAI, OpenRouter, NVIDIA NIM, Together, Fireworks. Claude ve Gemini kendi protokollerini kullanır; ağınızdaki kendi sunucunuz düz http üzerinden çalışır.</string>
     <plurals name="set_custom_intro_pdf_pages">
         <item quantity="one">Taranmış PDF\'ler bir seferde en fazla %1$d sayfa; resim olarak gönderilir. Ofis belgeleri AI gerektirir.</item>
         <item quantity="other">Taranmış PDF\'ler bir seferde en fazla %1$d sayfa; resim olarak gönderilir. Ofis belgeleri AI gerektirir.</item>
     </plurals>
     <string name="set_section_protocol">Protokol</string>
-    <string name="set_section_endpoint">Uç nokta</string>
     <string name="set_endpoint_url_label">Uç nokta URL\'si</string>
     <string name="set_endpoint_hint_cloudflare">Cloudflare Workers AI hesap kimliğinizi yolda kullanır; tam URL\'yi yapıştırın.</string>
     <string name="set_endpoint_hint_openai">Genellikle /v1/chat/completions ile biter.</string>
@@ -111,19 +108,11 @@
     <string name="set_endpoint_hint_gemini">Yalnızca sunucu adı yeterli; model ve yol sizin için eklenir.</string>
     <string name="set_model_label">Model</string>
     <string name="set_model_hint">Sağlayıcınızdaki gibi tam yazın.</string>
-    <string name="set_api_key_label">Anahtar</string>
-    <string name="set_api_key_hint">Yalnızca bu cihazda saklanır, Scanly\'ye gönderilmez.</string>
+    <string name="set_api_key_hint">Bu telefonda şifreli. Scanly sunucusu onu yalnızca Belge Ajanı ve Sesten metne için iletir, saklamaz.</string>
     <string name="set_header_name_label">Başlık adı</string>
     <string name="set_header_name_hint">Ağ geçidinizin anahtarı beklediği başlık.</string>
     <string name="set_auth_style_label">Gönderim biçimi</string>
-    <string name="set_endpoint_verified">Doğrulandı — bu uç nokta doğru yanıt verdi.</string>
-    <string name="set_endpoint_unverified">Doğrulanmadı — kaydetmeden önce test edin.</string>
     <string name="set_testing">Sınanıyor…</string>
-    <string name="set_test_connection">Bağlantıyı test et</string>
-    <string name="set_remove_endpoint">Uç noktayı kaldır</string>
-    <string name="set_use_for_ai_title">Yapay zekâda kullan</string>
-    <string name="set_use_for_ai_verified">Tarama, veri çıkarma, çeviri ve Belge Ajanı uç noktanızı kullanır. Sesten Metne her zaman Scanly AI kullanır.</string>
-    <string name="set_use_for_ai_unverified">Önce doğrulayın.</string>
 
     <!-- AuthScreen.kt / AuthViewModel.kt -->
     <string name="set_auth_create_title">Hesabınızı oluşturun</string>

@@ -205,9 +205,7 @@
         <item quantity="one">Terimler en fazla %1$d karakter olabilir.</item>
         <item quantity="other">Terimler en fazla %1$d karakter olabilir.</item>
     </plurals>
-    <string name="cp_connected">Bağlandı. Bu uç nokta kaydedilmeye hazır.</string>
     <string name="cp_storage_unavailable">Uç nokta bu telefona güvenle kaydedilemedi. Cihazın kilidini açıp tekrar deneyin.</string>
-    <string name="cp_saved">Kaydedildi. Taramalar bu uçta çalışır.</string>
     <string name="cp_removed">Uç nokta kaldırıldı.</string>
     <string name="ai_err_cancelled">İptal edildi</string>
     <string name="ai_err_file_access">Dosya erişimi bitti. Yeniden seçin.</string>

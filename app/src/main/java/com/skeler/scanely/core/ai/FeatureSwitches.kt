@@ -79,12 +79,13 @@ private fun featuresNamed(names: Set<String>): Set<AiFeature> =
     AiFeature.entries.filterTo(mutableSetOf()) { it.name in names }
 
 /**
- * Whether this feature's entry point shows. A switch covers Scanly's own provider; with a custom
- * endpoint a feature that runs wholly on the user's endpoint ([CustomRouting.ON_YOUR_ENDPOINT]) runs
- * without it. One that runs on Scanly's agent server keeps its switch, because that server is Scanly's.
+ * Whether this feature's entry point shows. A switch covers Scanly's own provider; a feature on the
+ * user's own key runs without it, on this phone ([CustomRouting.ON_YOUR_ENDPOINT]) or through
+ * Scanly's server ([CustomRouting.YOUR_KEY_ON_SCANLYS_SERVER]). Document Agent keeps its switch,
+ * because the agent server that runs it is Scanly's.
  */
 fun AiFeature.isOffered(disabled: Set<AiFeature>, customProvider: Boolean): Boolean =
-    this !in disabled || (customProvider && routing == CustomRouting.ON_YOUR_ENDPOINT)
+    this !in disabled || (customProvider && routing != CustomRouting.YOUR_MODEL_ON_SCANLYS_AGENT)
 
 val AiMode.feature: AiFeature
     get() = when (this) {

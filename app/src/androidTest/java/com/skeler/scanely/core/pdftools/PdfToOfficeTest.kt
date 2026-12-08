@@ -144,9 +144,11 @@ class PdfToOfficeTest {
         assertEquals("grid.xlsx", output.fileName)
         assertEquals(MIME_XLSX, output.mimeType)
         val parts = parts(output.file)
-        assertTrue(parts.getValue("xl/workbook.xml").contains("name=\"Page 2\""))
-        val sheet = parts.getValue("xl/worksheets/sheet1.xml")
-        assertTrue(sheet.contains("<v>4521</v>"))
+        // Every page with text has its own sheet, in page order; the grid is on page 2's.
+        val names = Regex("<sheet [^>]*name=\"([^\"]+)\"").findAll(parts.getValue("xl/workbook.xml")).map { it.groupValues[1] }.toList()
+        val sheet = parts.getValue("xl/worksheets/sheet${names.indexOf("Page 2") + 1}.xml")
+        assertTrue(names.toString(), "Page 2" in names)
+        assertTrue(sheet, sheet.contains("<v>4521</v>"))
         assertTrue(sheet.contains(">Region</t>"))
         assertTrue(result.notes.none { it.res == R.string.pdf2office_excel_no_tables })
     }

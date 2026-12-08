@@ -3,7 +3,5 @@
     <string name="ai_build_documents_title">Agente de documentos</string>
     <string name="ai_build_documents_subtitle">Descríbelo o adjunta: facturas, CV, informes, diapositivas</string>
     <string name="design_paywall_fallback">Agente de documentos es de Pro.</string>
-    <string name="custom_provider_build_documents_note">Agente de documentos también usa tu modelo, en el servidor de Scanly: tu clave va con cada mensaje, solo para él, y nunca se guarda. Necesita una dirección https en internet y no usa créditos.</string>
     <string name="plan_feature_build_documents">Agente de documentos: diseños, tablas y estilos</string>
-    <string name="custom_provider_on_your_endpoint_note">Escanear, extraer datos y traducir van directamente desde este dispositivo a tu proveedor. No usan tus créditos de Scanly, y los cobra tu proveedor.</string>
 </resources>

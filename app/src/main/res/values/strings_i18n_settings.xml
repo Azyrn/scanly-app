@@ -21,8 +21,8 @@
     <string name="set_text_recognition_title">Text Recognition</string>
     <string name="set_text_recognition_subtitle">%1$s · scripts &amp; preprocessing</string>
     <string name="set_barcode_engine_title">Barcode Scanner Engine</string>
-    <string name="set_custom_endpoint_title">Custom endpoint</string>
-    <string name="set_custom_endpoint_subtitle">Connect your own AI provider · Pro</string>
+    <string name="set_custom_endpoint_title">Your own AI</string>
+    <string name="set_custom_endpoint_subtitle">Use your own API key · Pro</string>
     <string name="set_section_about">About</string>
     <string name="set_privacy_options_title">Privacy options</string>
     <string name="set_privacy_options_subtitle">Manage ad consent choices</string>
@@ -96,14 +96,11 @@
     <!-- CustomProviderScreen.kt -->
     <string name="set_pro_required_title">A Pro feature</string>
     <string name="set_pro_required_message">Connecting your own AI provider is part of Scanly Pro. The fields below show exactly what you\'d set up — they unlock once you\'re on Pro. Upgrade, or redeem a key you already own, from the Account section in Settings.</string>
-    <string name="set_custom_intro_body">Connect any AI provider. Pick the protocol it speaks, paste the endpoint URL, the model name and your API key, then test the connection.</string>
-    <string name="set_custom_intro_hosts">Most hosts are OpenAI-compatible — Groq, OpenAI, OpenRouter, NVIDIA NIM, Together, Fireworks. Claude and Gemini have their own protocols, and a self-hosted server on your network works over plain http.</string>
     <plurals name="set_custom_intro_pdf_pages">
         <item quantity="one">Scanned PDFs go up to %1$d page at a time, since they travel as images in one request. Office documents still need Scanly AI.</item>
         <item quantity="other">Scanned PDFs go up to %1$d pages at a time, since they travel as images in one request. Office documents still need Scanly AI.</item>
     </plurals>
     <string name="set_section_protocol">Protocol</string>
-    <string name="set_section_endpoint">Endpoint</string>
     <string name="set_endpoint_url_label">Endpoint URL</string>
     <string name="set_endpoint_hint_cloudflare">Cloudflare Workers AI puts your account ID in the path — paste the full URL including it.</string>
     <string name="set_endpoint_hint_openai">Usually ends in /v1/chat/completions.</string>
@@ -111,19 +108,11 @@
     <string name="set_endpoint_hint_gemini">Just the host is enough — the model and path are added for you.</string>
     <string name="set_model_label">Model</string>
     <string name="set_model_hint">Spelled exactly as your provider lists it.</string>
-    <string name="set_api_key_label">API key</string>
-    <string name="set_api_key_hint">Stored on this device only. Never sent to Scanly\'s servers.</string>
+    <string name="set_api_key_hint">Encrypted on this phone. Scanly\'s server only passes it on for Document Agent and Audio to Text, and never keeps it.</string>
     <string name="set_header_name_label">Header name</string>
     <string name="set_header_name_hint">The header your gateway expects the key in.</string>
     <string name="set_auth_style_label">Send the key as</string>
-    <string name="set_endpoint_verified">Verified — this endpoint answered correctly.</string>
-    <string name="set_endpoint_unverified">Unverified — test the connection before saving.</string>
     <string name="set_testing">Testing…</string>
-    <string name="set_test_connection">Test connection</string>
-    <string name="set_remove_endpoint">Remove endpoint</string>
-    <string name="set_use_for_ai_title">Use for AI features</string>
-    <string name="set_use_for_ai_verified">Scans, data extraction, translation and Document Agent use your endpoint instead of Scanly AI. Audio to Text always uses Scanly AI.</string>
-    <string name="set_use_for_ai_unverified">Verify the endpoint first.</string>
 
     <!-- AuthScreen.kt / AuthViewModel.kt -->
     <string name="set_auth_create_title">Create your account</string>

@@ -3,6 +3,7 @@ package com.skeler.scanely.core.ai
 import android.content.Context
 import android.os.SystemClock
 import com.skeler.scanely.R
+import com.skeler.scanely.core.ai.custom.OwnSttDto
 import com.skeler.scanely.core.network.BackendError
 import com.skeler.scanely.core.network.BackendErrorEnvelope
 import com.skeler.scanely.core.network.ChatStreamChunk
@@ -233,7 +234,8 @@ internal class BackendClient @Inject constructor(
         mimeType: String,
         options: TranscribeOptions,
         idempotencyKey: String,
-        onUploadProgress: (Float) -> Unit
+        onUploadProgress: (Float) -> Unit,
+        ownKey: OwnSttDto? = null
     ): TranscriptDto {
         val filePart = MultipartBody.Part.createFormData(
             "file",
@@ -246,6 +248,10 @@ internal class BackendClient @Inject constructor(
             add(MultipartBody.Part.createFormData("diarize", options.speakerLabels.toString()))
             add(MultipartBody.Part.createFormData("fillerWords", options.keepFillerWords.toString()))
             options.keyTerms.forEach { add(MultipartBody.Part.createFormData("keyterm", it)) }
+            // The user's key for this one request (worker/src/own-stt.ts); never logged on either side.
+            ownKey?.let {
+                add(MultipartBody.Part.createFormData("ownKey", json.encodeToString(OwnSttDto.serializer(), it)))
+            }
         }
 
         val body: ResponseBody = try {

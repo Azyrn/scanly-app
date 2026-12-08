@@ -48,7 +48,11 @@ sealed class AiResult {
     }
 }
 
-data class AiRunInfo(val model: String)
+/**
+ * Whose model answered a run on the user's own key: [provider] is the key's provider ("Mistral"), or
+ * for a typed address its host, and [model] the model name. Scanly's own runs carry none.
+ */
+data class AiRunInfo(val provider: String, val model: String)
 
 enum class AiStage {
     PREPARING,

@@ -22,8 +22,8 @@
     <string name="set_text_recognition_title">Leitura de texto</string>
     <string name="set_text_recognition_subtitle">%1$s · scripts e ajustes</string>
     <string name="set_barcode_engine_title">Motor do leitor</string>
-    <string name="set_custom_endpoint_title">Endpoint próprio</string>
-    <string name="set_custom_endpoint_subtitle">Conecte seu provedor de IA · Pro</string>
+    <string name="set_custom_endpoint_title">Sua própria IA</string>
+    <string name="set_custom_endpoint_subtitle">Use sua própria chave de API · Pro</string>
     <string name="set_section_about">Sobre</string>
     <string name="set_privacy_options_title">Privacidade</string>
     <string name="set_privacy_options_subtitle">Consentimento para anúncios</string>
@@ -97,15 +97,12 @@
     <!-- CustomProviderScreen.kt -->
     <string name="set_pro_required_title">Recurso Pro</string>
     <string name="set_pro_required_message">Conectar seu próprio provedor de IA faz parte do Scanly Pro. Os campos abaixo mostram o que você configuraria; liberam-se com o Pro. Assine o Pro ou resgate uma chave na seção Conta das Configurações.</string>
-    <string name="set_custom_intro_body">Conecte qualquer provedor de IA. Escolha o protocolo, cole a URL do endpoint, o nome do modelo e sua chave de API, e teste a conexão.</string>
-    <string name="set_custom_intro_hosts">A maioria dos hosts é compatível com OpenAI: Groq, OpenAI, OpenRouter, NVIDIA NIM, Together, Fireworks. Claude e Gemini têm protocolos próprios, e um servidor seu na rede funciona com http simples.</string>
     <plurals name="set_custom_intro_pdf_pages">
         <item quantity="one">PDFs escaneados: até %1$d página por vez, como imagens. Documentos do Office precisam do Scanly AI.</item>
         <item quantity="many">PDFs escaneados: até %1$d páginas por vez, como imagens. Documentos do Office precisam do Scanly AI.</item>
         <item quantity="other">PDFs escaneados: até %1$d páginas por vez, como imagens. Documentos do Office precisam do Scanly AI.</item>
     </plurals>
     <string name="set_section_protocol">Protocolo</string>
-    <string name="set_section_endpoint">Endpoint</string>
     <string name="set_endpoint_url_label">URL</string>
     <string name="set_endpoint_hint_cloudflare">Cloudflare Workers AI põe o ID da conta no caminho: cole a URL completa, com o ID.</string>
     <string name="set_endpoint_hint_openai">Termina em /v1/chat/completions.</string>
@@ -113,19 +110,11 @@
     <string name="set_endpoint_hint_gemini">Só o host basta: o modelo e o caminho são adicionados para você.</string>
     <string name="set_model_label">Modelo</string>
     <string name="set_model_hint">Igual à lista do provedor.</string>
-    <string name="set_api_key_label">Chave</string>
-    <string name="set_api_key_hint">Só neste aparelho. Nunca enviada aos servidores.</string>
+    <string name="set_api_key_hint">Criptografada neste celular. O servidor do Scanly só a repassa para o Agente de documentos e Áudio para texto, e nunca a guarda.</string>
     <string name="set_header_name_label">Cabeçalho</string>
     <string name="set_header_name_hint">Cabeçalho que seu gateway espera.</string>
     <string name="set_auth_style_label">Enviar como</string>
-    <string name="set_endpoint_verified">Verificado: o endpoint respondeu.</string>
-    <string name="set_endpoint_unverified">Não verificado: teste a conexão antes de salvar.</string>
     <string name="set_testing">Testando…</string>
-    <string name="set_test_connection">Testar conexão</string>
-    <string name="set_remove_endpoint">Remover endpoint</string>
-    <string name="set_use_for_ai_title">Usar para IA</string>
-    <string name="set_use_for_ai_verified">Escaneamentos, extração, tradução e Agente de documentos usam seu endpoint, não o Scanly AI. Áudio para Texto sempre usa o Scanly AI.</string>
-    <string name="set_use_for_ai_unverified">Verifique o endpoint.</string>
 
     <!-- AuthScreen.kt / AuthViewModel.kt -->
     <string name="set_auth_create_title">Crie sua conta</string>

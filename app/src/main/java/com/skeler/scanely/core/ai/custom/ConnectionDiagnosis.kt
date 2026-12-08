@@ -167,6 +167,8 @@ internal object ConnectionDiagnosis {
         "no access",
         "does not have access",
         "unavailable",
+        // Gemini lists models a new key may no longer call: "no longer available to new users" (404).
+        "no longer available",
         "decommissioned",
         "deprecated"
     )

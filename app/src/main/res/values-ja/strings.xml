@@ -4,7 +4,5 @@
     <string name="ai_build_documents_title">書類エージェント</string>
     <string name="ai_build_documents_subtitle">入力、またはファイルを添付：請求書、履歴書、レポート</string>
     <string name="design_paywall_fallback">書類エージェントはProに含まれます。</string>
-    <string name="custom_provider_build_documents_note">書類エージェントもご自分のモデルで、Scanly のサーバー上で動きます。キーはメッセージごとに送られ、その処理にだけ使われ、保存されません。https アドレスが必要で、クレジットは使いません。</string>
     <string name="plan_feature_build_documents">書類エージェント：レイアウト、表、スタイル</string>
-    <string name="custom_provider_on_your_endpoint_note">スキャン、データ抽出、翻訳はすべて、この端末からお使いのプロバイダーに直接送信されます。Scanly のクレジットは消費されず、料金はプロバイダーから請求されます。</string>
 </resources>

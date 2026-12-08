@@ -86,11 +86,13 @@ object SafeUnzip {
         val target = File(root, path)
         if (!target.canonicalPath.startsWith(root.path + File.separator)) refuse("unsafe entry path")
         target.parentFile?.mkdirs()
+        // "a" and "a/b.html" in one archive: whichever comes second has nowhere to go.
+        if (target.isDirectory || target.parentFile?.isDirectory == false) refuse("entry clashes with another entry")
         return target
     }
 
     private fun unpack(archive: ZipFile, entry: ZipEntry, target: File, budget: Long): Long =
-        archive.getInputStream(entry).use { input ->
+        damagedOnRead { archive.getInputStream(entry) }.use { input ->
             target.outputStream().use { output -> copyCapped(input, output, budget) }
         }
 
@@ -132,14 +134,24 @@ object SafeUnzip {
 private fun copyCapped(input: InputStream, output: OutputStream, budget: Long): Long {
     val buffer = ByteArray(COPY_BUFFER)
     var copied = 0L
-    var read = input.read(buffer)
+    var read = damagedOnRead { input.read(buffer) }
     while (read >= 0) {
         copied += read
         if (copied > budget) refuse("archive over its size caps")
         output.write(buffer, 0, read)
-        read = input.read(buffer)
+        read = damagedOnRead { input.read(buffer) }
     }
     return copied
+}
+
+/**
+ * A zip's central directory can be fine while an entry's own header or data is not: that is damaged
+ * input, not an I/O failure. Only reads go through here, so a full disk still reports as one.
+ */
+private inline fun <T> damagedOnRead(read: () -> T): T = try {
+    read()
+} catch (e: IOException) {
+    throw HtmlInputException("damaged entry: ${e.javaClass.simpleName}", e)
 }
 
 private const val COPY_BUFFER = 64 * 1024

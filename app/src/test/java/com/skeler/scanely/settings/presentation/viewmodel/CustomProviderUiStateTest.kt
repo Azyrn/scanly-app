@@ -1,7 +1,10 @@
 package com.skeler.scanely.settings.presentation.viewmodel
 
 import com.skeler.scanely.core.ai.custom.ConnectionFailure
+import com.skeler.scanely.core.ai.custom.KeyCapabilities
+import com.skeler.scanely.core.ai.custom.KeyProvider
 import com.skeler.scanely.core.ai.custom.ProviderCredentials
+import com.skeler.scanely.core.ai.custom.SavedKey
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -115,19 +118,25 @@ class CustomProviderUiStateTest {
     }
 
     @Test
-    fun `a lapsed Pro user can still switch off an endpoint that is on`() {
-        // N6 refuses AI requests while the endpoint is on and Pro is unconfirmed, and tells the user
-        // to turn it off in Settings: the switch must be there for them to do it.
-        val lapsed = CustomProviderUiState(
-            isPro = false,
-            credentials = COMPLETE,
-            verifiedFor = COMPLETE,
-            isEnabled = true
+    fun `a lapsed Pro user can still switch off a key that is on`() {
+        // N6 refuses AI requests while the key is on and Pro is unconfirmed, and tells the user to
+        // turn it off in Settings: the switch must work for them to do it.
+        val on = SavedKey(credentials = COMPLETE, capabilities = KeyCapabilities(scan = true))
+        val off = on.copy(enabled = false)
+        assertTrue(CustomProviderUiState(isPro = false).canSwitch(on))
+        assertFalse("nothing to switch on without Pro", CustomProviderUiState(isPro = false).canSwitch(off))
+        assertTrue(CustomProviderUiState(isPro = true).canSwitch(off))
+    }
+
+    @Test
+    fun `a preset provider is tested with the key alone, its model coming from the list`() {
+        val openAi = ProviderCredentials.forProvider(KeyProvider.OPENAI, apiKey = "sk-secret")
+        assertTrue(CustomProviderUiState(isPro = true, credentials = openAi).canTest)
+        assertFalse(CustomProviderUiState(isPro = true, credentials = openAi.copy(apiKey = "")).canTest)
+        assertFalse(
+            "Other still needs its address and model",
+            CustomProviderUiState(isPro = true, credentials = ProviderCredentials(apiKey = "k")).canTest
         )
-        assertTrue(lapsed.showsEnableSwitch)
-        assertFalse("nothing to switch on without Pro", lapsed.copy(isEnabled = false).showsEnableSwitch)
-        assertTrue(CustomProviderUiState(isPro = true, credentials = COMPLETE).showsEnableSwitch)
-        assertFalse(CustomProviderUiState(isPro = true).showsEnableSwitch)
     }
 
     @Test

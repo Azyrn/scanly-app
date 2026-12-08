@@ -109,8 +109,9 @@ class AiScanViewModel @Inject constructor(
         viewModelScope.launch {
             featureSwitches.refresh()
             val disabled = featureSwitches.disabled.value.orEmpty()
-            val custom = usesCustomProvider()
-            _offeredFeatures.update { AiFeature.entries.filterTo(mutableSetOf()) { it.isOffered(disabled, custom) } }
+            val custom = AiFeature.entries.filterTo(mutableSetOf()) { aiService.usesCustomProvider(it) }
+            val offered = AiFeature.entries.filterTo(mutableSetOf()) { it.isOffered(disabled, it in custom) }
+            _offeredFeatures.update { offered }
         }
     }
 
@@ -145,7 +146,7 @@ class AiScanViewModel @Inject constructor(
         }
     }
 
-    suspend fun usesCustomProvider(): Boolean = aiService.usesCustomProvider()
+    suspend fun usesCustomProvider(): Boolean = aiService.usesCustomProvider(AiFeature.SCAN)
 
     suspend fun pdfPageCount(uri: Uri): Int = pdfRenderer.getPageCount(uri)
 

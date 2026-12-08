@@ -46,6 +46,7 @@
     <string name="chat_stop">Не ждать</string>
     <string name="chat_cost_agent">Чат бесплатно · файлы: кредиты</string>
     <string name="chat_cost_agent_free">Бесплатных сообщений: %1$d · файлы за кредиты</string>
+    <string name="chat_cost_own_key">Работает на вашем ключе · без кредитов Scanly</string>
     <string name="chat_free_document_used">Бесплатный документ месяца использован. Вернётся %1$s.</string>
     <string name="chat_free_see_pro">О Pro</string>
     <string name="chat_remove">Удалить %1$s</string>

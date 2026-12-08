@@ -22,15 +22,30 @@ class DesignInputsTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private val inputs = DesignInputs(context, PdfPageReader(context))
 
-    @Test fun uprightJpegAndPngAttachmentsKeepTheirOriginalBytes() = runBlocking {
+    @Test fun jpegAndPngAttachmentsAreReencodedAsJpegWithoutMetadata() = runBlocking {
         for (format in listOf(Bitmap.CompressFormat.JPEG, Bitmap.CompressFormat.PNG)) {
             val file = File.createTempFile("designer-original-", ".image", context.cacheDir)
             try {
                 val bitmap = Bitmap.createBitmap(30, 40, Bitmap.Config.ARGB_8888)
                 file.outputStream().use { bitmap.compress(format, 95, it) }
                 bitmap.recycle()
+                if (format == Bitmap.CompressFormat.JPEG) {
+                    ExifInterface(file.path).apply {
+                        setAttribute(ExifInterface.TAG_GPS_LATITUDE, "48/1,51/1,0/1")
+                        setAttribute(ExifInterface.TAG_GPS_LATITUDE_REF, "N")
+                        saveAttributes()
+                    }
+                    assertNotNull(ExifInterface(file.path).getAttribute(ExifInterface.TAG_GPS_LATITUDE))
+                }
                 val result = inputs.document(Uri.fromFile(file)) as PickedDocument.Ready
-                assertArrayEquals(file.readBytes(), Base64.decode(result.base64, Base64.DEFAULT))
+                val bytes = Base64.decode(result.base64, Base64.DEFAULT)
+                assertEquals(0xFF.toByte(), bytes[0])
+                assertEquals(0xD8.toByte(), bytes[1])
+                val decoded = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                assertEquals(30, decoded.width)
+                assertEquals(40, decoded.height)
+                decoded.recycle()
+                assertNull(ExifInterface(bytes.inputStream()).getAttribute(ExifInterface.TAG_GPS_LATITUDE))
             } finally { file.delete() }
         }
     }

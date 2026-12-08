@@ -270,6 +270,11 @@ android {
             isDebuggable = true
             // Side-by-side with release-signed production install.
             applicationIdSuffix = ".debug"
+            // Opt-in (-Pcoverage): JaCoCo-instrumented classes slow every test run.
+            if (project.hasProperty("coverage")) {
+                enableUnitTestCoverage = true
+                enableAndroidTestCoverage = true
+            }
             // One ABI keeps debug builds small; -PdebugAbi=x86_64 for an emulator.
             ndk {
                 // Single-ABI on purpose (see above); release ships x86_64.

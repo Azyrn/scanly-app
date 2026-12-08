@@ -65,6 +65,8 @@ internal class GlyphFont private constructor(
         private const val RECORD = 16
         private const val MAX_TABLES = 64
         private const val MAX_GLYPHS = 65_536
+        private const val MAX_CODE_POINT = 0x10FFFF
+        private const val MAX_CODE_POINTS = MAX_CODE_POINT + 1
         private const val MAX_PARTS = 16
         private const val MAX_DEPTH = 6
 
@@ -202,27 +204,34 @@ internal class GlyphFont private constructor(
 
         /** Glyph to code points, from the font's Unicode subtables (formats 4 and 12). */
         private fun codePoints(b: ByteBuffer, cmap: Int, glyphs: Int): Map<Int, List<Int>> {
-            val out = HashMap<Int, MutableList<Int>>()
-            fun add(code: Int, glyph: Int) {
-                if (glyph in 1 until glyphs) out.getOrPut(glyph) { ArrayList() }.let { if (code !in it) it += code }
+            val out = HashMap<Int, LinkedHashSet<Int>>()
+            // Subtables that overlap or repeat are malformed but cost time all the same: all of them
+            // together get one pass over Unicode, so a hostile font cannot stall the conversion.
+            var budget = MAX_CODE_POINTS
+            fun add(code: Int, glyph: Int): Boolean {
+                if (glyph in 1 until glyphs) out.getOrPut(glyph) { LinkedHashSet() }.add(code)
+                return --budget > 0
             }
             repeat(u16(b, cmap + 2).coerceAtMost(MAX_TABLES)) { i ->
                 val record = cmap + CMAP_HEADER + CMAP_RECORD * i
                 if (!isUnicode(u16(b, record), u16(b, record + 2))) return@repeat
                 val at = cmap + b.getInt(record + CMAP_RECORD_OFFSET)
-                when (u16(b, at)) {
+                val more = when (u16(b, at)) {
                     FORMAT_SEGMENTS -> format4(b, at, ::add)
                     FORMAT_GROUPS -> format12(b, at, ::add)
+                    else -> true
                 }
+                if (!more) return out.mapValues { it.value.toList() }
             }
-            return out
+            return out.mapValues { it.value.toList() }
         }
 
         private fun isUnicode(platform: Int, encoding: Int): Boolean =
             platform == PLATFORM_UNICODE ||
                 (platform == PLATFORM_WINDOWS && (encoding == WINDOWS_BMP || encoding == WINDOWS_FULL))
 
-        private fun format4(b: ByteBuffer, at: Int, add: (Int, Int) -> Unit) {
+        /** False once [add] has run out of budget. */
+        private fun format4(b: ByteBuffer, at: Int, add: (Int, Int) -> Boolean): Boolean {
             val segments = u16(b, at + F4_SEGMENTS) / 2
             val ends = at + F4_ENDS
             val starts = ends + 2 * segments + 2
@@ -241,20 +250,25 @@ internal class GlyphFont private constructor(
                         val raw = u16(b, offsets + 2 * s + offset + 2 * (code - start))
                         if (raw == 0) 0 else (raw + delta) and U16_MAX
                     }
-                    add(code, glyph)
+                    if (!add(code, glyph)) return false
                 }
             }
+            return true
         }
 
-        private fun format12(b: ByteBuffer, at: Int, add: (Int, Int) -> Unit) {
+        /** False once [add] has run out of budget. */
+        private fun format12(b: ByteBuffer, at: Int, add: (Int, Int) -> Boolean): Boolean {
             repeat(b.getInt(at + F12_GROUPS).coerceIn(0, MAX_GLYPHS)) { g ->
                 val group = at + F12_HEADER + F12_GROUP * g
                 val start = b.getInt(group)
                 val end = b.getInt(group + F12_END)
                 val glyph = b.getInt(group + F12_GLYPH)
-                if (end < start || end - start > MAX_GLYPHS) return@repeat
-                for (code in start..end) add(code, glyph + (code - start))
+                // The fields are unsigned: a "negative" start is past Unicode, and end - start would overflow.
+                val outsideUnicode = start < 0 || end > MAX_CODE_POINT
+                if (outsideUnicode || end < start || end - start > MAX_GLYPHS) return@repeat
+                for (code in start..end) if (!add(code, glyph + (code - start))) return false
             }
+            return true
         }
     }
 }

@@ -3,7 +3,5 @@
     <string name="ai_build_documents_title">وكيل المستندات</string>
     <string name="ai_build_documents_subtitle">صِف ما تريده أو أرفِق ملفًا: فواتير، وسير ذاتية، وتقارير، وشرائح</string>
     <string name="design_paywall_fallback">وكيل المستندات ضمن Pro.</string>
-    <string name="custom_provider_build_documents_note">يعمل وكيل المستندات بنموذجك أيضًا على خادم Scanly: يُرسل مفتاحك مع كل رسالة، ويُستخدم لها فقط ولا يُخزَّن. يحتاج عنوان https على الإنترنت، ولا يستهلك أرصدة Scanly.</string>
     <string name="plan_feature_build_documents">وكيل المستندات: تخطيطات وجداول وتنسيقات</string>
-    <string name="custom_provider_on_your_endpoint_note">تُرسل عمليات المسح واستخراج البيانات والترجمة مباشرةً من هذا الجهاز إلى مزوّدك. لا تستهلك أرصدة Scanly، ويفوترها مزوّدك.</string>
 </resources>

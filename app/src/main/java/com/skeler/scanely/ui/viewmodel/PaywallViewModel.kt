@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.skeler.scanely.R
 import com.skeler.scanely.auth.domain.repository.AuthRepository
 import com.skeler.scanely.core.ads.RewardedAdManager
+import com.skeler.scanely.core.ai.AiFeature
 import com.skeler.scanely.core.ai.custom.CustomProviderResolver
 import com.skeler.scanely.core.billing.EntitlementRepository
 import com.skeler.scanely.core.license.LicenseRepository
@@ -76,8 +77,8 @@ data class PaywallState(
     val allowsDesign: Boolean = false,
     val designPageCost: Int = 2,
     val designMaxPageCost: Int = 16,
-    /** The user has switched on their own AI endpoint, so scans cost them nothing here. */
-    val usesCustomEndpoint: Boolean = false,
+    /** Document Agent runs on the user's own key (its row in Your own AI), so its files cost no credits. */
+    val agentOnOwnKey: Boolean = false,
     val license: LicenseState = LicenseState(),
     val message: String? = null
 )
@@ -103,8 +104,8 @@ class PaywallViewModel @Inject internal constructor(
     /** Paired so the five-argument `combine` still covers everything the sheet reads. */
     private val adAndEndpoint = combine(
         rewardedAdManager.isAdAvailable,
-        customProviderResolver.isSwitchedOn
-    ) { isAdAvailable, usesCustomEndpoint -> isAdAvailable to usesCustomEndpoint }
+        customProviderResolver.usesOwnKey(AiFeature.DESIGN)
+    ) { isAdAvailable, agentOnOwnKey -> isAdAvailable to agentOnOwnKey }
 
     val state: StateFlow<PaywallState> = combine(
         entitlementRepository.entitlement,
@@ -112,7 +113,7 @@ class PaywallViewModel @Inject internal constructor(
         licenseRepository.state,
         _message,
         adAndEndpoint
-    ) { entitlement, status, license, message, (isAdAvailable, usesCustomEndpoint) ->
+    ) { entitlement, status, license, message, (isAdAvailable, agentOnOwnKey) ->
         val tier = entitlement?.tier ?: "free"
 
         PaywallState(
@@ -154,7 +155,7 @@ class PaywallViewModel @Inject internal constructor(
             // The tier matters as well as the switch: a custom endpoint is Pro-only, so a free
             // account with one configured is still routed to Scanly and must be quoted Scanly's
             // price. This mirrors the Pro check inside CustomProviderResolver.resolve.
-            usesCustomEndpoint = usesCustomEndpoint && (tier != "free" || license.isActive),
+            agentOnOwnKey = agentOnOwnKey && (tier != "free" || license.isActive),
             license = license,
             message = message
         )

@@ -335,7 +335,7 @@ fun ResultsScreen() {
                             val credential: (@Composable () -> Unit)? =
                                 if (freshAiSuccess && runInfo != null) {
                                     {
-                                        CredentialBadge(model = runInfo.model)
+                                        CredentialBadge(runInfo = runInfo)
                                     }
                                 } else {
                                     null

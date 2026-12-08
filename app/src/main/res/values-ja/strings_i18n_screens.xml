@@ -192,9 +192,7 @@
     <plurals name="tx_key_terms_length">
         <item quantity="other">重要な用語は最大 %1$d 文字までです。</item>
     </plurals>
-    <string name="cp_connected">接続しました。保存できます。</string>
     <string name="cp_storage_unavailable">端末にエンドポイントを安全に保存できませんでした。ロックを解除して再試行してください。</string>
-    <string name="cp_saved">保存しました。スキャンで使用します。</string>
     <string name="cp_removed">削除しました。</string>
     <string name="ai_err_cancelled">キャンセル</string>
     <string name="ai_err_file_access">アクセスが切れました。選び直してください</string>

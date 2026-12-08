@@ -231,9 +231,7 @@
         <item quantity="many">Терміни — до %1$d символів.</item>
         <item quantity="other">Терміни — до %1$d символу.</item>
     </plurals>
-    <string name="cp_connected">Підключено. Можна зберегти.</string>
     <string name="cp_storage_unavailable">Не вдалося безпечно зберегти точку на телефоні. Розблокуйте його й спробуйте знову.</string>
-    <string name="cp_saved">Збережено. Скани йтимуть через неї.</string>
     <string name="cp_removed">Точку видалено.</string>
     <string name="ai_err_cancelled">Скасовано</string>
     <string name="ai_err_file_access">Доступ до файлу минув. Виберіть знову.</string>

@@ -231,9 +231,7 @@
         <item quantity="many">Термин — не больше %1$d символов.</item>
         <item quantity="other">Термин — не больше %1$d символа.</item>
     </plurals>
-    <string name="cp_connected">Подключено. Эндпоинт готов к сохранению.</string>
     <string name="cp_storage_unavailable">Не удалось безопасно сохранить эндпоинт на телефоне. Разблокируйте его и повторите.</string>
-    <string name="cp_saved">Сохранено. Сканы идут на эндпоинт.</string>
     <string name="cp_removed">Эндпоинт удалён.</string>
     <string name="ai_err_cancelled">Отменено</string>
     <string name="ai_err_file_access">Доступ к файлу истёк. Выберите заново.</string>

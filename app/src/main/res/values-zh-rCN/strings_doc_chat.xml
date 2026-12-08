@@ -46,6 +46,7 @@
     <string name="chat_stop">停止等待</string>
     <string name="chat_cost_agent">聊天免费 · 文件消耗积分</string>
     <string name="chat_cost_agent_free">本月剩余免费消息：%1$d · 文件消耗额度</string>
+    <string name="chat_cost_own_key">使用你自己的密钥 · 不耗 Scanly 额度</string>
     <string name="chat_free_document_used">本月免费文档已用完，将于%1$s恢复。</string>
     <string name="chat_free_see_pro">查看 Pro</string>
     <string name="chat_remove">移除 %1$s</string>

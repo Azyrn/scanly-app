@@ -46,6 +46,7 @@
     <string name="chat_stop">Não esperar</string>
     <string name="chat_cost_agent">Chat grátis · arquivos: créditos</string>
     <string name="chat_cost_agent_free">Mensagens grátis no mês: %1$d · arquivos usam créditos</string>
+    <string name="chat_cost_own_key">Usa sua própria chave · sem créditos do Scanly</string>
     <string name="chat_free_document_used">Documento grátis do mês já usado. Volta em %1$s.</string>
     <string name="chat_free_see_pro">Ver Pro</string>
     <string name="chat_remove">Remover %1$s</string>

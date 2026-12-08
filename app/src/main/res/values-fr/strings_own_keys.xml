@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ok_intro">Choisissez votre fournisseur, collez votre clé API et testez-la. Scanly montre les fonctions que votre clé gère ; le reste utilise les crédits Scanly.</string>
+    <string name="ok_choose_provider">Fournisseur</string>
+    <string name="ok_provider_other">Autre</string>
+    <string name="ok_key_label">Clé API %1$s</string>
+    <string name="ok_get_key">Obtenir une clé %1$s</string>
+    <string name="ok_other_hint">Toute adresse compatible OpenAI, Anthropic ou Gemini, y compris Ollama ou LM Studio sur votre réseau.</string>
+    <string name="ok_model_hint">Chaque modèle est retesté quand vous le choisissez.</string>
+    <string name="ok_features_title">Ce que cette clé peut gérer</string>
+    <string name="ok_feature_scan">Scan IA et traduction</string>
+    <string name="ok_feature_agent">Agent de documents</string>
+    <string name="ok_feature_audio">Audio en texte</string>
+    <string name="ok_uses_key">Utilise votre clé. Aucun crédit Scanly.</string>
+    <string name="ok_key_off">Clé désactivée : crédits Scanly utilisés.</string>
+    <string name="ok_scan_no_images">Ce modèle ne lit pas les images : crédits Scanly utilisés.</string>
+    <string name="ok_agent_no_tools">Ce modèle n\'appelle pas d\'outils : crédits Scanly utilisés.</string>
+    <string name="ok_agent_not_public">Le serveur Scanly ne peut pas joindre cette adresse : crédits Scanly utilisés.</string>
+    <string name="ok_audio_scanly">Utilise les crédits Scanly.</string>
+    <string name="ok_test">Tester</string>
+    <string name="ok_change_key">Modifier</string>
+    <string name="ok_remove_key">Retirer</string>
+    <string name="ok_cancel_change">Annuler</string>
+    <string name="ok_key_saved">Enregistrée. Votre clé est active.</string>
+    <string name="ok_your_keys">Vos clés</string>
+    <string name="ok_add_key">Ajouter une clé</string>
+    <string name="ok_assign_title">Ce qu\'utilise chaque fonction</string>
+    <string name="ok_scanly_credits">Crédits Scanly</string>
+    <string name="ok_no_key_for_slot">Aucune de vos clés ne peut encore le faire.</string>
+    <string name="ok_audio_no_speech">Cette clé n\'a pas de reconnaissance vocale utilisable : crédits Scanly utilisés.</string>
+</resources>

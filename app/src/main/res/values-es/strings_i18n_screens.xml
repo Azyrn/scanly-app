@@ -218,9 +218,7 @@
         <item quantity="many">Términos: máximo %1$d caracteres.</item>
         <item quantity="other">Términos: máximo %1$d caracteres.</item>
     </plurals>
-    <string name="cp_connected">Conectado. Endpoint listo para guardar.</string>
     <string name="cp_storage_unavailable">No se pudo guardar el endpoint de forma segura en el móvil. Desbloquéalo y reintenta.</string>
-    <string name="cp_saved">Guardado. Los escaneos lo usarán.</string>
     <string name="cp_removed">Endpoint eliminado.</string>
     <string name="ai_err_cancelled">Cancelado</string>
     <string name="ai_err_file_access">Acceso caducado. Elígelo de nuevo.</string>

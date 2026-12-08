@@ -9,24 +9,76 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.skeler.scanely.core.ai.OwnKeySlot
 import com.skeler.scanely.settings.data.SettingsKeys
 import com.skeler.scanely.settings.data.provider.settingsDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.io.IOException
 import java.security.GeneralSecurityException
 import java.security.KeyStore
 import java.security.ProviderException
+import java.util.UUID
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 import javax.inject.Inject
 
-internal data class EndpointSnapshot(val credentials: ProviderCredentials, val enabled: Boolean, val verified: Boolean)
+/** One key the user added, with what its last check proved and its on/off switch. */
+@Serializable
+data class SavedKey(
+    val id: String = UUID.randomUUID().toString(),
+    val credentials: ProviderCredentials,
+    val capabilities: KeyCapabilities = KeyCapabilities(),
+    val enabled: Boolean = true
+)
+
+/**
+ * Every key, and which one each feature uses. A slot with no entry uses Scanly credits; so does one
+ * whose key is switched off, which the settings screen says on that row.
+ */
+@Serializable
+data class OwnKeys(
+    val keys: List<SavedKey> = emptyList(),
+    val assignments: Map<OwnKeySlot, String> = emptyMap()
+) {
+    fun key(id: String?): SavedKey? = keys.firstOrNull { it.id == id }
+
+    /** The key [slot] runs on now: assigned, still there, switched on and checked for it. */
+    fun activeFor(slot: OwnKeySlot): SavedKey? =
+        key(assignments[slot])?.takeIf { it.enabled && it.capabilities.covers(slot) }
+
+    /**
+     * [key] added or replaced. A replaced key keeps only the slots its new check still covers, and
+     * any slot still on Scanly that it covers moves to it: the first key runs everything it can.
+     */
+    fun put(key: SavedKey): OwnKeys {
+        val keys = if (key(key.id) != null) keys.map { if (it.id == key.id) key else it } else keys + key
+        val kept = assignments.filter { (slot, id) -> id != key.id || key.capabilities.covers(slot) }
+        val taken = OwnKeySlot.entries.filter { slot ->
+            key.capabilities.covers(slot) && copy(keys = keys, assignments = kept).activeFor(slot) == null
+        }
+        return OwnKeys(keys, kept + taken.associateWith { key.id })
+    }
+
+    fun remove(id: String): OwnKeys = OwnKeys(keys.filterNot { it.id == id }, assignments.filterValues { it != id })
+
+    fun setEnabled(id: String, enabled: Boolean): OwnKeys =
+        copy(keys = keys.map { if (it.id == id) it.copy(enabled = enabled) else it })
+
+    /** [slot] on key [id], or back on Scanly credits when [id] is null. A key not checked for it is refused. */
+    fun assign(slot: OwnKeySlot, id: String?): OwnKeys = when {
+        id == null -> copy(assignments = assignments - slot)
+        key(id)?.capabilities?.covers(slot) == true -> copy(assignments = assignments + (slot to id))
+        else -> this
+    }
+}
 
 class EndpointSettings internal constructor(
     private val store: DataStore<Preferences>,
@@ -34,41 +86,37 @@ class EndpointSettings internal constructor(
 ) {
     @Inject constructor(@ApplicationContext context: Context) : this(context.settingsDataStore, ::endpointKey)
 
-    val enabled = store.data.map { it[enabledKey] == true }
-    internal val snapshot = store.data.map { prefs ->
-        val credentials = prefs[sealedKey]?.let { open(it) } ?: ProviderCredentials()
-        EndpointSnapshot(credentials, prefs[enabledKey] == true, prefs[verifiedKey] == true)
-    }.flowOn(Dispatchers.IO)
+    val keys: Flow<OwnKeys> = store.data.map { prefs -> prefs[sealedKey]?.let { open(it) } ?: OwnKeys() }
+        .flowOn(Dispatchers.IO)
 
-    suspend fun save(credentials: ProviderCredentials) {
-        store.edit {
-            it[sealedKey] = withKeystore { seal(credentials, encryptionKey()) }
-            legacyFields.forEach { field -> it.remove(stringPreferencesKey(field.name)) }
-            it[verifiedKey] = true
-            it[enabledKey] = true
+    /** Whether any feature runs on one of the user's keys. */
+    val enabled: Flow<Boolean> = keys.map { own -> OwnKeySlot.entries.any { own.activeFor(it) != null } }
+
+    /** One encrypted write of [transform] applied to what is stored. */
+    suspend fun update(transform: (OwnKeys) -> OwnKeys) {
+        store.edit { prefs ->
+            val current = prefs[sealedKey]?.let { open(it) } ?: OwnKeys()
+            prefs[sealedKey] = withKeystore { seal(transform(current), encryptionKey()) }
+            legacyFields.forEach { field -> prefs.remove(stringPreferencesKey(field.name)) }
         }
-    }
-
-    suspend fun disable() {
-        store.edit { it[enabledKey] = false }
     }
 
     suspend fun clear() {
         store.edit {
             legacyFields.forEach { field -> it.remove(stringPreferencesKey(field.name)) }
             it.remove(sealedKey)
-            it.remove(enabledKey)
-            it.remove(verifiedKey)
+            it.remove(legacyEnabledKey)
+            it.remove(legacyVerifiedKey)
         }
     }
 
-    private fun open(encoded: String): ProviderCredentials? = try {
+    private fun open(encoded: String): OwnKeys? = try {
         val data = encoded.hexToByteArray()
         withKeystore {
             val cipher = Cipher.getInstance(TRANSFORMATION)
             cipher.init(Cipher.DECRYPT_MODE, encryptionKey(), GCMParameterSpec(TAG_BITS, data, 0, IV_BYTES))
             val plain = cipher.doFinal(data, IV_BYTES, data.size - IV_BYTES)
-            Json.decodeFromString(ProviderCredentials.serializer(), plain.decodeToString())
+            Json.decodeFromString(OwnKeys.serializer(), plain.decodeToString())
         }
     } catch (_: IOException) {
         null
@@ -77,9 +125,9 @@ class EndpointSettings internal constructor(
     }
 }
 
-private val enabledKey = booleanPreferencesKey(SettingsKeys.CUSTOM_PROVIDER_ENABLED.name)
-private val verifiedKey = booleanPreferencesKey(SettingsKeys.CUSTOM_PROVIDER_VERIFIED.name)
-private val sealedKey = stringPreferencesKey("custom_endpoint_credentials_v1")
+private val legacyEnabledKey = booleanPreferencesKey(SettingsKeys.CUSTOM_PROVIDER_ENABLED.name)
+private val legacyVerifiedKey = booleanPreferencesKey(SettingsKeys.CUSTOM_PROVIDER_VERIFIED.name)
+private val sealedKey = stringPreferencesKey("own_keys_v2")
 private const val TRANSFORMATION = "AES/GCM/NoPadding"
 private const val TAG_BITS = 128
 private const val IV_BYTES = 12
@@ -99,11 +147,11 @@ private fun endpointKey(): SecretKey {
     }
 }
 
-private fun seal(credentials: ProviderCredentials, key: SecretKey): String {
+private fun seal(keys: OwnKeys, key: SecretKey): String {
     val cipher = Cipher.getInstance(TRANSFORMATION)
     cipher.init(Cipher.ENCRYPT_MODE, key)
     check(cipher.iv.size == IV_BYTES)
-    val plain = Json.encodeToString(ProviderCredentials.serializer(), credentials).encodeToByteArray()
+    val plain = Json.encodeToString(OwnKeys.serializer(), keys).encodeToByteArray()
     return (cipher.iv + cipher.doFinal(plain)).toHexString()
 }
 
@@ -124,6 +172,10 @@ private val legacyFields = listOf(
     SettingsKeys.CUSTOM_PROVIDER_AUTH_HEADER
 )
 
+/**
+ * Plaintext endpoint fields from before encryption become one switched-off, unchecked key: it runs
+ * nothing until the user tests it again, because nothing proves what it can do.
+ */
 internal class EndpointCredentialsMigration(
     private val key: () -> SecretKey = ::endpointKey
 ) : DataMigration<Preferences> {
@@ -141,12 +193,14 @@ internal class EndpointCredentialsMigration(
             AuthStyle.fromName(take(SettingsKeys.CUSTOM_PROVIDER_AUTH_STYLE)),
             take(SettingsKeys.CUSTOM_PROVIDER_AUTH_HEADER)
         )
+        migrated.remove(legacyEnabledKey)
+        migrated.remove(legacyVerifiedKey)
         if (credentials != ProviderCredentials()) {
             try {
-                migrated[sealedKey] = withKeystore { seal(credentials, key()) }
+                val keys = OwnKeys(listOf(SavedKey(credentials = credentials, enabled = false)))
+                migrated[sealedKey] = withKeystore { seal(keys, key()) }
             } catch (_: IOException) {
-                // Even unrelated preference writes must never persist the old plaintext key again.
-                migrated[verifiedKey] = false
+                // The plaintext is already gone from [migrated]; without the keystore the key is lost, never kept in clear.
             }
         }
         return migrated

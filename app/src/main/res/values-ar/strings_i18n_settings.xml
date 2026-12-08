@@ -25,8 +25,8 @@
     <string name="set_text_recognition_title">التعرف على النص</string>
     <string name="set_text_recognition_subtitle">%1$s · الكتابات والمعالجة المسبقة</string>
     <string name="set_barcode_engine_title">محرك مسح الباركود</string>
-    <string name="set_custom_endpoint_title">نقطة اتصال مخصصة</string>
-    <string name="set_custom_endpoint_subtitle">اربط مزوّد الذكاء الاصطناعي الخاص بك · Pro</string>
+    <string name="set_custom_endpoint_title">ذكاؤك الخاص</string>
+    <string name="set_custom_endpoint_subtitle">استخدم مفتاح API الخاص بك · Pro</string>
     <string name="set_section_about">حول</string>
     <string name="set_privacy_options_title">خيارات الخصوصية</string>
     <string name="set_privacy_options_subtitle">إدارة خيارات الموافقة على الإعلانات</string>
@@ -100,8 +100,6 @@
     <!-- CustomProviderScreen.kt -->
     <string name="set_pro_required_title">ميزة Pro</string>
     <string name="set_pro_required_message">ربط مزوّد الذكاء الاصطناعي الخاص بك جزء من Scanly Pro. تُظهر الحقول أدناه ما ستقوم بإعداده بالضبط، وتُفتح بمجرد أن تكون على Pro. رقِّ اشتراكك، أو استرد مفتاحًا تملكه بالفعل، من قسم الحساب في الإعدادات.</string>
-    <string name="set_custom_intro_body">اربط أي مزوّد للذكاء الاصطناعي. اختر البروتوكول الذي يستخدمه، والصق رابط نقطة الاتصال واسم النموذج ومفتاح API، ثم اختبر الاتصال.</string>
-    <string name="set_custom_intro_hosts">معظم المضيفين متوافقون مع OpenAI: Groq وOpenAI وOpenRouter وNVIDIA NIM وTogether وFireworks. ولكل من Claude وGemini بروتوكولاتهما الخاصة، ويعمل الخادم المستضاف ذاتيًا على شبكتك عبر http العادي.</string>
     <plurals name="set_custom_intro_pdf_pages">
         <item quantity="zero">تُرسل ملفات PDF الممسوحة ضوئيًا حتى %1$d صفحة في المرة الواحدة، لأنها تُنقل كصور في طلب واحد. أما مستندات Office فما زالت تحتاج إلى Scanly AI.</item>
         <item quantity="one">تُرسل ملفات PDF الممسوحة ضوئيًا حتى %1$d صفحة في المرة الواحدة، لأنها تُنقل كصور في طلب واحد. أما مستندات Office فما زالت تحتاج إلى Scanly AI.</item>
@@ -111,7 +109,6 @@
         <item quantity="other">تُرسل ملفات PDF الممسوحة ضوئيًا حتى %1$d صفحة في المرة الواحدة، لأنها تُنقل كصور في طلب واحد. أما مستندات Office فما زالت تحتاج إلى Scanly AI.</item>
     </plurals>
     <string name="set_section_protocol">البروتوكول</string>
-    <string name="set_section_endpoint">نقطة الاتصال</string>
     <string name="set_endpoint_url_label">رابط نقطة الاتصال</string>
     <string name="set_endpoint_hint_cloudflare">يضع Cloudflare Workers AI معرّف حسابك في المسار: الصق الرابط الكامل بما فيه المعرّف.</string>
     <string name="set_endpoint_hint_openai">ينتهي عادةً بـ /v1/chat/completions.</string>
@@ -119,19 +116,11 @@
     <string name="set_endpoint_hint_gemini">يكفي اسم المضيف، فالنموذج والمسار يُضافان تلقائيًا.</string>
     <string name="set_model_label">النموذج</string>
     <string name="set_model_hint">يُكتب تمامًا كما يعرضه مزوّدك.</string>
-    <string name="set_api_key_label">مفتاح API</string>
-    <string name="set_api_key_hint">يُخزَّن على هذا الجهاز فقط. لا يُرسل أبدًا إلى خوادم Scanly.</string>
+    <string name="set_api_key_hint">مشفّر على هذا الهاتف. يمرّره خادم Scanly فقط لوكيل المستندات والصوت إلى نص ولا يحتفظ به.</string>
     <string name="set_header_name_label">اسم الترويسة</string>
     <string name="set_header_name_hint">الترويسة التي تتوقع بوابتك وجود المفتاح فيها.</string>
     <string name="set_auth_style_label">إرسال المفتاح كـ</string>
-    <string name="set_endpoint_verified">تم التحقق: ردّت نقطة الاتصال بشكل صحيح.</string>
-    <string name="set_endpoint_unverified">لم يتم التحقق: اختبر الاتصال قبل الحفظ.</string>
     <string name="set_testing">جارٍ الاختبار…</string>
-    <string name="set_test_connection">اختبار الاتصال</string>
-    <string name="set_remove_endpoint">إزالة نقطة الاتصال</string>
-    <string name="set_use_for_ai_title">للذكاء الاصطناعي</string>
-    <string name="set_use_for_ai_verified">يستخدم المسح واستخراج البيانات والترجمة ووكيل المستندات نقطة الاتصال بدلًا من Scanly AI. ويعمل تحويل الصوت إلى نص على Scanly AI دائمًا.</string>
-    <string name="set_use_for_ai_unverified">تحقّق من نقطة الاتصال أولًا.</string>
 
     <!-- AuthScreen.kt / AuthViewModel.kt -->
     <string name="set_auth_create_title">أنشئ حسابك</string>

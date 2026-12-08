@@ -257,9 +257,7 @@
         <item quantity="many">المصطلحات الرئيسية حتى %1$d حرفًا.</item>
         <item quantity="other">المصطلحات الرئيسية حتى %1$d حرف.</item>
     </plurals>
-    <string name="cp_connected">تم الاتصال. نقطة الاتصال هذه جاهزة للحفظ.</string>
     <string name="cp_storage_unavailable">تعذّر حفظ نقطة الاتصال بأمان على هذا الهاتف. افتح قفل الجهاز وحاول مجددًا.</string>
-    <string name="cp_saved">تم الحفظ. سيستخدم المسح هذا العنوان.</string>
     <string name="cp_removed">تمت إزالة نقطة الاتصال.</string>
     <string name="ai_err_cancelled">أُلغي</string>
     <string name="ai_err_file_access">انتهت صلاحية الوصول إلى الملف. اختره مجددًا.</string>

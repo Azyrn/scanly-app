@@ -1,11 +1,15 @@
 package com.skeler.scanely.core.network
 
 import kotlinx.serialization.json.JsonObject
+import okhttp3.MultipartBody
 import okhttp3.ResponseBody
 import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.GET
 import retrofit2.http.HeaderMap
+import retrofit2.http.Multipart
 import retrofit2.http.POST
+import retrofit2.http.Part
 import retrofit2.http.Url
 
 /**
@@ -26,6 +30,22 @@ interface CustomProviderApi {
         @Url url: String,
         @HeaderMap headers: Map<String, String>,
         @Body body: JsonObject
+    ): Response<ResponseBody>
+
+    /** A provider's speech-to-text, for the key check's audio probe. */
+    @Multipart
+    @POST
+    suspend fun postForm(
+        @Url url: String,
+        @HeaderMap headers: Map<String, String>,
+        @Part parts: List<MultipartBody.Part>
+    ): Response<ResponseBody>
+
+    /** A provider's model list; the key travels in [headers] exactly as for [post]. */
+    @GET
+    suspend fun get(
+        @Url url: String,
+        @HeaderMap headers: Map<String, String>
     ): Response<ResponseBody>
 
     companion object {

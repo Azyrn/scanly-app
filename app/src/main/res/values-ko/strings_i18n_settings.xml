@@ -18,8 +18,8 @@
     <string name="set_text_recognition_title">텍스트 인식</string>
     <string name="set_text_recognition_subtitle">%1$s · 스크립트 및 전처리</string>
     <string name="set_barcode_engine_title">바코드 스캐너 엔진</string>
-    <string name="set_custom_endpoint_title">커스텀 엔드포인트</string>
-    <string name="set_custom_endpoint_subtitle">직접 AI 제공자 연결 · Pro</string>
+    <string name="set_custom_endpoint_title">나만의 AI</string>
+    <string name="set_custom_endpoint_subtitle">내 API 키 사용 · Pro</string>
     <string name="set_section_about">정보</string>
     <string name="set_privacy_options_title">개인정보 옵션</string>
     <string name="set_privacy_options_subtitle">광고 동의 설정 관리</string>
@@ -87,13 +87,10 @@
     <string name="set_script_download_description">%1$s 다운로드</string>
     <string name="set_pro_required_title">Pro 기능</string>
     <string name="set_pro_required_message">직접 AI 제공자를 연결하는 기능은 Scanly Pro에 포함돼요. 아래 항목은 설정할 내용을 보여 주며, Pro 이용 중이면 입력할 수 있어요. 설정의 계정 항목에서 업그레이드하거나 이미 가진 키를 등록하세요.</string>
-    <string name="set_custom_intro_body">어떤 AI 제공자든 연결할 수 있어요. 사용하는 프로토콜을 고르고, 엔드포인트 URL, 모델 이름, API 키를 붙여 넣은 다음 연결을 테스트하세요.</string>
-    <string name="set_custom_intro_hosts">대부분의 호스트는 OpenAI 호환이에요 — Groq, OpenAI, OpenRouter, NVIDIA NIM, Together, Fireworks. Claude와 Gemini는 자체 프로토콜을 쓰며, 네트워크의 자체 호스팅 서버는 일반 http로 작동해요.</string>
     <plurals name="set_custom_intro_pdf_pages">
         <item quantity="other">스캔한 PDF는 한 번에 최대 %1$d페이지까지 전송돼요. 이미지로 한 번의 요청에 담기기 때문이에요. 오피스 문서는 여전히 Scanly AI가 필요해요.</item>
     </plurals>
     <string name="set_section_protocol">프로토콜</string>
-    <string name="set_section_endpoint">엔드포인트</string>
     <string name="set_endpoint_url_label">엔드포인트 URL</string>
     <string name="set_endpoint_hint_cloudflare">Cloudflare Workers AI는 경로에 계정 ID를 넣어요. 계정 ID를 포함한 전체 URL을 붙여 넣으세요.</string>
     <string name="set_endpoint_hint_openai">보통 /v1/chat/completions로 끝나요.</string>
@@ -101,19 +98,11 @@
     <string name="set_endpoint_hint_gemini">호스트만 입력해도 돼요. 모델과 경로는 자동으로 추가돼요.</string>
     <string name="set_model_label">모델</string>
     <string name="set_model_hint">제공자 목록과 똑같이 입력하세요.</string>
-    <string name="set_api_key_label">API 키</string>
-    <string name="set_api_key_hint">이 기기에만 저장돼요. Scanly 서버로 절대 전송되지 않아요.</string>
+    <string name="set_api_key_hint">이 휴대폰에 암호화 저장. Scanly 서버는 문서 에이전트와 오디오 변환용으로 전달만 하고 보관하지 않습니다.</string>
     <string name="set_header_name_label">헤더 이름</string>
     <string name="set_header_name_hint">게이트웨이가 키를 기대하는 헤더예요.</string>
     <string name="set_auth_style_label">키 전송 방식</string>
-    <string name="set_endpoint_verified">확인됨 — 이 엔드포인트가 올바르게 응답했어요.</string>
-    <string name="set_endpoint_unverified">확인되지 않음 — 저장하기 전에 연결을 테스트하세요.</string>
     <string name="set_testing">테스트 중…</string>
-    <string name="set_test_connection">연결 테스트</string>
-    <string name="set_remove_endpoint">엔드포인트 제거</string>
-    <string name="set_use_for_ai_title">AI 기능에 사용</string>
-    <string name="set_use_for_ai_verified">스캔, 데이터 추출, 번역, 문서 에이전트는 Scanly AI 대신 엔드포인트를 사용해요. 오디오를 텍스트로는 항상 Scanly AI예요.</string>
-    <string name="set_use_for_ai_unverified">먼저 엔드포인트를 확인하세요.</string>
     <string name="set_auth_create_title">계정 만들기</string>
     <string name="set_auth_welcome_title">다시 오셨네요</string>
     <string name="set_auth_intro">AI 스캔을 사용하려면 로그인하세요. 텍스트 인식과 바코드 스캔은 계정 없이도 오프라인에서 계속 작동해요.</string>

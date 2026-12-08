@@ -1,8 +1,11 @@
 package com.skeler.scanely.core.ai.custom
 
+import com.skeler.scanely.core.ai.AiFeature
+import com.skeler.scanely.core.ai.OwnKeySlot
 import com.skeler.scanely.core.billing.ProEntitlementGate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -12,15 +15,19 @@ internal data class CustomProviderConfig(
     val model: String,
     val protocol: ProviderProtocol = ProviderProtocol.DEFAULT,
     val authStyle: AuthStyle = AuthStyle.DEFAULT,
-    val customAuthHeader: String = ""
+    val customAuthHeader: String = "",
+    val provider: KeyProvider = KeyProvider.CUSTOM
 ) {
+    /** The provider's name for a preset, else the host the key was typed for. */
+    fun providerName(): String = if (provider.isCustom) EndpointUrl.hostOf(url).ifBlank { url } else provider.label
+
     fun headers(): Map<String, String> = buildMap {
         putAll(authStyle.headersFor(apiKey, customAuthHeader))
         // Anthropic rejects native requests without this header.
         if (protocol == ProviderProtocol.ANTHROPIC) put("anthropic-version", ANTHROPIC_VERSION)
     }
 
-    private companion object {
+    companion object {
         const val ANTHROPIC_VERSION = "2023-06-01"
     }
 }
@@ -44,21 +51,28 @@ internal class CustomProviderResolver @Inject constructor(
     private val proEntitlementGate: ProEntitlementGate
 ) {
     /**
-     * Whether the user has switched their own endpoint on, for screens that need to say so.
+     * Whether [feature]'s row names a key that is switched on, for copy about what it costs.
      *
-     * Deliberately not the Pro check [resolve] makes: this drives copy and quoted prices, and a
-     * flow that blocks on the server answering would leave both blank on every cold start. What
-     * gets *routed* is still decided by [resolve] alone.
+     * Deliberately not the Pro check [choose] makes: a flow that blocks on the server answering would
+     * leave the copy blank on every cold start. What gets *routed* is still decided by [choose] alone.
      */
-    val isSwitchedOn: Flow<Boolean> = settings.enabled
+    fun usesOwnKey(feature: AiFeature): Flow<Boolean> = settings.keys.map { it.activeFor(feature.slot) != null }
 
-    suspend fun resolve(): CustomProviderConfig? = (choose() as? EndpointChoice.Own)?.config
+    suspend fun resolve(feature: AiFeature): CustomProviderConfig? = (choose(feature) as? EndpointChoice.Own)?.config
 
-    suspend fun choose(): EndpointChoice {
-        val stored = settings.snapshot.first()
-        if (!stored.enabled) return EndpointChoice.Scanly
-        val credentials = stored.credentials
-        if (!stored.verified || !credentials.isComplete) return EndpointChoice.NeedsConfiguration
+    /**
+     * Where [feature] runs: the key its row names, or Scanly credits when the row names none or that
+     * key is switched off (the settings screen says which). A key whose Pro is unconfirmed refuses
+     * instead of spending credits the user did not choose to spend.
+     */
+    suspend fun choose(feature: AiFeature): EndpointChoice {
+        val own = settings.keys.first()
+        val assigned = own.key(own.assignments[feature.slot])
+        if (assigned == null || !assigned.enabled) return EndpointChoice.Scanly
+        val credentials = assigned.credentials
+        if (!credentials.isComplete || !assigned.capabilities.covers(feature.slot)) {
+            return EndpointChoice.NeedsConfiguration
+        }
         if (!proEntitlementGate.awaitPro()) return EndpointChoice.NeedsPro
         val model = credentials.model.trim()
         val url = EndpointUrl.normalize(
@@ -73,8 +87,16 @@ internal class CustomProviderResolver @Inject constructor(
                 model,
                 credentials.protocol,
                 credentials.authStyle,
-                credentials.customAuthHeader
+                credentials.customAuthHeader,
+                credentials.provider
             )
         )
     }
+}
+
+/** Whether a key with these capabilities can serve [slot]. */
+internal fun KeyCapabilities.covers(slot: OwnKeySlot): Boolean = when (slot) {
+    OwnKeySlot.SCAN_TRANSLATE -> scan
+    OwnKeySlot.AGENT -> agent == AgentSupport.YES
+    OwnKeySlot.AUDIO -> audio
 }

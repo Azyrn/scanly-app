@@ -7,12 +7,14 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.mutablePreferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.skeler.scanely.core.ai.OwnKeySlot
 import com.skeler.scanely.settings.data.SettingsKeys
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.security.KeyStoreException
@@ -28,19 +30,24 @@ class EndpointSettingsTest {
     }
     private val settings = EndpointSettings(store) { key }
     private val first = ProviderCredentials("https://a.example/v1", "first-secret", "m")
+    private val scans = KeyCapabilities(scan = true)
 
-    @Test fun `changing endpoints replaces the key and URL in one encrypted write`() = runBlocking {
-        settings.save(first)
-        val second = first.copy(url = "https://b.example/v1", apiKey = "second-secret")
-        settings.save(second)
+    @Test fun `every key and choice is one encrypted value with no key or URL in clear`() = runBlocking {
+        val a = SavedKey(credentials = first, capabilities = scans)
+        val b = SavedKey(credentials = first.copy(url = "https://b.example/v1", apiKey = "second-secret"), capabilities = scans)
+        settings.update { it.put(a) }
+        settings.update { it.put(b) }
         assertEquals(2, store.writes)
-        assertEquals(EndpointSnapshot(second, enabled = true, verified = true), settings.snapshot.first())
+        val stored = settings.keys.first()
+        assertEquals(listOf(a, b), stored.keys)
+        assertEquals("the first key keeps the row it took", a.id, stored.assignments[OwnKeySlot.SCAN_TRANSLATE])
         val ciphertext = store.data.value.asMap().values.filterIsInstance<String>().single()
         val bytes = ciphertext.hexToByteArray().decodeToString()
-        assertFalse(bytes.contains(second.apiKey))
-        assertFalse(bytes.contains(second.url))
+        listOf(first.apiKey, b.credentials.apiKey, first.url, b.credentials.url).forEach { assertFalse(bytes.contains(it)) }
+        assertTrue(settings.enabled.first())
         settings.clear()
         assertTrue(store.data.value.asMap().isEmpty())
+        assertFalse(settings.enabled.first())
     }
 
     @Test fun `an unavailable keystore clears legacy credentials before any later settings write`() = runBlocking {
@@ -56,15 +63,10 @@ class EndpointSettingsTest {
         assertFalse(store.data.value.asMap().values.contains(first.apiKey))
         assertFalse(store.data.value.asMap().values.contains(first.url))
         assertFalse(migration.shouldMigrate(store.data.value))
-        assertEquals(
-            EndpointSnapshot(ProviderCredentials(), enabled = true, verified = false),
-            settings.snapshot.first()
-        )
-        settings.save(first)
-        assertFalse(migration.shouldMigrate(store.data.value))
+        assertEquals(OwnKeys(), settings.keys.first())
     }
 
-    @Test fun `existing settings migrate to ciphertext with the same endpoint and switch`() = runBlocking {
+    @Test fun `a plaintext endpoint migrates to an encrypted key that runs nothing until tested again`() = runBlocking {
         val prefs = mutablePreferencesOf(
             stringPreferencesKey(SettingsKeys.CUSTOM_PROVIDER_URL.name) to first.url,
             stringPreferencesKey(SettingsKeys.CUSTOM_PROVIDER_KEY.name) to first.apiKey,
@@ -77,6 +79,50 @@ class EndpointSettingsTest {
         store.data.value = migration.migrate(prefs)
         assertFalse(migration.shouldMigrate(store.data.value))
         assertFalse(store.data.value.asMap().values.contains(first.apiKey))
-        assertEquals(EndpointSnapshot(first, enabled = true, verified = true), settings.snapshot.first())
+        val migrated = settings.keys.first().keys.single()
+        assertEquals(first, migrated.credentials)
+        assertFalse(migrated.enabled)
+        assertFalse(settings.enabled.first())
+    }
+}
+
+/** The rules behind "What each feature uses". */
+class OwnKeysTest {
+    private val everything = KeyCapabilities(scan = true, agent = AgentSupport.YES)
+    private val openAi = SavedKey(credentials = ProviderCredentials.forProvider(KeyProvider.OPENAI, "sk", "gpt"), capabilities = everything)
+    private val groq = SavedKey(
+        credentials = ProviderCredentials.forProvider(KeyProvider.GROQ, "gsk", "qwen"),
+        capabilities = KeyCapabilities(scan = true, agent = AgentSupport.NO_TOOLS)
+    )
+
+    @Test fun `the first key takes every row it can run, and a later one only rows still on Scanly`() {
+        val own = OwnKeys().put(groq).put(openAi)
+        assertEquals(groq.id, own.assignments[OwnKeySlot.SCAN_TRANSLATE])
+        assertEquals(openAi.id, own.assignments[OwnKeySlot.AGENT])
+        assertNull("no key runs audio yet", own.assignments[OwnKeySlot.AUDIO])
+    }
+
+    @Test fun `a row only takes a key that was checked for it`() {
+        val own = OwnKeys().put(openAi).put(groq)
+        assertEquals(own, own.assign(OwnKeySlot.AGENT, groq.id))
+        assertEquals(groq.id, own.assign(OwnKeySlot.SCAN_TRANSLATE, groq.id).assignments[OwnKeySlot.SCAN_TRANSLATE])
+        assertNull(own.assign(OwnKeySlot.SCAN_TRANSLATE, null).activeFor(OwnKeySlot.SCAN_TRANSLATE))
+    }
+
+    @Test fun `a key switched off keeps its rows, which use Scanly until it is on again`() {
+        val off = OwnKeys().put(openAi).setEnabled(openAi.id, false)
+        assertEquals(openAi.id, off.assignments[OwnKeySlot.SCAN_TRANSLATE])
+        assertNull(off.activeFor(OwnKeySlot.SCAN_TRANSLATE))
+        assertEquals(openAi.id, off.setEnabled(openAi.id, true).activeFor(OwnKeySlot.SCAN_TRANSLATE)?.id)
+    }
+
+    @Test fun `a changed key loses the rows its new check no longer covers, and removing a key frees its rows`() {
+        val own = OwnKeys().put(openAi)
+        val textOnly = openAi.copy(capabilities = KeyCapabilities(scan = false, agent = AgentSupport.YES))
+        val changed = own.put(textOnly)
+        assertEquals(1, changed.keys.size)
+        assertNull(changed.assignments[OwnKeySlot.SCAN_TRANSLATE])
+        assertEquals(openAi.id, changed.assignments[OwnKeySlot.AGENT])
+        assertEquals(OwnKeys(), own.remove(openAi.id))
     }
 }

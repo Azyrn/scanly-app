@@ -53,6 +53,34 @@ class HtmlInputsTest {
         }
     }
 
+    /** Found by fuzzing: the central directory opens, then the entry itself fails to read. */
+    @Test
+    fun `an entry that cannot be read is refused as damaged input`() {
+        val name = "index.html"
+        val brokenHeader = zip(name to "<p>hi".toByteArray()).apply {
+            writeBytes(readBytes().also { it[0] = 'X'.code.toByte() })
+        }
+        val brokenData = zip(name to "<p>${"hello ".repeat(2_000)}".toByteArray()).apply {
+            writeBytes(readBytes().also { bytes -> for (i in 30 + name.length until 60 + name.length) bytes[i] = 0x7F })
+        }
+        for (archive in listOf(brokenHeader, brokenData)) {
+            assertThrows(archive.name, HtmlInputException::class.java) {
+                SafeUnzip.extract(archive, folder.newFolder())
+            }
+        }
+    }
+
+    /** Found by fuzzing: a file and a folder of the same name cannot both be unpacked. */
+    @Test
+    fun `entries that clash as file and folder are refused as damaged input`() {
+        val x = "x".toByteArray()
+        for (archive in listOf(zip("a/b.html" to x, "a" to x), zip("a" to x, "a/b.html" to x))) {
+            assertThrows(HtmlInputException::class.java) {
+                SafeUnzip.extract(archive, folder.newFolder())
+            }
+        }
+    }
+
     @Test
     fun `macOS and Windows litter is skipped`() {
         val archive = zip("__MACOSX/._index.html" to "x".toByteArray(), "site/.DS_Store" to "x".toByteArray(),

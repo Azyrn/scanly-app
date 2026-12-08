@@ -130,6 +130,14 @@ class ConnectionDiagnosisTest {
     }
 
     @Test
+    fun `a model Gemini still lists but no longer serves to new keys is a model problem, not a path`() {
+        // Live, 2026-12-07: gemini-2.5-flash on a new AI Studio key.
+        val body = """{"error":{"code":404,"message":"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5","status":"NOT_FOUND"}}"""
+        val failure = ConnectionDiagnosis.fromHttpStatus(404, body, "gemini-2.5-flash")
+        assertTrue(failure is ConnectionFailure.ModelRejected)
+    }
+
+    @Test
     fun `unknown model reported as 400 is also recognised`() {
         val body = """{"error":{"message":"$MODEL is not a valid model ID"}}"""
         val failure = ConnectionDiagnosis.fromHttpStatus(400, body, MODEL)

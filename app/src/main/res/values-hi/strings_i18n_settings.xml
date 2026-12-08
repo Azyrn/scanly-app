@@ -19,8 +19,8 @@
     <string name="set_text_recognition_title">टेक्स्ट रिकग्निशन</string>
     <string name="set_text_recognition_subtitle">%1$s · स्क्रिप्ट और प्रीप्रोसेसिंग</string>
     <string name="set_barcode_engine_title">बारकोड स्कैनर इंजन</string>
-    <string name="set_custom_endpoint_title">कस्टम एंडपॉइंट</string>
-    <string name="set_custom_endpoint_subtitle">अपना AI प्रदाता जोड़ें · Pro</string>
+    <string name="set_custom_endpoint_title">आपका अपना AI</string>
+    <string name="set_custom_endpoint_subtitle">अपनी API कुंजी · Pro</string>
     <string name="set_section_about">जानकारी</string>
     <string name="set_privacy_options_title">प्राइवसी विकल्प</string>
     <string name="set_privacy_options_subtitle">विज्ञापन की सहमति के विकल्प मैनेज करें</string>
@@ -88,14 +88,11 @@
     <string name="set_script_download_description">%1$s डाउनलोड करें</string>
     <string name="set_pro_required_title">एक Pro फ़ीचर</string>
     <string name="set_pro_required_message">अपना AI प्रदाता जोड़ना Scanly Pro का हिस्सा है। नीचे के फ़ील्ड दिखाते हैं कि आप क्या सेट करेंगे — Pro पर आते ही ये खुल जाते हैं। सेटिंग्स के अकाउंट सेक्शन से अपग्रेड करें, या अपनी पहले से मौजूद की रिडीम करें।</string>
-    <string name="set_custom_intro_body">कोई भी AI प्रदाता जोड़ें। वह जिस प्रोटोकॉल पर चलता है उसे चुनें, एंडपॉइंट URL, मॉडल का नाम और अपनी API की चिपकाएं, फिर कनेक्शन टेस्ट करें।</string>
-    <string name="set_custom_intro_hosts">ज़्यादातर होस्ट OpenAI-कम्पैटिबल हैं — Groq, OpenAI, OpenRouter, NVIDIA NIM, Together, Fireworks। Claude और Gemini के अपने प्रोटोकॉल हैं, और आपके नेटवर्क पर चलने वाला सेल्फ़-होस्टेड सर्वर सादे http पर काम करता है।</string>
     <plurals name="set_custom_intro_pdf_pages">
         <item quantity="one">स्कैन किए गए PDF एक बार में %1$d पेज तक भेजे जा सकते हैं, क्योंकि वे एक ही रिक्वेस्ट में तस्वीरों के रूप में जाते हैं। ऑफ़िस दस्तावेज़ों के लिए अब भी Scanly AI चाहिए।</item>
         <item quantity="other">स्कैन किए गए PDF एक बार में %1$d पेज तक भेजे जा सकते हैं, क्योंकि वे एक ही रिक्वेस्ट में तस्वीरों के रूप में जाते हैं। ऑफ़िस दस्तावेज़ों के लिए अब भी Scanly AI चाहिए।</item>
     </plurals>
     <string name="set_section_protocol">प्रोटोकॉल</string>
-    <string name="set_section_endpoint">एंडपॉइंट</string>
     <string name="set_endpoint_url_label">एंडपॉइंट URL</string>
     <string name="set_endpoint_hint_cloudflare">Cloudflare Workers AI अपना अकाउंट ID पाथ में रखता है — उसके साथ पूरा URL चिपकाएं।</string>
     <string name="set_endpoint_hint_openai">अक्सर /v1/chat/completions पर खत्म होता है।</string>
@@ -103,19 +100,11 @@
     <string name="set_endpoint_hint_gemini">सिर्फ़ होस्ट काफ़ी है — मॉडल और पाथ अपने-आप जुड़ जाते हैं।</string>
     <string name="set_model_label">मॉडल</string>
     <string name="set_model_hint">बिल्कुल वैसा ही लिखें जैसा आपका प्रदाता दिखाता है।</string>
-    <string name="set_api_key_label">API की</string>
-    <string name="set_api_key_hint">सिर्फ़ इस डिवाइस पर सहेजी जाती है। Scanly के सर्वर पर कभी नहीं भेजी जाती।</string>
+    <string name="set_api_key_hint">इस फ़ोन पर एन्क्रिप्टेड। Scanly सर्वर इसे सिर्फ़ दस्तावेज़ एजेंट और ऑडियो से टेक्स्ट के लिए भेजता है, कभी रखता नहीं।</string>
     <string name="set_header_name_label">हेडर का नाम</string>
     <string name="set_header_name_hint">वह हेडर जिसमें आपका गेटवे की को उम्मीद करता है।</string>
     <string name="set_auth_style_label">की इस तरह भेजें</string>
-    <string name="set_endpoint_verified">पुष्ट — इस एंडपॉइंट ने सही जवाब दिया।</string>
-    <string name="set_endpoint_unverified">पुष्ट नहीं — सेव करने से पहले कनेक्शन टेस्ट करें।</string>
     <string name="set_testing">टेस्ट जारी…</string>
-    <string name="set_test_connection">कनेक्शन टेस्ट करें</string>
-    <string name="set_remove_endpoint">एंडपॉइंट हटाएं</string>
-    <string name="set_use_for_ai_title">AI फ़ीचर के लिए इस्तेमाल</string>
-    <string name="set_use_for_ai_verified">स्कैन, डेटा, अनुवाद और डॉक्यूमेंट एजेंट Scanly AI की जगह आपके एंडपॉइंट से होंगे। ऑडियो से टेक्स्ट हमेशा Scanly AI से।</string>
-    <string name="set_use_for_ai_unverified">पहले एंडपॉइंट की पुष्टि करें।</string>
     <string name="set_auth_create_title">अपना अकाउंट बनाएं</string>
     <string name="set_auth_welcome_title">वापसी पर स्वागत है</string>
     <string name="set_auth_intro">AI स्कैन इस्तेमाल करने के लिए साइन इन करें। टेक्स्ट रिकग्निशन और बारकोड स्कैन बिना अकाउंट के ऑफ़लाइन चलते रहते हैं।</string>

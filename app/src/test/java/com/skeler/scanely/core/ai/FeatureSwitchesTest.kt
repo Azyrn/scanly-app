@@ -96,8 +96,9 @@ class FeatureSwitchesTest {
 
         assertFalse(AiFeature.SCAN.isOffered(off, customProvider = false))
         assertTrue(AiFeature.SCAN.isOffered(off, customProvider = true))
-        // Transcription never runs on a custom endpoint, so nothing can stand in for it.
-        assertFalse(AiFeature.TRANSCRIBE.isOffered(off, customProvider = true))
+        // On the user's own key the Worker transcribes whatever Scanly's switch says (own-stt.ts).
+        assertTrue(AiFeature.TRANSCRIBE.isOffered(off, customProvider = true))
+        assertFalse(AiFeature.TRANSCRIBE.isOffered(off, customProvider = false))
         // Design always runs on Scanly, so a custom endpoint cannot bring a switched-off one back.
         assertFalse(AiFeature.DESIGN.isOffered(off, customProvider = true))
         assertTrue(AiFeature.TRANSLATE.isOffered(off, customProvider = false))

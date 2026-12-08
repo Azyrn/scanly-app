@@ -9,6 +9,7 @@ import com.skeler.scanely.core.ai.custom.CustomProviderResolver
 import com.skeler.scanely.core.ai.custom.CustomScanResult
 import com.skeler.scanely.core.ai.custom.CustomScanner
 import com.skeler.scanely.core.ai.custom.EndpointChoice
+import com.skeler.scanely.core.ai.custom.OwnSttDto
 import com.skeler.scanely.core.network.NetworkObserver
 import com.skeler.scanely.core.text.MarkdownParser
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -49,7 +50,11 @@ class GenerativeAiService @Inject internal constructor(
         onScanlyBackend: suspend () -> T,
         onRefused: suspend (AiResult.Error) -> T
     ): T {
-        val choice = if (feature.routing.usesCustomEndpoint) customProviderResolver.choose() else EndpointChoice.Scanly
+        val choice = if (feature.routing.usesCustomEndpoint) {
+            customProviderResolver.choose(feature)
+        } else {
+            EndpointChoice.Scanly
+        }
         return when (choice) {
             is EndpointChoice.Own -> onCustomEndpoint(choice.config)
             EndpointChoice.Scanly -> onScanlyBackend()
@@ -181,9 +186,10 @@ class GenerativeAiService @Inject internal constructor(
     }
 
     /**
-     * Transcribes a prepared recording on Scanly's backend — the only place it can run; see
-     * [AiFeature.TRANSCRIBE]. [idempotencyKey] is one per recording and reused across retries, so a
-     * connection lost while waiting replays the stored transcript instead of billing again.
+     * Transcribes a prepared recording on Scanly's server: on Scanly credits, or with the user's own
+     * key when Audio to Text uses one (see [AiFeature.TRANSCRIBE]). [idempotencyKey] is one per
+     * recording and reused across retries, so a connection lost while waiting replays the stored
+     * transcript instead of paying again.
      */
     @AiEntryPoint(AiFeature.TRANSCRIBE)
     suspend fun transcribe(
@@ -197,8 +203,21 @@ class GenerativeAiService @Inject internal constructor(
         if (!networkObserver.isCurrentlyOnline()) {
             return@withContext TranscriptionResult.Failure(AiResult.Error(context.getString(R.string.ai_err_offline)))
         }
+        // A key with no speech-to-text cannot be chosen for audio; were one stored anyway, it is refused
+        // rather than sent to Scanly's provider on credits the user chose not to spend.
+        val target = route<TranscribeOn>(
+            AiFeature.TRANSCRIBE,
+            onCustomEndpoint = { config ->
+                OwnSttDto.from(config)?.let { TranscribeOn.OwnKey(it) }
+                    ?: TranscribeOn.Refused(AiResult.Error(context.getString(R.string.ai_err_custom_configuration)))
+            },
+            onScanlyBackend = { TranscribeOn.Scanly },
+            onRefused = { TranscribeOn.Refused(it) }
+        )
+        if (target is TranscribeOn.Refused) return@withContext TranscriptionResult.Failure(target.error)
+        val ownKey = (target as? TranscribeOn.OwnKey)?.key
         val outcome = executor.run(emit = emit, attemptTimeoutMs = TRANSCRIBE_ATTEMPT_TIMEOUT_MS) {
-            client.transcribe(file, mimeType, options, idempotencyKey, onUploadProgress)
+            client.transcribe(file, mimeType, options, transcribeKey(idempotencyKey, ownKey), onUploadProgress, ownKey)
         }
         when (outcome) {
             is AiOutcome.Success -> TranscriptionResult.Success(outcome.value)
@@ -304,8 +323,8 @@ class GenerativeAiService @Inject internal constructor(
         )
     }
 
-    suspend fun usesCustomProvider(): Boolean =
-        withContext(Dispatchers.IO) { customProviderResolver.resolve() != null }
+    suspend fun usesCustomProvider(feature: AiFeature): Boolean =
+        withContext(Dispatchers.IO) { customProviderResolver.resolve(feature) != null }
 
     @AiEntryPoint(AiFeature.TRANSLATE)
     suspend fun translateText(text: String, targetLanguage: String): AiResult =
@@ -376,7 +395,7 @@ private fun finished(
     onSuccess: (CustomScanResult.Success) -> AiResult
 ): AiEvent.Finished = when (result) {
     is CustomScanResult.Success ->
-        AiEvent.Finished(onSuccess(result), AiRunInfo(config.model))
+        AiEvent.Finished(onSuccess(result), AiRunInfo(config.providerName(), config.model))
     is CustomScanResult.Failure ->
         AiEvent.Finished(AiResult.Error(result.failure.message))
     is CustomScanResult.Unsupported ->
@@ -410,3 +429,10 @@ private class DesignListeners(
     val background: suspend (String) -> Unit,
     val step: suspend (id: String, at: Long) -> Unit
 )
+
+/** Where one recording is transcribed. */
+private sealed interface TranscribeOn {
+    data object Scanly : TranscribeOn
+    data class OwnKey(val key: OwnSttDto) : TranscribeOn
+    data class Refused(val error: AiResult.Error) : TranscribeOn
+}

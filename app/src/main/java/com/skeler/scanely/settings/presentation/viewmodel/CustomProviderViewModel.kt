@@ -4,49 +4,68 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.skeler.scanely.R
-import com.skeler.scanely.core.ai.custom.AuthStyle
+import com.skeler.scanely.core.ai.OwnKeySlot
 import com.skeler.scanely.core.ai.custom.ConnectionFailure
 import com.skeler.scanely.core.ai.custom.ConnectionTestResult
 import com.skeler.scanely.core.ai.custom.CustomProviderTester
 import com.skeler.scanely.core.ai.custom.EndpointSettings
+import com.skeler.scanely.core.ai.custom.KeyCapabilities
+import com.skeler.scanely.core.ai.custom.KeyProvider
+import com.skeler.scanely.core.ai.custom.ModelListResult
+import com.skeler.scanely.core.ai.custom.ModelOption
+import com.skeler.scanely.core.ai.custom.OwnKeys
 import com.skeler.scanely.core.ai.custom.ProviderCredentials
-import com.skeler.scanely.core.ai.custom.ProviderProtocol
+import com.skeler.scanely.core.ai.custom.SavedKey
+import com.skeler.scanely.core.ai.custom.covers
 import com.skeler.scanely.core.billing.ProEntitlementGate
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.IOException
 import javax.inject.Inject
 
 data class CustomProviderUiState(
-    val credentials: ProviderCredentials = ProviderCredentials(),
     val isPro: Boolean = false,
-    val isEnabled: Boolean = false,
+    val own: OwnKeys = OwnKeys(),
+    /** True while the add-key form is open: no key yet, "Add a key", or "Change" on one. */
+    val isEditing: Boolean = false,
+    /** The key "Change" opened, or null for a new one. */
+    val editingId: String? = null,
+    val credentials: ProviderCredentials = ProviderCredentials.forProvider(KeyProvider.OPENAI),
+    val models: List<ModelOption> = emptyList(),
     val isTesting: Boolean = false,
     val failure: ConnectionFailure? = null,
     val message: String? = null,
-    /** Credentials validated by the latest successful connection test. */
-    val verifiedFor: ProviderCredentials? = null
+    /** Credentials validated by the latest successful check, and what that check found. */
+    val verifiedFor: ProviderCredentials? = null,
+    val capabilities: KeyCapabilities? = null
 ) {
+    val provider: KeyProvider get() = credentials.provider
+
     val isVerified: Boolean get() = verifiedFor != null && verifiedFor == credentials
 
     val canSave: Boolean get() = isPro && isVerified && !isTesting
 
-    val canTest: Boolean get() = isPro && credentials.isComplete && !isTesting
+    /** A preset needs only the key: the model comes from the list the test fetches. */
+    val canTest: Boolean
+        get() = isPro && !isTesting && credentials.apiKey.isNotBlank() &&
+            (!provider.isCustom || credentials.isComplete)
 
     val canEdit: Boolean get() = isPro && !isTesting
 
     /**
-     * The "use for AI" switch. Shown to a user whose endpoint is on even without Pro: with Pro
-     * unconfirmed every AI request is refused until the endpoint is off (ai_err_custom_needs_pro),
-     * and this switch is where that message sends them. Switching on still needs Pro ([setEnabled]).
+     * A key's switch. Works for a key that is on even without Pro: with Pro unconfirmed every AI
+     * request on it is refused (ai_err_custom_needs_pro), and this is where that message sends them.
      */
-    val showsEnableSwitch: Boolean get() = isEnabled || (isPro && (isVerified || credentials.isComplete))
+    fun canSwitch(key: SavedKey): Boolean = isPro || key.enabled
+
+    /** The keys a feature's row can choose: every key checked for it. */
+    fun choicesFor(slot: OwnKeySlot): List<SavedKey> = own.keys.filter { it.capabilities.covers(slot) }
 }
 
 @HiltViewModel
@@ -60,120 +79,149 @@ class CustomProviderViewModel @Inject constructor(
     private val _state = MutableStateFlow(CustomProviderUiState())
     val state: StateFlow<CustomProviderUiState> = _state.asStateFlow()
 
+    private var testJob: Job? = null
+    private var loaded = false
+
     init {
         viewModelScope.launch {
-            val stored = settings.snapshot.first()
-            _state.update {
-                it.copy(
-                    credentials = stored.credentials,
-                    isEnabled = stored.enabled,
-                    verifiedFor = stored.credentials.takeIf { stored.verified && it.isComplete },
-                    message = if (stored.enabled && !stored.credentials.isComplete) {
-                        context.getString(R.string.ai_err_custom_configuration)
-                    } else {
-                        null
-                    }
-                )
+            settings.keys.collect { own ->
+                // With no key yet, the screen opens straight on the form.
+                _state.update { it.copy(own = own, isEditing = it.isEditing || (!loaded && own.keys.isEmpty())) }
+                loaded = true
             }
         }
         viewModelScope.launch {
-            proEntitlementGate.isPro.collect { isPro ->
-                _state.update { it.copy(isPro = isPro) }
-            }
+            proEntitlementGate.isPro.collect { isPro -> _state.update { it.copy(isPro = isPro) } }
         }
     }
 
-    fun setUrl(value: String) = edit { it.copy(url = value) }
-
-    fun setApiKey(value: String) = edit { it.copy(apiKey = value) }
-
-    fun setModel(value: String) = edit { it.copy(model = value) }
-
-    fun setCustomAuthHeader(value: String) = edit { it.copy(customAuthHeader = value) }
-
-    fun setProtocol(value: ProviderProtocol) =
-        edit { it.copy(protocol = value, authStyle = value.defaultAuth) }
-
-    fun setAuthStyle(value: AuthStyle) = edit { it.copy(authStyle = value) }
-
-    private fun edit(transform: (ProviderCredentials) -> ProviderCredentials) {
+    /**
+     * The form's credentials, changed. [clearModels] when the provider or key changes: the model
+     * list belongs to the key it was fetched with.
+     */
+    fun editForm(clearModels: Boolean = false, transform: (ProviderCredentials) -> ProviderCredentials) {
         _state.update {
             if (!it.canEdit) return@update it
-            it.copy(credentials = transform(it.credentials), failure = null, message = null)
+            it.copy(
+                credentials = transform(it.credentials),
+                models = if (clearModels) emptyList() else it.models,
+                failure = null,
+                message = null
+            )
         }
     }
 
-    fun testConnection() {
-        val credentials = _state.value.credentials
-        if (!_state.value.canTest) return
+    /** Picking a model from the list re-checks it at once: each model can do different things. */
+    fun chooseModel(value: String) {
+        editForm { it.copy(model = value) }
+        if (!_state.value.provider.isCustom) testConnection()
+    }
 
+    /**
+     * For a preset: fetch the models (which proves the key), keep the chosen one or take the best,
+     * then check what it can do. For "Other": check the typed address and model directly.
+     */
+    fun testConnection() {
+        if (!_state.value.canTest) return
         _state.update { it.copy(isTesting = true, failure = null, message = null) }
-        viewModelScope.launch {
-            val result = tester.test(
-                rawUrl = credentials.url,
-                apiKey = credentials.apiKey,
-                model = credentials.model,
-                protocol = credentials.protocol,
-                authStyle = credentials.authStyle,
-                customAuthHeader = credentials.customAuthHeader
-            )
-            _state.update { current ->
-                // Ignore results for credentials changed while the request was in flight.
-                if (current.credentials != credentials) {
-                    return@update current.copy(isTesting = false)
-                }
-                when (result) {
-                    is ConnectionTestResult.Success -> current.copy(
+        testJob?.cancel()
+        testJob = viewModelScope.launch {
+            val credentials = withListedModel(_state.value.credentials) ?: return@launch
+            when (val result = tester.test(credentials)) {
+                is ConnectionTestResult.Success -> _state.update { current ->
+                    if (current.credentials != credentials) return@update current.copy(isTesting = false)
+                    current.copy(
                         isTesting = false,
                         verifiedFor = credentials,
-                        failure = null,
-                        message = context.getString(R.string.cp_connected)
-                    )
-                    is ConnectionTestResult.Failure -> current.copy(
-                        isTesting = false,
-                        verifiedFor = null,
-                        failure = result.failure
+                        capabilities = result.capabilities,
+                        failure = null
                     )
                 }
+                is ConnectionTestResult.Failure -> finish(credentials, result.failure)
             }
         }
     }
 
+    /** A preset's credentials with a model from its list, or null after reporting why there is none. */
+    private suspend fun withListedModel(credentials: ProviderCredentials): ProviderCredentials? {
+        if (credentials.provider.isCustom) return credentials
+        val listed = tester.listModels(credentials)
+        if (listed is ModelListResult.Failure) return null.also { finish(credentials, listed.failure) }
+        val models = (listed as ModelListResult.Success).models
+        val model = credentials.model.takeIf { chosen -> models.any { it.id == chosen } } ?: models.firstOrNull()?.id
+        if (model == null) return null.also { finish(credentials, ConnectionFailure.EmptyModel) }
+        val chosen = credentials.copy(model = model)
+        _state.update { it.copy(credentials = chosen, models = models) }
+        return chosen
+    }
+
+    private fun finish(credentials: ProviderCredentials, failure: ConnectionFailure) {
+        _state.update { current ->
+            // A result for credentials changed while the request was in flight answers nothing.
+            if (current.credentials != credentials) return@update current.copy(isTesting = false)
+            current.copy(isTesting = false, verifiedFor = null, capabilities = null, failure = failure)
+        }
+    }
+
+    /** Saves the checked key: it takes every feature it can run that is still on Scanly credits. */
     fun save() {
         val current = _state.value
         if (!current.canSave) return
-
-        viewModelScope.launch {
-            if (!saveCredentials(current.credentials)) return@launch
-            _state.update { it.copy(isEnabled = true, message = context.getString(R.string.cp_saved)) }
-        }
+        val key = SavedKey(credentials = current.credentials, capabilities = current.capabilities ?: KeyCapabilities())
+            .let { fresh -> current.editingId?.let { fresh.copy(id = it) } ?: fresh }
+        write(R.string.ok_key_saved) { it.put(key) }
+        _state.update { it.copy(isEditing = false, editingId = null) }
     }
 
-    private suspend fun saveCredentials(credentials: ProviderCredentials): Boolean = try {
-        settings.save(credentials)
-        true
-    } catch (_: IOException) {
-        _state.update { it.copy(message = context.getString(R.string.cp_storage_unavailable)) }
-        false
+    /** A key's switch. Off keeps the key and its rows; they use Scanly credits until it is on again. */
+    fun setEnabled(id: String, enabled: Boolean) {
+        val key = _state.value.own.key(id) ?: return
+        if (!_state.value.canSwitch(key) || (enabled && !_state.value.isPro)) return
+        write { it.setEnabled(id, enabled) }
     }
 
-    fun setEnabled(enabled: Boolean) {
-        val current = _state.value
-        if (enabled && !(current.isPro && current.isVerified)) return
-        viewModelScope.launch {
-            if (enabled && !saveCredentials(current.credentials)) return@launch
-            if (!enabled) settings.disable()
-            _state.update { it.copy(isEnabled = enabled) }
-        }
+    /** One feature's row: a key checked for it, or null for Scanly credits. */
+    fun assign(slot: OwnKeySlot, id: String?) {
+        if (!_state.value.isPro && id != null) return
+        write { it.assign(slot, id) }
     }
 
-    fun clear() {
-        viewModelScope.launch {
-            settings.clear()
-            _state.value = CustomProviderUiState(
-                isPro = _state.value.isPro,
-                message = context.getString(R.string.cp_removed)
+    fun remove(id: String) {
+        write(R.string.cp_removed) { it.remove(id) }
+    }
+
+    /** "Add a key" (null) or "Change" on [id]: the form, filled from that key. */
+    fun openForm(id: String?) {
+        testJob?.cancel()
+        val key = _state.value.own.key(id)
+        _state.update {
+            it.copy(
+                isEditing = true,
+                editingId = key?.id,
+                credentials = key?.credentials ?: ProviderCredentials.forProvider(KeyProvider.OPENAI),
+                verifiedFor = null,
+                capabilities = null,
+                models = emptyList(),
+                isTesting = false,
+                failure = null
             )
+        }
+    }
+
+    fun closeForm() {
+        testJob?.cancel()
+        _state.update { it.copy(isEditing = false, editingId = null, isTesting = false, failure = null) }
+    }
+
+    private fun write(done: Int? = null, transform: (OwnKeys) -> OwnKeys) {
+        viewModelScope.launch {
+            val message = try {
+                settings.update(transform)
+                done?.let(context::getString)
+            } catch (_: IOException) {
+                context.getString(R.string.cp_storage_unavailable)
+            }
+            message?.let { text -> _state.update { it.copy(message = text) } }
         }
     }
 

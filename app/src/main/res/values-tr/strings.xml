@@ -3,7 +3,5 @@
     <string name="ai_build_documents_title">Belge Ajanı</string>
     <string name="ai_build_documents_subtitle">Anlatın veya dosya ekleyin: fatura, CV, rapor, sunum</string>
     <string name="design_paywall_fallback">Belge Ajanı Pro\'da.</string>
-    <string name="custom_provider_build_documents_note">Belge Ajanı da modelinizle, Scanly sunucusunda çalışır: anahtarınız her mesajla gider, yalnızca onun için kullanılır, saklanmaz. https adresi gerekir, kredi kullanmaz.</string>
     <string name="plan_feature_build_documents">Belge Ajanı: düzen, tablo, biçimlendirme</string>
-    <string name="custom_provider_on_your_endpoint_note">Tarama, veri çıkarma ve çeviri işlemleri bu cihazdan doğrudan sağlayıcınıza gider. Scanly kredilerinizi kullanmaz, ücretlendirme sağlayıcınız tarafından yapılır.</string>
 </resources>

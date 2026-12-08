@@ -102,6 +102,7 @@ import com.skeler.scanely.ui.components.ConnectedTile
 import com.skeler.scanely.ui.components.OpenContent
 import com.skeler.scanely.ui.components.groupPositionOf
 import com.skeler.scanely.ui.components.rememberStorageAccess
+import com.skeler.scanely.ui.components.secretSemantics
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -703,7 +704,7 @@ private fun EncryptPane(vm: DocToolsViewModel) {
             state = passwordField,
             label = { Text(stringResource(R.string.pdf_tool_password_label)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Next),
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth().secretSemantics(passwordField)
         )
         Spacer(Modifier.height(10.dp))
         OutlinedSecureTextField(
@@ -716,7 +717,7 @@ private fun EncryptPane(vm: DocToolsViewModel) {
             } else {
                 null
             },
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth().secretSemantics(confirmField)
         )
 
         Spacer(Modifier.height(12.dp))
@@ -914,7 +915,7 @@ private fun CertificatePassword(vm: DocToolsViewModel, signing: SigningState) {
                 keyboardType = KeyboardType.Password,
                 imeAction = ImeAction.Done
             ),
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth().secretSemantics(passwordField)
         )
         Spacer(Modifier.height(8.dp))
         Text(

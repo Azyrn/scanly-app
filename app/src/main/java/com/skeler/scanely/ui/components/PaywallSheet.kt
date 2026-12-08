@@ -354,7 +354,7 @@ private fun RedeemField(
 
     OutlinedSecureTextField(
         state = keyField,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().secretSemantics(keyField, hidden = !keyVisible),
         label = { Text(stringResource(R.string.cmp_license_key)) },
         placeholder = { Text("SCANLY-XXXXX-XXXXX-XXXXX-XXXXX") },
         isError = error != null,

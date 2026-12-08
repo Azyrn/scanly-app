@@ -52,7 +52,7 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.skeler.scanely.R
-import com.skeler.scanely.core.ai.AI_PROVIDER_NAME
+import com.skeler.scanely.core.ai.AiRunInfo
 import com.skeler.scanely.core.common.LocalReadingTextScale
 import kotlin.math.roundToInt
 
@@ -422,7 +422,7 @@ fun ExtractedTextSection(
 
 @Composable
 fun CredentialBadge(
-    model: String,
+    runInfo: AiRunInfo,
     modifier: Modifier = Modifier
 ) {
     val content = MaterialTheme.colorScheme.onSurfaceVariant
@@ -438,7 +438,8 @@ fun CredentialBadge(
         )
         Spacer(modifier = Modifier.size(6.dp))
         Text(
-            text = "$AI_PROVIDER_NAME · $model",
+            // The user's own provider answered, never Scanly's: name theirs.
+            text = "${runInfo.provider} · ${runInfo.model}",
             style = MaterialTheme.typography.labelSmall,
             color = content.copy(alpha = 0.85f),
             maxLines = 1,

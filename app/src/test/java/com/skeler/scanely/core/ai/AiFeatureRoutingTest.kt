@@ -1,5 +1,12 @@
 package com.skeler.scanely.core.ai
 
+import com.skeler.scanely.core.ai.custom.AgentSupport
+import com.skeler.scanely.core.ai.custom.CustomProviderConfig
+import com.skeler.scanely.core.ai.custom.KeyCapabilities
+import com.skeler.scanely.core.ai.custom.KeyProvider
+import com.skeler.scanely.core.ai.custom.OwnSttDto
+import com.skeler.scanely.core.ai.custom.SpeechApi
+import com.skeler.scanely.core.ai.custom.covers
 import java.lang.reflect.Method
 import java.lang.reflect.Modifier
 import org.junit.Assert.assertEquals
@@ -78,10 +85,9 @@ class AiFeatureRoutingTest {
             .map { it.label }
 
         assertEquals(
-            "Settings tells the user their endpoint handles scans, extraction, translation and Build " +
-                "Documents with AI, and that Audio to Text stays on Scanly AI. Change that sentence " +
-                "before changing this list.",
-            listOf(AiFeature.SCAN.label, AiFeature.TRANSLATE.label, AiFeature.DESIGN.label),
+            "\"What each feature uses\" offers a key for scans and translation, Document Agent and " +
+                "Audio to Text. Change those rows before changing this list.",
+            listOf(AiFeature.SCAN.label, AiFeature.TRANSLATE.label, AiFeature.DESIGN.label, AiFeature.TRANSCRIBE.label),
             onEndpoint
         )
     }
@@ -89,7 +95,63 @@ class AiFeatureRoutingTest {
     @Test
     fun buildDocumentsRunsOnTheUsersModelThroughScanlysAgent() {
         assertEquals(CustomRouting.YOUR_MODEL_ON_SCANLYS_AGENT, AiFeature.DESIGN.routing)
-        assertEquals(CustomRouting.SCANLY_ONLY, AiFeature.TRANSCRIBE.routing)
+        assertEquals(CustomRouting.YOUR_KEY_ON_SCANLYS_SERVER, AiFeature.TRANSCRIBE.routing)
+    }
+
+    /**
+     * "What this key runs" has one row per slot. A feature in the wrong slot would run on a key
+     * that was never checked for what it needs: a scan on a model that cannot read pictures.
+     */
+    @Test
+    fun everyFeatureSitsInTheSlotItsKeyIsCheckedFor() {
+        assertEquals(
+            mapOf(
+                AiFeature.SCAN to OwnKeySlot.SCAN_TRANSLATE,
+                AiFeature.TRANSLATE to OwnKeySlot.SCAN_TRANSLATE,
+                AiFeature.DESIGN to OwnKeySlot.AGENT,
+                AiFeature.TRANSCRIBE to OwnKeySlot.AUDIO
+            ),
+            AiFeature.entries.associateWith { it.slot }
+        )
+        assertEquals(OwnKeySlot.entries.toSet(), AiFeature.entries.map { it.slot }.toSet())
+    }
+
+    @Test
+    fun aKeyServesOnlyTheSlotsItsCheckProved() {
+        val none = KeyCapabilities()
+        assertTrue(OwnKeySlot.entries.none { none.covers(it) })
+
+        val scanOnly = KeyCapabilities(scan = true, agent = AgentSupport.NOT_PUBLIC)
+        assertEquals(setOf(OwnKeySlot.SCAN_TRANSLATE), OwnKeySlot.entries.filter { scanOnly.covers(it) }.toSet())
+
+        val agent = KeyCapabilities(scan = false, agent = AgentSupport.YES)
+        assertEquals(setOf(OwnKeySlot.AGENT), OwnKeySlot.entries.filter { agent.covers(it) }.toSet())
+        assertTrue(!KeyCapabilities(agent = AgentSupport.NO_TOOLS).covers(OwnKeySlot.AGENT))
+
+        val audio = KeyCapabilities(audio = true)
+        assertEquals(setOf(OwnKeySlot.AUDIO), OwnKeySlot.entries.filter { audio.covers(it) }.toSet())
+    }
+
+    /**
+     * Audio to Text on a key goes to the provider's speech-to-text through Scanly's server. Only the
+     * providers whose answer worker/src/own-stt.ts reads have one, each with a model the docs give
+     * word timestamps for, at an https address the Worker will call.
+     */
+    @Test
+    fun onlyProvidersWithReadableSpeechToTextOfferAudio() {
+        val withSpeech = KeyProvider.entries.filter { it.speech != null }.toSet()
+        assertEquals(setOf(KeyProvider.XAI, KeyProvider.OPENAI, KeyProvider.GROQ, KeyProvider.MISTRAL), withSpeech)
+        withSpeech.forEach { provider ->
+            val speech = provider.speech!!
+            assertTrue(provider.name, speech.url.startsWith("https://"))
+            assertTrue(provider.name, speech.api in setOf(SpeechApi.XAI, SpeechApi.WHISPER, SpeechApi.MISTRAL))
+        }
+        assertEquals("whisper-1", KeyProvider.OPENAI.speech?.model)
+        assertEquals("https://api.x.ai/v1/stt", KeyProvider.XAI.speech?.url)
+
+        val config = CustomProviderConfig("https://api.x.ai/v1/chat/completions", "xai-k", "grok", provider = KeyProvider.XAI)
+        assertEquals(OwnSttDto("xai", "https://api.x.ai/v1/stt", "grok-voice-transcribe-2.0", "xai-k"), OwnSttDto.from(config))
+        assertEquals(null, OwnSttDto.from(config.copy(provider = KeyProvider.ANTHROPIC)))
     }
 
     @Test

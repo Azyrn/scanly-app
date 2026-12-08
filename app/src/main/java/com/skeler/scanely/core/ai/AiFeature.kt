@@ -11,24 +11,30 @@ package com.skeler.scanely.core.ai
  * Taken by [GenerativeAiService.route] and pinned by `AiFeatureRoutingTest`, which fails when an
  * entry point exists that no entry in this enum covers, so a new feature has to answer the question.
  */
-enum class AiFeature(val label: String, val routing: CustomRouting) {
-    SCAN("AI Scan", CustomRouting.ON_YOUR_ENDPOINT),
-    TRANSLATE("Translate", CustomRouting.ON_YOUR_ENDPOINT),
+enum class AiFeature(val label: String, val routing: CustomRouting, val slot: OwnKeySlot) {
+    SCAN("AI Scan", CustomRouting.ON_YOUR_ENDPOINT, OwnKeySlot.SCAN_TRANSLATE),
+    TRANSLATE("Translate", CustomRouting.ON_YOUR_ENDPOINT, OwnKeySlot.SCAN_TRANSLATE),
 
     /**
      * With a custom endpoint, the document assistant answers on the user's own model: the turn runs
      * on Scanly's agent server, whose proxy calls their endpoint with their key and holds no key of
      * Scanly's, so it bills no credits. Never Scanly's model or designer instead (`AgentTurns`).
      */
-    DESIGN("Document Agent", CustomRouting.YOUR_MODEL_ON_SCANLYS_AGENT),
+    DESIGN("Document Agent", CustomRouting.YOUR_MODEL_ON_SCANLYS_AGENT, OwnKeySlot.AGENT),
 
     /**
-     * Speech to text. A custom endpoint is an OpenAI-compatible *chat* API, which takes no audio,
-     * so there is nothing of the user's to route this to: it always bills Scanly credits, and the
-     * screen says so to anyone who has an endpoint switched on.
+     * Speech to text, on a key whose provider has speech-to-text Scanly reads (xAI, OpenAI, Groq,
+     * Mistral): Scanly's server calls it with the key, so transcript.ts lays the transcript out
+     * exactly as on Scanly credits, and bills no credits.
      */
-    TRANSCRIBE("Audio to Text", CustomRouting.SCANLY_ONLY)
+    TRANSCRIBE("Audio to Text", CustomRouting.YOUR_KEY_ON_SCANLYS_SERVER, OwnKeySlot.AUDIO)
 }
+
+/**
+ * The rows of "What each feature uses": features that need the same thing from a key share one.
+ * Scan and Translate both run on the phone against a model that must read pictures.
+ */
+enum class OwnKeySlot { SCAN_TRANSLATE, AGENT, AUDIO }
 
 enum class CustomRouting {
     /** The request goes straight from the device to the user's provider. No Scanly quota. */
@@ -39,6 +45,13 @@ enum class CustomRouting {
      * internet). No Scanly quota, but Scanly's server runs it, so its feature switch still applies.
      */
     YOUR_MODEL_ON_SCANLYS_AGENT,
+
+    /**
+     * The user's key, sent with the request to Scanly's server, which calls their provider with it
+     * and keeps it no longer than the request. No Scanly credits, and Scanly's own switch for the
+     * feature does not apply: nothing of Scanly's is spent.
+     */
+    YOUR_KEY_ON_SCANLYS_SERVER,
 
     /** Always Scanly's backend, whatever the user configured. */
     SCANLY_ONLY;

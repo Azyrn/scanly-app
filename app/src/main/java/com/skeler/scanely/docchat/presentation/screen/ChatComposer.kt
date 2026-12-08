@@ -523,6 +523,8 @@ private fun ThumbIcon(painter: Painter) {
 private fun CostCaption(paywall: PaywallState, agent: Boolean, emptyChat: Boolean) {
     val line = when {
         // A free plan's messages are counted, so it always says how many are left.
+        // On the user's own key the agent's files are theirs to pay for, not Scanly credits.
+        agent && paywall.agentOnOwnKey -> stringResource(R.string.chat_cost_own_key).takeIf { emptyChat }
         agent && paywall.assistantMessagesLeft != null ->
             stringResource(R.string.chat_cost_agent_free, paywall.assistantMessagesLeft)
         agent -> stringResource(R.string.chat_cost_agent).takeIf { emptyChat }

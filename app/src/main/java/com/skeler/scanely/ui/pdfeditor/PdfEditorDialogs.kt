@@ -64,6 +64,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.skeler.scanely.R
+import com.skeler.scanely.ui.components.secretSemantics
 import com.skeler.scanely.ui.theme.GestureDefaults
 
 @Composable
@@ -96,7 +97,7 @@ fun PasswordDialog(
                     label = { Text(stringResource(R.string.pdf_tool_password_label)) },
                     isError = isRetry,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth().secretSemantics(passwordField)
                 )
             }
         },

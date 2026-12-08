@@ -192,9 +192,7 @@
     <plurals name="tx_key_terms_length">
         <item quantity="other">每个关键词最多 %1$d 个字符。</item>
     </plurals>
-    <string name="cp_connected">已连接。此接口已可保存。</string>
     <string name="cp_storage_unavailable">无法在此手机上安全保存接口。请解锁设备后重试。</string>
-    <string name="cp_saved">已保存。扫描将使用此接口。</string>
     <string name="cp_removed">接口已移除。</string>
     <string name="ai_err_cancelled">已取消</string>
     <string name="ai_err_file_access">文件访问已过期。请重新选择文件。</string>
