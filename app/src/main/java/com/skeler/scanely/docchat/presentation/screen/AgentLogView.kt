@@ -55,6 +55,7 @@ import com.skeler.scanely.docchat.data.AgentLog
 import com.skeler.scanely.docchat.data.AgentRow
 import com.skeler.scanely.docchat.data.AgentTask
 import com.skeler.scanely.docchat.data.RowOutput
+import com.skeler.scanely.ui.theme.ScanelyFontFamily
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -325,7 +326,7 @@ private fun CutNotice(row: AgentRow, turnId: String?, actions: ChatActions, mono
 @Composable
 private fun FullOutput(text: String, failed: Boolean, mono: Boolean) {
     val lines = remember(text) { text.split('\n') }
-    val style = if (mono) Mono else Mono.copy(fontFamily = FontFamily.Default)
+    val style = if (mono) Mono else Mono.copy(fontFamily = ScanelyFontFamily)
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     val charWidth = remember(measurer, style) { measurer.measure("0", style).size.width }

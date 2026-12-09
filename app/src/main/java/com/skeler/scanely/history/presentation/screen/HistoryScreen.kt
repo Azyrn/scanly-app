@@ -54,7 +54,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -112,7 +111,6 @@ fun HistoryScreen() {
                         text = stringResource(R.string.set_history_title),
                         maxLines = 1,
                         fontSize = fontSize,
-                        fontFamily = FontFamily.SansSerif,
                         letterSpacing = 0.05.em
                     )
                 },
