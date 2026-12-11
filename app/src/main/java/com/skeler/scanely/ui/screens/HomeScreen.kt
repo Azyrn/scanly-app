@@ -490,10 +490,10 @@ fun HomeScreen() {
                     )
 
                     val accents = rememberActionAccents()
-                    // Over Aurora and Waves, which pass behind the cards, a hairline edge keeps each card's outline
-                    // crisp, so the eye finds the actions first. Shapes stay clear of the cards, and the plain
-                    // background has nothing to set them off from.
-                    val cardEdge = if (backdrop == HomeBackdropStyle.Aurora || backdrop == HomeBackdropStyle.Waves) {
+                    // Over Waves, which pass behind the cards, a hairline edge keeps each card's outline crisp, so the
+                    // eye finds the actions first. Aurora's soft glow reads better with plain cards (user's call),
+                    // Shapes stay clear of the cards, and the plain background has nothing to set them off from.
+                    val cardEdge = if (backdrop == HomeBackdropStyle.Waves) {
                         BorderStroke(CARD_EDGE_WIDTH, MaterialTheme.colorScheme.onSurface.copy(alpha = CARD_EDGE_ALPHA))
                     } else {
                         null
