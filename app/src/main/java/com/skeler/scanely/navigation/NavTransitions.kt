@@ -1,94 +1,49 @@
 package com.skeler.scanely.navigation
 
-import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.AnimationVector
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.TwoWayConverter
 import androidx.compose.animation.core.VectorizedFiniteAnimationSpec
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.ui.unit.IntOffset
-import androidx.navigation.NavBackStackEntry
-import androidx.navigation.NavController
 import kotlin.math.pow
 
 val EaseOutExpo = Easing { fraction ->
     if (fraction == 1f) 1f else 1f - 2f.pow(-10f * fraction)
 }
 
-// Shared axis X where only the screen on top fades: the incoming one on a push, the outgoing one on
-// a pop (NavHost draws the pushed screen above the one it covers). The screen underneath stays
-// opaque. If both fade, there is a stretch where neither covers the window and the root background
-// dominates the frame (a white flash in the light theme), held for as long as a predictive-back
-// finger is down. The fade uses an ease-out so the change shows in the first frames.
-// 250 ms, under the 300 ms UI ceiling: screens change tens of times a session.
-private const val AXIS_DURATION_MS = 250
-private const val FADE_DURATION_MS = 140
-
-// Partial width so motion suggests edge without full viewport travel.
-private const val AXIS_DISTANCE_FRACTION = 0.30f
-
-private fun axisDistance(fullWidth: Int): Int =
-    (fullWidth * AXIS_DISTANCE_FRACTION).toInt()
-
-private val axisSlide = tween<IntOffset>(AXIS_DURATION_MS, easing = EaseOutExpo)
-private val topFade = tween<Float>(FADE_DURATION_MS, easing = EaseOutExpo)
-private val tapSlide = StallTolerant(axisSlide)
-private val tapFade = StallTolerant(topFade)
-
-fun gallerySlideEnter(): EnterTransition = slideInHorizontally(
-    animationSpec = tapSlide,
-    initialOffsetX = { axisDistance(it) }
-) + fadeIn(animationSpec = tapFade)
-
-fun gallerySlideExit(): ExitTransition = slideOutHorizontally(
-    animationSpec = tapSlide,
-    targetOffsetX = { -axisDistance(it) }
-)
+/*
+ * Every navigation motion is drawn by BackCard.kt: the Claude app's back swipe, measured on the S25
+ * (2026-12-11), and taps along the same path. One spring drives all of it (fitted from Claude's
+ * recordings); it starts from rest, so a move eases in and settles without overshoot.
+ */
+internal const val NAV_DAMPING = 0.9f
+internal const val NAV_STIFFNESS = 1200f
 
 /*
- * NavHost hands AnimatedContent a new transition lambda on every composition, but AnimatedContent
- * keeps the lambda it had when the current push began and asks it again when a back gesture
- * retargets that push before it has settled. That old lambda still sees "no back gesture", so it
- * answers with the push motion: the screen being left slides out to the left, stays opaque, and
- * holds there for as long as the finger is down. The back stack is read live, so it tells the
- * truth: in a real push the top entry is the incoming screen, and during a back gesture it is
- * still the outgoing one.
+ * NavHost's own transitions therefore change nothing on screen: they only keep both screens composed
+ * while BackCard moves them, over a span long enough for its spring to settle (a back swipe plays the
+ * rest of the span after the finger lifts). The same pair serves
+ * a push, a pop and a back gesture, including one that interrupts a push.
  */
-private fun AnimatedContentTransitionScope<NavBackStackEntry>.isBackGestureOverPush(
-    navController: NavController
-): Boolean = initialState.id != targetState.id &&
-    navController.currentBackStackEntry?.id == initialState.id
+// Long, because only the screens' presence depends on it: the host's clock can jump hundreds of ms on
+// the frame that composes a new screen, and a hold that ran out then would remove the screen beneath
+// mid-motion. Arrival is BackCard's to say, not this hold's.
+private const val HOLD_MS = 900
+private val hold = tween<Float>(HOLD_MS, easing = LinearEasing)
 
-fun AnimatedContentTransitionScope<NavBackStackEntry>.pushEnter(
-    navController: NavController
-): EnterTransition =
-    if (isBackGestureOverPush(navController)) galleryPredictivePopEnter() else gallerySlideEnter()
+// An alpha that stays 1 creates no animation at all, so the transition would last no time; a change
+// of a thousandth is invisible and gives it its length.
+private const val HOLD_ALPHA = 0.999f
 
-fun AnimatedContentTransitionScope<NavBackStackEntry>.pushExit(
-    navController: NavController
-): ExitTransition =
-    if (isBackGestureOverPush(navController)) galleryPredictivePopExit() else gallerySlideExit()
+fun navHoldEnter(): EnterTransition = fadeIn(hold, initialAlpha = HOLD_ALPHA)
 
-fun galleryPopEnter(): EnterTransition = popEnter(tapSlide)
-
-fun galleryPopExit(): ExitTransition = popExit(tapSlide, tapFade)
-
-private fun popEnter(slide: FiniteAnimationSpec<IntOffset>): EnterTransition =
-    slideInHorizontally(animationSpec = slide, initialOffsetX = { -axisDistance(it) })
-
-private fun popExit(
-    slide: FiniteAnimationSpec<IntOffset>,
-    fade: FiniteAnimationSpec<Float>
-): ExitTransition =
-    slideOutHorizontally(animationSpec = slide, targetOffsetX = { axisDistance(it) }) +
-        fadeOut(animationSpec = fade)
+fun navHoldExit(): ExitTransition = fadeOut(hold, targetAlpha = HOLD_ALPHA)
 
 /*
  * NavHost starts the transition clock on the frame that first composes and measures the incoming
@@ -173,19 +128,3 @@ private class VectorizedStallTolerant<V : AnimationVector>(
         const val MAX_DELAY_NANOS = MAX_DELAY_MS * NANOS_PER_MS
     }
 }
-
-/*
- * Navigation 2.10 pops through a separate pair of transitions when the pop came from a back
- * gesture rather than from a tap, and defaults them to the platform's scale-the-screen-into-a-card
- * animation. Left in place, that default replaces the motion above with one nobody wrote, and the
- * same screen animates one way from its toolbar button and another way from a swipe.
- *
- * The gesture is given the same pop motion, so there is exactly one pop animation in the app, on the
- * plain tweens: a finger seeks the play time, so a jump there is the user's, not a stall. The
- * swipe edge is deliberately ignored: the shared axis has a direction of travel that belongs to
- * the navigation, not to which side of the screen the finger started on.
- */
-
-fun galleryPredictivePopEnter(): EnterTransition = popEnter(axisSlide)
-
-fun galleryPredictivePopExit(): ExitTransition = popExit(axisSlide, topFade)

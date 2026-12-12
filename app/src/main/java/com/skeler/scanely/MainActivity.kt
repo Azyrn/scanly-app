@@ -15,6 +15,8 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.semantics
@@ -24,12 +26,15 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.splashscreen.SplashScreenViewProvider
 import androidx.core.view.doOnPreDraw
 import androidx.lifecycle.lifecycleScope
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.rememberNavController
 import com.skeler.scanely.core.ads.RewardedAdManager
 import com.skeler.scanely.core.billing.EntitlementRepository
 import com.skeler.scanely.core.billing.ProEntitlementGate
 import com.skeler.scanely.core.common.AppLanguage
 import com.skeler.scanely.core.common.CompositionLocals
 import com.skeler.scanely.core.license.LicenseRepository
+import com.skeler.scanely.core.reports.FailureReporter
 import com.skeler.scanely.core.update.PlayUpdateDebug
 import com.skeler.scanely.navigation.Destination
 import com.skeler.scanely.navigation.ScanelyNavHost
@@ -50,6 +55,8 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     private val settingsViewModel: SettingsViewModel by viewModels()
+
+    @Inject lateinit var failureReporter: FailureReporter
 
     @Inject lateinit var licenseRepository: LicenseRepository
 
@@ -113,6 +120,7 @@ class MainActivity : ComponentActivity() {
                         color = MaterialTheme.colorScheme.background
                     ) {
                         ScanelyNavHost(
+                            navController = rememberReportingNavController(),
                             restoredAfterProcessDeath = restoredAfterProcessDeath,
                             chatToOpen = chatToOpen,
                             debugRoute = debugRoute
@@ -121,6 +129,17 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    @Composable
+    private fun rememberReportingNavController(): NavHostController {
+        val controller = rememberNavController()
+        LaunchedEffect(controller) {
+            controller.currentBackStackEntryFlow.collect {
+                failureReporter.onScreenChanged(it.destination.route)
+            }
+        }
+        return controller
     }
 
     /**

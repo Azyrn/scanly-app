@@ -10,7 +10,6 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.navigation.NavDestination.Companion.hasRoute
-import androidx.navigation.NavGraph
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -61,8 +60,7 @@ class NavigationBehaviorTest {
         }
     }
 
-    private fun routedEntries() = navController.currentBackStack.value
-        .count { it.destination !is NavGraph }
+    private fun routedEntries() = navController.screenStack().value.size
 
     @Test
     fun twoClicksInOneFrameNavigateOnce() {

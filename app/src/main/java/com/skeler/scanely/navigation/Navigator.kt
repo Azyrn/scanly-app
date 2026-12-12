@@ -11,7 +11,6 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.withResumed
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
-import androidx.navigation.compose.ComposeNavigator
 import kotlinx.coroutines.flow.StateFlow
 import kotlin.reflect.KClass
 
@@ -36,9 +35,7 @@ class Navigator internal constructor(
 
     /** False once this screen has been popped, including while its exit transition still runs. */
     internal val isOnBackStack: Boolean
-        get() = controller.navigatorProvider
-            .getNavigator<ComposeNavigator>("composable")
-            .backStack.value.any { it.id == entry.id }
+        get() = controller.screenStack().value.any { it.id == entry.id }
 
     private val isTop: Boolean
         get() = controller.currentBackStackEntry?.id == entry.id

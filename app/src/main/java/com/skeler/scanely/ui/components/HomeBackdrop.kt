@@ -6,6 +6,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.material3.ColorScheme
@@ -21,9 +23,11 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
@@ -48,6 +52,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.skeler.scanely.settings.domain.model.HomeBackdropStyle
 import com.skeler.scanely.ui.theme.GestureDefaults
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.max
@@ -73,8 +78,9 @@ private const val WASH_ALPHA = 0.07f
  * moves, turns and scales those textures. That costs the GPU next to nothing, so it runs at the display's
  * full rate; redrawing the forms every frame cost 9-13 ms a frame and had to be held to 30 Hz.
  *
- * The rest is for Shapes, which is placed around the content in front: [layout] is that content once
- * measured (home's by default), [scrolled] how many px it has scrolled, and [preview] draws home's cards too.
+ * Shapes and Aurora are placed around the content in front: [layout] is that content once measured (home's by
+ * default), [scrolled] how many px it has scrolled, and [preview] draws home's cards too, so a settings preview
+ * runs the same drawing over the same layout as the home screen.
  */
 @Composable
 internal fun HomeBackdrop(
@@ -94,19 +100,15 @@ internal fun HomeBackdrop(
             unit = min(1f, maxWidth / REFERENCE_WIDTH) * LocalDensity.current.density,
             seconds = seconds
         )
+        val content = layout()
+            ?: if (preview) typicalHomeLayout(constraints.maxWidth, constraints.maxHeight) else null
         when (style) {
-            HomeBackdropStyle.Shapes -> {
-                val content = layout()
-                    ?: if (preview) typicalHomeLayout(constraints.maxWidth, constraints.maxHeight) else null
-                if (content != null) {
-                    EdgeShapes(stage, content, scheme, scrolled)
-                    if (preview) PreviewCards(stage, content, scheme)
-                }
-            }
-            HomeBackdropStyle.Aurora -> AuroraGlows(stage, scheme)
+            HomeBackdropStyle.Shapes -> if (content != null) EdgeShapes(stage, content, scheme, scrolled)
+            HomeBackdropStyle.Aurora -> if (content != null) AuroraGlows(stage, content, scheme, scrolled)
             HomeBackdropStyle.Waves -> Swells(stage, scheme)
             HomeBackdropStyle.Off -> Unit
         }
+        if (preview && content != null && style != HomeBackdropStyle.Waves) PreviewCards(stage, content, scheme)
     }
 }
 
@@ -298,54 +300,141 @@ private const val TINT_BISECTIONS = 12
 /** The constant of the WCAG contrast ratio. */
 private const val CONTRAST_FLARE = 0.05f
 
-/** A glow of [radius] stage widths whose centre follows [x], [y] (fractions of the stage) over t. */
+/**
+ * A glow centred at [x], [y] (fractions of the aurora's width and depth) and [radius] screen widths wide. It
+ * wanders [wander] of the width over a slow cycle, starting at [phase], and breathes a few per cent.
+ */
 private class Glow(
     val color: Color,
+    val x: Float,
+    val y: Float,
     val radius: Float,
-    val x: (Double) -> Double,
-    val y: (Double) -> Double,
-    val breath: Double
+    val wander: Float,
+    val phase: Double
 )
 
-/** Three soft glows in the scheme's accents, wandering on slow Lissajous paths and breathing 5 %. */
+/**
+ * Three soft glows in the palette's primary and tertiary across the top of the screen (secondary is greyish in
+ * most palettes and turned the overlaps muddy). They live in
+ * the band above the first card and fade out completely before it, so every card sits on the plain
+ * background. The glows drift and breathe slowly; like every style they stop when the screen is not resumed.
+ */
 @Composable
-private fun AuroraGlows(stage: Stage, scheme: ColorScheme) {
+private fun AuroraGlows(stage: Stage, layout: HomeLayout, scheme: ColorScheme, scrolled: () -> Int) {
+    val zoom = stage.zoomOf(layout)
+    val origin = stage.originOf(layout)
+    val width = layout.screen.width * zoom
+    // The band ends a little above the first card, so its last trace never touches it.
+    val firstCard = layout.cards.minOf { it.top }
+    val depth = max(origin.y + (firstCard - AURORA_CLEARANCE * layout.screen.width) * zoom, 1f)
     val glows = listOf(
-        Glow(scheme.primary, 0.8f, { 0.15 + 0.12 * sin(it) }, { 0.12 + 0.06 * cos(it * 1.3) }, 1.0),
-        Glow(scheme.tertiary, 0.72f, { 0.9 + 0.1 * sin(it * 0.8 + 2) }, { 0.48 + 0.08 * cos(it * 1.1) }, 1.7),
-        Glow(scheme.secondary, 0.85f, { 0.3 + 0.14 * cos(it * 0.9 + 1) }, { 0.92 + 0.05 * sin(it * 1.2) }, 1.4)
+        Glow(scheme.primary, x = 0.18f, y = 0.35f, radius = 0.62f, wander = 0.08f, phase = 0.0),
+        Glow(scheme.tertiary, x = 0.84f, y = 0.3f, radius = 0.55f, wander = 0.07f, phase = 2.1),
+        Glow(scheme.primary, x = 0.55f, y = 0.0f, radius = 0.45f, wander = 0.1f, phase = 4.2)
     )
-    glows.forEach { glow ->
-        val diameter = 2 * glow.radius * stage.width
-        DriftLayer(
-            width = diameter,
-            height = diameter,
-            // A gradient this soft looks the same from a quarter-size texture.
-            resolution = 0.25f,
-            motion = {
-                val t = stage.t
-                Placement(
-                    centerX = (glow.x(t) * stage.width).toFloat(),
-                    centerY = (glow.y(t) * stage.height).toFloat(),
-                    scale = (1 + 0.05 * sin(t * glow.breath)).toFloat()
+    val density = LocalDensity.current
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .height(with(density) { depth.toDp() })
+            .graphicsLayer {
+                translationY = -scrolled().toFloat()
+                // The fade below is a mask over all the glows together, which needs them in their own layer.
+                compositingStrategy = CompositingStrategy.Offscreen
+            }
+            .drawWithContent {
+                drawContent()
+                drawRect(AuroraFade, blendMode = BlendMode.DstIn)
+            }
+    ) {
+        glows.forEach { glow ->
+            val diameter = 2 * glow.radius * width
+            DriftLayer(
+                width = diameter,
+                height = diameter,
+                // A gradient this soft looks the same from a quarter-size texture.
+                resolution = 0.25f,
+                motion = {
+                    val t = stage.t * AURORA_PACE + glow.phase
+                    Placement(
+                        centerX = origin.x + (glow.x + glow.wander * sin(t).toFloat()) * width,
+                        centerY = (glow.y + 0.12f * cos(t * 1.3).toFloat()) * depth,
+                        scale = (1 + 0.06 * sin(t * 0.7)).toFloat()
+                    )
+                }
+            ) {
+                val center = Offset(diameter / 2, diameter / 2)
+                val alpha = glowAlpha(glow.color, scheme.background)
+                val peak = glow.color.copy(alpha = alpha)
+                // Eased stops: a linear fall-off shows a cone at the centre and a rim at the edge. It fades to the
+                // glow's own colour, because Color.Transparent is black and greys the fade.
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        0f to peak,
+                        0.25f to peak.copy(alpha = alpha * 0.82f),
+                        0.5f to peak.copy(alpha = alpha * 0.45f),
+                        0.75f to peak.copy(alpha = alpha * 0.15f),
+                        1f to peak.copy(alpha = 0f),
+                        center = center,
+                        radius = diameter / 2
+                    ),
+                    radius = diameter / 2,
+                    center = center
                 )
             }
-        ) {
-            val center = Offset(diameter / 2, diameter / 2)
-            // The glow fades to nothing at its rim, so its centre carries three washes for the same
-            // overall weight as the other styles.
-            drawCircle(
-                brush = Brush.radialGradient(
-                    listOf(glow.color.copy(alpha = WASH_ALPHA * 3), Color.Transparent),
-                    center,
-                    diameter / 2
-                ),
-                radius = diameter / 2,
-                center = center
-            )
         }
     }
 }
+
+/** Keeps the glows whole down to a third of the band, then eases them out to nothing at its bottom edge. */
+private val AuroraFade = Brush.verticalGradient(
+    0f to Color.Black,
+    0.35f to Color.Black,
+    0.6f to Color.Black.copy(alpha = 0.6f),
+    0.82f to Color.Black.copy(alpha = 0.18f),
+    1f to Color.Transparent
+)
+
+/** The glows' cycles run at this share of [LOOP_SECONDS]' pace: a drift is meant to be noticed, not watched. */
+private const val AURORA_PACE = 0.5
+
+/** Clear room between the aurora's last trace and the first card, in screen widths (about 16 dp). */
+private const val AURORA_CLEARANCE = 0.04f
+
+/**
+ * The alpha of a glow's centre: the theme's own, unless that steps further off [background] in lightness than
+ * the theme's cap. Coloured accents stay about at it; Monochrome's black or white would read as smoke.
+ */
+private fun glowAlpha(color: Color, background: Color): Float {
+    val dark = background.luminance() < 0.5f
+    val most = if (dark) DARK_MOST_GLOW_STEP else LIGHT_MOST_GLOW_STEP
+    var quiet = 0f
+    var loud = if (dark) DARK_GLOW_ALPHA else LIGHT_GLOW_ALPHA
+    if (lightnessStep(color.copy(alpha = loud).compositeOver(background), background) <= most) return loud
+    repeat(TINT_BISECTIONS) {
+        val alpha = (quiet + loud) / 2
+        if (lightnessStep(color.copy(alpha = alpha).compositeOver(background), background) > most) {
+            loud = alpha
+        } else {
+            quiet = alpha
+        }
+    }
+    return quiet
+}
+
+private fun lightnessStep(a: Color, b: Color): Float =
+    abs(a.convert(ColorSpaces.Oklab).component1() - b.convert(ColorSpaces.Oklab).component1())
+
+/** A glow's centre. Dark themes' accents are light and stand out more on their background. */
+private const val DARK_GLOW_ALPHA = 0.3f
+private const val LIGHT_GLOW_ALPHA = 0.3f
+
+/**
+ * At those alphas the palettes' coloured accents step 0.14-0.16 off a light background in Oklab lightness and
+ * about 0.22 off a dark one; Monochrome's step 0.23 and 0.28.
+ */
+private const val LIGHT_MOST_GLOW_STEP = 0.16f
+private const val DARK_MOST_GLOW_STEP = 0.21f
 
 /**
  * A swell resting at [base] (fraction of the stage height), [length] stage widths long, scrolling [pace]

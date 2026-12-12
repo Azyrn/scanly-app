@@ -43,7 +43,11 @@ data class AppReportDto(
     val pages: Int? = null,
     val appVersion: String,
     val versionCode: Int,
-    val sdk: Int
+    val sdk: Int,
+    val message: String? = null,
+    val frames: List<String> = emptyList(),
+    val deviceModel: String? = null,
+    val screen: String? = null
 )
 
 /** Keyed by the lowercase `AiFeature` name; a feature the server does not mention stays on. */

@@ -27,10 +27,8 @@ private const val TAG = "FailureReporter"
 /**
  * Crash and conversion-failure reports for the alert chat (Worker `/v1/reports`).
  *
- * A report is fixed fields only: its kind, the tool, an error *type* (a class or failure name, never
- * a message), the app frame it was thrown from, timing and page count, and the app/Android
- * version. No document content, file names, paths, messages or user id ever go in — the Worker
- * drops a report with anything else in those fields.
+ * JVM crashes include a fixed diagnostic message when recognized, code locations, device
+ * model and a screen name. Never include arbitrary exception text, route arguments or file names.
  *
  * Every report is written to disk first and sent from there, so one made offline, or by a crash
  * that kills the process, goes out on the next launch. Native crashes and ANRs are not seen by the
@@ -43,6 +41,12 @@ class FailureReporter @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val api: ScanlyPublicApi
 ) {
+    @Volatile private var screen = "Startup"
+
+    fun onScreenChanged(route: String?) {
+        screen = screenName(route)
+    }
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false }
     private val dir get() = File(context.filesDir, "reports").apply { mkdirs() }
@@ -54,15 +58,21 @@ class FailureReporter @Inject constructor(
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
             try {
                 val marker = readInflight()
+                val cause = rootCause(error)
                 write(
                     report(
                         kind = if (marker != null) KIND_CONVERSION else KIND_CRASH,
                         direction = marker?.tool,
-                        error = rootType(error),
+                        error = rootType(cause),
                         where = appFrame(error),
                         durationMs = marker?.let { SystemClock.elapsedRealtime() - it.startedElapsed }
                             ?.takeIf { it >= 0 },
                         pages = marker?.pages
+                    ).copy(
+                        message = diagnosticMessage(cause),
+                        frames = topFrames(cause),
+                        deviceModel = safe(Build.MODEL, MODEL_CHARS, MODEL_MAX),
+                        screen = screen
                     )
                 )
                 inflight.delete()
@@ -215,6 +225,16 @@ class FailureReporter @Inject constructor(
         private const val ERROR_MAX = 80
         private const val WHERE_MAX = 160
         private const val VERSION_MAX = 32
+        private const val MODEL_MAX = 80
+        private const val FRAME_COUNT = 5
+        private val MODEL_CHARS = Regex("[^A-Za-z0-9 ._()+-]")
+        private val SCREEN_NAME = Regex("[A-Za-z][A-Za-z0-9_]{0,63}")
+        private val DIAGNOSTICS = setOf(
+            "You cannot access the Navigator's state until the Navigator is attached",
+            "No Navigator provided",
+            "Can not perform this action after onSaveInstanceState",
+            "Already downloading"
+        )
 
         // What the Worker accepts in each field (worker/src/reports.ts); anything else becomes `_`.
         private val DIRECTION_CHARS = Regex("[^a-z0-9_]")
@@ -225,11 +245,25 @@ class FailureReporter @Inject constructor(
         fun safe(value: String, disallowed: Regex, max: Int): String =
             value.replace(disallowed, "_").take(max).ifEmpty { "_" }
 
-        /** The deepest cause's class: the type of what actually went wrong, never its message. */
-        fun rootType(error: Throwable): String {
+        // Only the static part of a typed destination. Arguments may contain private identifiers.
+        fun screenName(route: String?): String = route?.substringBefore('/')?.substringBefore('?')
+            ?.substringAfterLast('.')?.takeIf(SCREEN_NAME::matches) ?: "Startup"
+
+        fun diagnosticMessage(error: Throwable): String? = error.message?.takeIf { it in DIAGNOSTICS }
+
+        fun topFrames(cause: Throwable): List<String> = cause.stackTrace.take(FRAME_COUNT).map {
+            val name = safe("${it.className}.${it.methodName}", WHERE_CHARS, WHERE_MAX)
+            if (it.lineNumber > 0) "$name:${it.lineNumber}" else name
+        }
+
+        private fun rootCause(error: Throwable): Throwable {
             var cause = error
             while (cause.cause != null && cause.cause !== cause) cause = cause.cause!!
-            return cause.javaClass.simpleName.ifEmpty { cause.javaClass.name.substringAfterLast('.') }
+            return cause
+        }
+
+        fun rootType(error: Throwable): String = rootCause(error).javaClass.let {
+            it.simpleName.ifEmpty { it.name.substringAfterLast('.') }
         }
 
         /** The first frame in Scanly's own code, as `Class.method`: where, not what. */

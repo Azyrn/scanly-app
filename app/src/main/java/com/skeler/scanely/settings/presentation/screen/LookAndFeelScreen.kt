@@ -21,14 +21,19 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -38,13 +43,11 @@ import androidx.compose.material.icons.rounded.Contrast
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -56,6 +59,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -98,32 +103,34 @@ fun LookAndFeelScreen(
         else -> SeedPalettes.ALL.getOrElse(seedColorIndex) { SeedPalettes.DEFAULT }.localizedName()
     }
 
-    Scaffold(
-        containerColor = Color.Transparent,
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.set_look_and_feel_title), fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                    IconButton(onClick = { navigator.back() }) {
-                        Icon(
-                            Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = stringResource(R.string.pdf_tools_back)
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.Transparent,
-                    scrolledContainerColor = Color.Transparent
-                )
-            )
-        }
-    ) { innerPadding ->
+    // The selected chip shows on open, with the chip before it, wherever the palette is in the row.
+    val selectedChip = if (useDynamicColors) 0 else seedColorIndex + 1
+    val paletteRowState = rememberLazyListState(initialFirstVisibleItemIndex = (selectedChip - 1).coerceAtLeast(0))
+
+    // Same frame as PDF tools and Results: the title scrolls away with the content while the back
+    // button stays pinned over it.
+    Box(Modifier.fillMaxSize()) {
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding),
-            contentPadding = PaddingValues(bottom = 48.dp)
+                .statusBarsPadding(),
+            contentPadding = PaddingValues(
+                bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 48.dp
+            )
         ) {
+            item(key = TITLE_KEY) {
+                Text(
+                    text = stringResource(R.string.set_look_and_feel_title),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Medium,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = TITLE_PADDING_H, vertical = TITLE_PADDING_V)
+                        .semantics { heading() }
+                )
+            }
+
             item {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
@@ -178,6 +185,7 @@ fun LookAndFeelScreen(
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 LazyRow(
+                    state = paletteRowState,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.fillMaxWidth(),
@@ -274,8 +282,35 @@ fun LookAndFeelScreen(
                 }
             }
         }
+
+        FilledTonalIconButton(
+            onClick = { navigator.back() },
+            shape = BACK_SHAPE,
+            colors = IconButtonDefaults.filledTonalIconButtonColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                contentColor = MaterialTheme.colorScheme.onSurface
+            ),
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .statusBarsPadding()
+                .padding(start = BACK_INSET_START, top = BACK_INSET_TOP)
+        ) {
+            Icon(
+                Icons.AutoMirrored.Rounded.ArrowBack,
+                contentDescription = stringResource(R.string.pdf_tools_back)
+            )
+        }
     }
 }
+
+private const val TITLE_KEY = "title"
+private val TITLE_PADDING_V = 14.dp
+
+// Keeps a long translated title clear of the back button on both sides, so it stays centred.
+private val TITLE_PADDING_H = 72.dp
+private val BACK_SHAPE = RoundedCornerShape(16.dp)
+private val BACK_INSET_START = 12.dp
+private val BACK_INSET_TOP = 8.dp
 
 /** A live, scaled-down home background with its name; the whole tile and label pick it. */
 @Composable

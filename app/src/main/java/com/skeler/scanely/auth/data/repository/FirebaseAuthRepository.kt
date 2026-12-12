@@ -1,6 +1,7 @@
 package com.skeler.scanely.auth.data.repository
 
 import android.content.Context
+import android.content.MutableContextWrapper
 import android.util.Log
 import androidx.credentials.ClearCredentialStateRequest
 import androidx.credentials.CredentialManager
@@ -102,12 +103,18 @@ class FirebaseAuthRepository @Inject constructor(
                 activityContext.getString(R.string.default_web_client_id)
             ).build()
 
-            val response = credentialManager.getCredential(
-                context = activityContext,
-                request = GetCredentialRequest.Builder()
-                    .addCredentialOption(googleOption)
-                    .build()
-            )
+            // Android's credential transport can retain the launch context after the picker closes.
+            val pickerContext = MutableContextWrapper(activityContext)
+            val response = try {
+                credentialManager.getCredential(
+                    context = pickerContext,
+                    request = GetCredentialRequest.Builder()
+                        .addCredentialOption(googleOption)
+                        .build()
+                )
+            } finally {
+                pickerContext.baseContext = context
+            }
 
             val credential = response.credential
             if (credential !is CustomCredential ||
